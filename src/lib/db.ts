@@ -5,7 +5,10 @@ import { PrismaClient } from "@prisma/client";
 // setup; production sets DATABASE_URL and runs `npm run db:push`.
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-export const hasDatabase = Boolean(process.env.DATABASE_URL);
+// ALLOW_LOCAL_MODE forces the in-memory store even if a build-time
+// DATABASE_URL leaked into the runtime environment (Docker build arg).
+export const hasDatabase =
+  Boolean(process.env.DATABASE_URL) && process.env.ALLOW_LOCAL_MODE !== "true";
 
 export function getPrisma(): PrismaClient | null {
   if (!hasDatabase) return null;
