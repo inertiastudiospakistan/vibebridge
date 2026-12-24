@@ -6,7 +6,7 @@ payments, Pakistan, admin panel, international payouts, SEO).
 CEO report: docs/00-ceo-report.md.
 
 Run locally: `npm install && npm run dev` → http://localhost:3000
-Admin: http://localhost:3000/admin (dev: admin@vibebridge.local / admin-dev-password;
+Admin: http://localhost:3000/admin (dev: admin login via ADMIN_BOOTSTRAP env;
 set ADMIN_BOOTSTRAP_EMAIL/PASSWORD in production).
 Production refuses to boot without SESSION_SECRET(32+), DATABASE_URL, REDIS_URL,
 https NEXT_PUBLIC_APP_URL, demo billing off (ALLOW_LOCAL_MODE=true overrides for

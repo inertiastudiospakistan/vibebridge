@@ -137,7 +137,7 @@ export default function AdminPage() {
             onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void login(); }} />
           {error && <p className="text-sm text-[#FF8A94]">{error}</p>}
           <button className={`${primaryCls} w-full py-2.5`} onClick={() => void login()}>Sign in</button>
-          <p className="text-[11px] text-[#A9BADB]">Bootstrap: ADMIN_BOOTSTRAP_EMAIL / ADMIN_BOOTSTRAP_PASSWORD. Dev fallback: admin@vibebridge.local / admin-dev-password.</p>
+          <p className="text-[11px] text-[#A9BADB]">Bootstrap: ADMIN_BOOTSTRAP_EMAIL / ADMIN_BOOTSTRAP_PASSWORD.</p>
         </div>
       </main>
     );
