@@ -28,6 +28,8 @@ export interface PublicPartner {
   city: string;
   tier: Tier;
   online: boolean;
+  /** True for disclosed AI companions — UI must show the AI badge. */
+  isBot?: boolean;
 }
 
 export type MessageType = "text" | "image" | "voice" | "file" | "location" | "system";
@@ -83,6 +85,7 @@ export interface FriendSummary {
   country: string;
   city: string;
   online: boolean;
+  isBot?: boolean;
 }
 
 export interface FriendRequestSummary {

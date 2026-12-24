@@ -192,6 +192,7 @@ export default function ChatStage(props: ChatStageProps) {
                 <span className="flex items-center gap-2">
                   <span className="truncate font-bold text-[#14122B]">{props.partner.alias}</span>
                   {props.partner.tier === "PRO" && <span className="rounded-full bg-[#FFB84D] px-1.5 py-0.5 text-[10px] font-bold text-[#2A1A02]">PRO</span>}
+                  {props.partner.isBot && <span className="shrink-0 rounded-full bg-[#EFEBFF] px-2 py-0.5 text-[10px] font-bold text-[#5A38E0] ring-1 ring-[#D9CFFF]">✦ AI companion</span>}
                   <span className="sr-only">{props.partner.online ? t.online : t.offline}</span>
                 </span>
                 <span className="block truncate text-xs font-medium text-[#5B5878]" aria-live="polite">
@@ -324,6 +325,11 @@ export default function ChatStage(props: ChatStageProps) {
                     <span className="text-[11px] px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E3DEF5] text-[#5B5878]">{day}</span>
                   </div>
                 )}
+                {message.type === "system" ? (
+                  <div className="flex justify-center my-1">
+                    <span className="max-w-[90%] text-center text-[11px] font-medium px-3 py-1.5 rounded-full bg-[#EFEBFF] text-[#5A38E0] ring-1 ring-[#D9CFFF]">{message.text}</span>
+                  </div>
+                ) : (
                 <div className={`group flex ${mine ? "justify-end" : "justify-start"} items-end gap-1`}>
                   <div className="relative max-w-[82%] sm:max-w-[65%]">
                     <div className={`rounded-[20px] px-3.5 py-2.5 shadow-sm ${mine
@@ -433,6 +439,7 @@ export default function ChatStage(props: ChatStageProps) {
                       className="min-w-9 min-h-9 rounded-full text-[#8A87A6] hover:text-[#14122B] hover:bg-white opacity-70 focus:opacity-100">⌄</button>
                   )}
                 </div>
+                )}
               </div>
             );
           })}

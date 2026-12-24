@@ -378,6 +378,23 @@ export default function AdminPage() {
               <label className="flex items-center justify-between text-sm">Pause matching queue
                 <input type="checkbox" className="w-5 h-5 accent-[#FFB84D]" checked={Boolean(system.queuePaused)}
                   onChange={(e) => setSystem({ ...system, queuePaused: e.target.checked })} /></label>
+              <div className="rounded-lg border border-[#2A3D63] p-3 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold">✦ AI companions ({Number(system.botCount ?? 0)} personas)</p>
+                    <p className="text-xs text-[#A9BADB]">Disclosed bots fill the queue when no human matches in time. Turn off once real traffic is decent — existing bot chats finish, no new bot matches.</p>
+                  </div>
+                  <input type="checkbox" aria-label="AI companions enabled" className="w-5 h-5 accent-[#6D5DF6]"
+                    checked={system.botsEnabled !== false}
+                    onChange={(e) => setSystem({ ...system, botsEnabled: e.target.checked })} />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#A9BADB] mb-1">Bot fill delay (seconds waiting before a companion joins)</label>
+                  <input type="number" min={0} max={120} className={`${inputCls} w-32`}
+                    value={Math.round(Number(system.botsFillDelayMs ?? 6000) / 1000)}
+                    onChange={(e) => setSystem({ ...system, botsFillDelayMs: Math.max(0, Math.min(120, Number(e.target.value) || 0)) * 1000 })} />
+                </div>
+              </div>
               <div>
                 <label className="block text-xs text-[#A9BADB] mb-1">Announcement (English)</label>
                 <input className={`${inputCls} w-full`} value={String(system.announcement ?? "")}

@@ -14,6 +14,11 @@ import {
 } from "../lib/types";
 import { socketRateLimit } from "../lib/rateLimit";
 import { logger } from "../lib/logger";
+import {
+  botActorId, botCallDecline, botFriendAccept, botOpener, botProfile, botReply,
+  botTypingDelayMs, disclosureLine, isBotActorId, newBotMemory, personaForActorId,
+  pickBot, resolveBotConfig, type BotMemory, type BotPersona
+} from "../lib/bots";
 
 export interface LiveRoomView {
   roomId: string;
@@ -52,6 +57,11 @@ interface Room {
   kind: MatchKind;
   conversationId: string;
   actorIds: [string, string];
+  /** Set when one side is a disclosed AI companion. */
+  botPersona?: BotPersona;
+  botMemory?: BotMemory;
+  botTimers?: Set<ReturnType<typeof setTimeout>>;
+  botIdleTimer?: ReturnType<typeof setTimeout>;
 }
 
 interface SocketState {
@@ -128,6 +138,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
   }
 
   function partnerView(actor: Actor): PublicPartner {
+    const isBot = isBotActorId(actor.id);
     return {
       actorId: actor.id,
       alias: actor.profile.alias,
@@ -136,7 +147,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       country: actor.profile.country,
       city: actor.profile.city,
       tier: actor.tier,
-      online: (socketsByActor.get(actor.id)?.size ?? 0) > 0
+      online: isBot || (socketsByActor.get(actor.id)?.size ?? 0) > 0,
+      isBot
     };
   }
 
@@ -157,7 +169,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
         alias: f.profile.alias,
         country: f.profile.country,
         city: f.profile.city,
-        online: (socketsByActor.get(f.actorId)?.size ?? 0) > 0
+        online: isBotActorId(f.actorId) || (socketsByActor.get(f.actorId)?.size ?? 0) > 0,
+        isBot: isBotActorId(f.actorId)
       })),
       requests
     };
@@ -187,6 +200,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
   }
 
   function endRoom(room: Room, notifyActorIds: string[], reason = "ended") {
+    for (const timer of room.botTimers ?? []) clearTimeout(timer);
+    room.botTimers?.clear();
     rooms.delete(room.id);
     registry.rooms.delete(room.id);
     registry.observers.delete(room.id);
@@ -202,6 +217,109 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       emitToActor(actorId, EVENTS.matchEnded, { roomId: room.id, reason: reason === "skip" ? "skip" : "ended", message: "Chat ended" });
       emitToActor(actorId, EVENTS.callEnded, { roomId: room.id });
     }
+  }
+
+  const recentBotsByActor = new Map<string, string[]>();
+
+  async function botConfig() {
+    const stored = await store.getSystemConfig("system").catch(() => null) as
+      { botsEnabled?: unknown; botsFillDelayMs?: unknown } | null;
+    return resolveBotConfig(stored);
+  }
+
+  function botTimer(room: Room, ms: number, fn: () => void) {
+    if (!room.botTimers) room.botTimers = new Set();
+    const timer = setTimeout(() => { room.botTimers?.delete(timer); fn(); }, ms);
+    timer.unref?.();
+    room.botTimers.add(timer);
+    return timer;
+  }
+
+  async function sendBotMessage(room: Room, text: string, type: "text" | "system" = "text") {
+    if (!room.botPersona || !rooms.has(room.id)) return;
+    const message = await store.addMessage({
+      conversationId: room.conversationId, roomId: room.id,
+      senderActorId: botActorId(room.botPersona.id), text, imageUrl: null, type
+    });
+    const delivered = { ...message, status: "delivered" as const };
+    const humanId = room.actorIds.find((id) => !isBotActorId(id));
+    if (humanId) emitToActor(humanId, EVENTS.chatMessage, delivered);
+    observeMessage(room, delivered);
+  }
+
+  function botSay(room: Room, texts: string[], endAfter = false) {
+    if (!room.botPersona) return;
+    const humanId = room.actorIds.find((id) => !isBotActorId(id));
+    let delay = 0;
+    texts.forEach((text, index) => {
+      const typingMs = botTypingDelayMs(text);
+      botTimer(room, delay, () => {
+        if (humanId) emitToActor(humanId, EVENTS.chatTypingRelay, { roomId: room.id, typing: true });
+      });
+      delay += typingMs;
+      botTimer(room, delay, () => {
+        if (humanId) emitToActor(humanId, EVENTS.chatTypingRelay, { roomId: room.id, typing: false });
+        void sendBotMessage(room, text).then(() => {
+          if (endAfter && index === texts.length - 1 && rooms.has(room.id)) {
+            endRoom(room, room.actorIds, "ended");
+          }
+        });
+      });
+      delay += 500;
+    });
+  }
+
+  function armBotIdle(room: Room) {
+    // Long idle: companion says goodbye and frees the room.
+    if (room.botIdleTimer) clearTimeout(room.botIdleTimer);
+    room.botIdleTimer = botTimer(room, 5 * 60 * 1000, () => {
+      if (!rooms.has(room.id) || !room.botPersona) return;
+      botSay(room, ["You've gone quiet — I'll let you go. Find me again anytime."], true);
+    });
+  }
+
+  function scheduleBotReply(room: Room, userText: string) {
+    if (!room.botPersona || !room.botMemory) return;
+    const reply = botReply(room.botPersona, userText, room.botMemory, { isFriend: room.kind === "friend" });
+    const humanId = room.actorIds.find((id) => !isBotActorId(id));
+    if (humanId) emitToActor(humanId, EVENTS.chatReadRelay, { roomId: room.id, readerActorId: botActorId(room.botPersona.id) });
+    botSay(room, reply.texts, Boolean(reply.endChat));
+    armBotIdle(room);
+  }
+
+  async function matchWithBot(seeker: QueueEntry): Promise<boolean> {
+    const persona = pickBot(seeker.filters, seeker.blockedActorIds, recentBotsByActor.get(seeker.actorId) ?? []);
+    if (!persona) return false;
+    const [human, bot] = await Promise.all([
+      store.getActor(seeker.actorId),
+      store.ensureActor(botActorId(persona.id), botProfile(persona))
+    ]);
+    if (!human) return false;
+    removeFromQueue(seeker.actorId);
+    const recent = [...(recentBotsByActor.get(seeker.actorId) ?? []), persona.id].slice(-6);
+    recentBotsByActor.set(seeker.actorId, recent);
+    const conversationId = await store.getOrCreateConversation("EPHEMERAL", human.id, bot.id);
+    const room: Room = {
+      id: newId("room"), kind: "stranger", conversationId,
+      actorIds: [human.id, bot.id], botPersona: persona, botMemory: newBotMemory(), botTimers: new Set()
+    };
+    rooms.set(room.id, room);
+    matchesTotal++;
+    registerRoom(room, [human.profile.alias, persona.alias]);
+    for (const socketId of socketsByActor.get(human.id) ?? []) {
+      const state = stateBySocket.get(socketId);
+      if (state) state.roomId = room.id;
+      io.sockets.sockets.get(socketId)?.join(room.id);
+    }
+    emitToActor(human.id, EVENTS.matchFound, {
+      roomId: room.id, conversationId, kind: room.kind,
+      partner: partnerView(bot), iceServers: getIceServers(human.id), history: []
+    });
+    // Disclosure first, then a personality opener.
+    await sendBotMessage(room, disclosureLine(persona), "system");
+    botSay(room, [botOpener(persona, room.botMemory!)]);
+    armBotIdle(room);
+    return true;
   }
 
   async function tryMatch() {
@@ -232,6 +350,18 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
           iceServers: getIceServers(self.id),
           history: []
         });
+      }
+    }
+    // AI companion fill: humans who waited past the fill delay get a
+    // disclosed bot match instead of an empty room. Humans always win —
+    // this runs only after human-human matching above.
+    const config = await botConfig();
+    if (config.enabled) {
+      for (const seeker of orderSeekers(queue)) {
+        if (!queue.some((entry) => entry.actorId === seeker.actorId)) continue;
+        if (Date.now() - seeker.joinedAt >= config.fillDelayMs) {
+          await matchWithBot(seeker);
+        }
       }
     }
     // Refresh waiting positions / widen stage for everyone still queued.
@@ -335,6 +465,11 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       void kv.sadd(queueKey, actor.id).catch(() => undefined);
       socket.emit(EVENTS.queueWaiting, { position: queue.length, widenStage: 0 });
       await tryMatch();
+      const config = await botConfig();
+      if (config.enabled) {
+        const timer = setTimeout(() => { void tryMatch(); }, config.fillDelayMs + 150);
+        timer.unref?.();
+      }
     });
 
     on(EVENTS.queueLeave, 30, 60000, () => removeFromQueue(actor.id));
@@ -363,6 +498,11 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
         void kv.sadd(queueKey, actor.id).catch(() => undefined);
         socket.emit(EVENTS.queueWaiting, { position: queue.length, widenStage: 0 });
         await tryMatch();
+        const config = await botConfig();
+        if (config.enabled) {
+          const timer = setTimeout(() => { void tryMatch(); }, config.fillDelayMs + 150);
+          timer.unref?.();
+        }
       }
     });
 
@@ -436,6 +576,16 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       socket.emit(EVENTS.chatMessage, delivered);
       emitToActor(otherActorId(room), EVENTS.chatMessage, delivered);
       observeMessage(room, delivered);
+      if (room.botPersona) {
+        if (text) scheduleBotReply(room, text);
+        else if (attachment || imageUrl) {
+          botSay(room, ["I can't view photos or files — AI companion limits. Describe it to me though, I'm a great listener."]);
+          armBotIdle(room);
+        } else if (location) {
+          botSay(room, ["Location noted, friend. I live in the chat, but I appreciate the trust."]);
+          armBotIdle(room);
+        }
+      }
     });
 
     on(EVENTS.chatTyping, 180, 60000, (payload: { roomId?: string; typing?: boolean }) => {
@@ -464,6 +614,19 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
         return;
       }
       const request = await store.createFriendRequest(actor.id, targetActorId);
+      const persona = personaForActorId(targetActorId);
+      if (persona) {
+        // AI companions accept instantly and say so in the thread.
+        await store.ensureActor(targetActorId, botProfile(persona));
+        await store.respondFriendRequest(request.id, true);
+        socket.emit(EVENTS.friendUpdated, { actorId: targetActorId, status: "friends", requestId: request.id });
+        await pushFriendsState(actor.id);
+        const room = currentRoom();
+        if (room && room.botPersona?.id === persona.id && room.botMemory) {
+          botSay(room, [botFriendAccept(persona, room.botMemory)]);
+        }
+        return;
+      }
       socket.emit(EVENTS.friendUpdated, { actorId: targetActorId, status: "requested", requestId: request.id });
       emitToActor(targetActorId, EVENTS.friendRequestReceived, request);
       await pushFriendsState(targetActorId);
@@ -497,7 +660,11 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       const previous = currentRoom();
       if (previous) endRoom(previous, [otherActorId(previous)], "ended");
       const conversationId = await store.getOrCreateConversation("FRIEND", actor.id, friendActorId);
-      const room: Room = { id: newId("room"), kind: "friend", conversationId, actorIds: [actor.id, friendActorId] };
+      const persona = personaForActorId(friendActorId);
+      const room: Room = {
+        id: newId("room"), kind: "friend", conversationId, actorIds: [actor.id, friendActorId],
+        ...(persona ? { botPersona: persona, botMemory: newBotMemory(), botTimers: new Set<ReturnType<typeof setTimeout>>() } : {})
+      };
       rooms.set(room.id, room);
       registerRoom(room, [state.actor.profile.alias, friend.profile.alias]);
       state.roomId = room.id;
@@ -507,6 +674,15 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
         roomId: room.id, conversationId, kind: room.kind,
         partner: partnerView(friend), iceServers: getIceServers(actor.id), history
       });
+      if (persona && room.botMemory) {
+        if (history.length === 0) {
+          await sendBotMessage(room, disclosureLine(persona), "system");
+          botSay(room, [botOpener(persona, room.botMemory)]);
+        } else {
+          botSay(room, [`Back again${room.botMemory.userName ? `, ${room.botMemory.userName}` : ""}? Good. I missed our chats — what's new?`]);
+        }
+        armBotIdle(room);
+      }
       // If the friend is online, put them in the same room so replies flow live.
       for (const socketId of socketsByActor.get(friendActorId) ?? []) {
         const friendState = stateBySocket.get(socketId);
@@ -676,6 +852,11 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     on(EVENTS.callInvite, 20, 60000, (payload: { roomId?: string; mediaType?: string }) => {
       const room = payload?.roomId ? rooms.get(payload.roomId) : currentRoom();
       if (!room || !room.actorIds.includes(actor.id)) return;
+      if (room.botPersona && room.botMemory) {
+        socket.emit(EVENTS.callDeclined, { roomId: room.id, fromActorId: botActorId(room.botPersona.id) });
+        botSay(room, [botCallDecline(room.botPersona, room.botMemory)]);
+        return;
+      }
       const view = registry.rooms.get(room.id);
       if (view) view.inCall = true;
       emitToActor(otherActorId(room), EVENTS.callIncoming, {

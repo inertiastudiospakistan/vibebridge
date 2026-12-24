@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { cookies, headers } from "next/headers";
 import { getStore } from "./store";
+import { BOT_PERSONAS, envBotConfig } from "./bots";
 import { newId } from "./tokens";
 
 // Staff identity, fully separate from user/guest auth (docs/12 §1.1, §4).
@@ -341,24 +342,32 @@ export interface SystemConfig {
   announcement: string;
   announcementUrdu: string;
   bannedWords: string[];
+  /** AI companions fill the queue until real traffic arrives; off = no new bot matches. */
+  botsEnabled: boolean;
+  botsFillDelayMs: number;
+  /** Read-only: number of AI companion personas available. */
+  botCount: number;
 }
 
 const globalSystem = globalThis as unknown as { vibebridgeSystemConfig?: SystemConfig };
 
 export async function getSystemConfig(): Promise<SystemConfig> {
   if (!globalSystem.vibebridgeSystemConfig) {
+    const botEnv = envBotConfig();
     globalSystem.vibebridgeSystemConfig = {
-      maintenanceMode: false, queuePaused: false, announcement: "", announcementUrdu: "", bannedWords: []
+      maintenanceMode: false, queuePaused: false, announcement: "", announcementUrdu: "", bannedWords: [],
+      botsEnabled: botEnv.enabled, botsFillDelayMs: botEnv.fillDelayMs, botCount: BOT_PERSONAS.length
     };
   }
   try {
     const store = getStore() as unknown as Record<string, unknown>;
     const getter = store.getSystemConfig;
     if (typeof getter === "function") {
-      const row = (await (getter as () => Promise<Partial<SystemConfig> | null>).call(store)) as Partial<SystemConfig> | null;
+      const row = (await (getter as (key: string) => Promise<Partial<SystemConfig> | null>).call(store, "system")) as Partial<SystemConfig> | null;
       if (row) globalSystem.vibebridgeSystemConfig = { ...globalSystem.vibebridgeSystemConfig, ...row };
     }
   } catch { /* memory config stands */ }
+  globalSystem.vibebridgeSystemConfig.botCount = BOT_PERSONAS.length;
   return globalSystem.vibebridgeSystemConfig;
 }
 
@@ -371,13 +380,17 @@ export async function setSystemConfig(update: Partial<SystemConfig>): Promise<Sy
     announcementUrdu: typeof update.announcementUrdu === "string" ? update.announcementUrdu.slice(0, 500) : current.announcementUrdu,
     bannedWords: Array.isArray(update.bannedWords)
       ? update.bannedWords.map((w) => String(w).trim().toLowerCase()).filter(Boolean).slice(0, 500)
-      : current.bannedWords
+      : current.bannedWords,
+    botsEnabled: typeof update.botsEnabled === "boolean" ? update.botsEnabled : current.botsEnabled,
+    botsFillDelayMs: typeof update.botsFillDelayMs === "number" && Number.isFinite(update.botsFillDelayMs)
+      ? Math.max(0, Math.min(120000, Math.round(update.botsFillDelayMs))) : current.botsFillDelayMs,
+    botCount: BOT_PERSONAS.length
   };
   globalSystem.vibebridgeSystemConfig = next;
   try {
     const store = getStore() as unknown as Record<string, unknown>;
     const setter = store.setSystemConfig;
-    if (typeof setter === "function") await (setter as (c: SystemConfig) => Promise<unknown>).call(store, next);
+    if (typeof setter === "function") await (setter as (key: string, c: SystemConfig, by: string) => Promise<unknown>).call(store, "system", next, "admin");
   } catch { /* memory applies */ }
   return next;
 }

@@ -12,6 +12,8 @@ export interface Actor {
   tier: Tier;
   riskScore: number;
   blocked: boolean;
+  /** Disclosed AI companion actor (id prefix bot_). */
+  isBot?: boolean;
 }
 
 export interface FriendRecord {
@@ -62,6 +64,8 @@ export interface ReportRecord {
 
 export interface Store {
   createAnon(profile?: Partial<Profile>): Promise<Actor>;
+  /** Idempotently create an actor with a fixed id (AI companions). */
+  ensureActor(id: string, profile: Profile): Promise<Actor>;
   getActor(actorId: string): Promise<Actor | null>;
   getUserByEmail(email: string): Promise<Actor | null>;
   createUser(input: { id?: string; email: string; passwordHash: string; profile: Profile; tier?: Tier; riskScore?: number }): Promise<Actor>;
@@ -156,6 +160,17 @@ export class MemoryStore implements Store {
       blocked: false
     };
     this.actors.set(actor.id, actor);
+    return actor;
+  }
+  async ensureActor(id: string, profile: Profile): Promise<Actor> {
+    const existing = this.actors.get(id);
+    if (existing) return existing;
+    const actor: Actor = {
+      id, kind: "anon", email: null, passwordHash: null,
+      profile: sanitizeProfile(profile), tier: "FREE", riskScore: 0, blocked: false,
+      isBot: id.startsWith("bot_")
+    };
+    this.actors.set(id, actor);
     return actor;
   }
   async getActor(actorId: string) { return this.actors.get(actorId) ?? null; }
@@ -520,7 +535,8 @@ function rowToActor(row: Row, kind: "anon" | "user"): Actor {
     profile: { alias: row.alias, age: row.age, gender: row.gender as Gender, country: row.country, city: row.city },
     tier: row.tier as Tier,
     riskScore: row.riskScore,
-    blocked: row.blocked
+    blocked: row.blocked,
+    isBot: row.id.startsWith("bot_")
   };
 }
 
@@ -534,6 +550,15 @@ export class PrismaStore implements Store {
     const p = sanitizeProfile({ ...DEFAULT_PROFILE, alias: randomAlias(), ...profile });
     const row = await this.db.anonymousSession.create({
       data: { id: newId("anon"), alias: p.alias, age: p.age, gender: p.gender, country: p.country, city: p.city }
+    });
+    return rowToActor(row, "anon");
+  }
+  async ensureActor(id: string, profile: Profile): Promise<Actor> {
+    const p = sanitizeProfile(profile);
+    const row = await this.db.anonymousSession.upsert({
+      where: { id },
+      create: { id, alias: p.alias, age: p.age, gender: p.gender, country: p.country, city: p.city },
+      update: { alias: p.alias, age: p.age, gender: p.gender, country: p.country, city: p.city }
     });
     return rowToActor(row, "anon");
   }

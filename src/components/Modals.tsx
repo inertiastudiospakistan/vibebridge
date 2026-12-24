@@ -126,7 +126,9 @@ export function FriendsDrawer({ friends, requests, myActorId, onOpen, onRespond,
                 className="w-full flex items-center gap-2 text-left rounded-2xl border border-[#E9E4F8] bg-[#FBFAFF] p-3 hover:border-[#0FBF8F] hover:shadow-sm">
                 <span className={`w-2.5 h-2.5 rounded-full ${friend.online ? "bg-[#0FBF8F]" : "bg-[#5B5878]"}`} />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-medium text-[#14122B] truncate">{friend.alias}</span>
+                  <span className="flex items-center gap-1.5 text-sm font-medium text-[#14122B] truncate">{friend.alias}
+                    {friend.isBot && <span className="shrink-0 rounded-full bg-[#EFEBFF] px-1.5 py-0.5 text-[9px] font-bold text-[#5A38E0] ring-1 ring-[#D9CFFF]">✦ AI</span>}
+                  </span>
                   <span className="block text-xs text-[#5B5878]">{[friend.city, friend.country].filter(Boolean).join(", ") || "Somewhere"}</span>
                 </span>
                 <span className="text-xs font-bold text-[#5A38E0]">Open chat</span>

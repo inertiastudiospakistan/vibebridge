@@ -72,6 +72,7 @@ export default function Sidebar(props: SidebarProps) {
                 <span className={`h-2 w-2 shrink-0 rounded-full ${partner.online ? "bg-[#0FBF8F]" : "bg-[#C9C4DE]"}`} />
                 <span className="truncate font-bold text-[#14122B]">{partner.alias}</span>
                 {partner.tier === "PRO" && <span className="rounded-full bg-[#FFB84D] px-1.5 py-0.5 text-[10px] font-bold text-[#2A1A02]">PRO</span>}
+                {partner.isBot && <span className="shrink-0 rounded-full bg-[#EFEBFF] px-2 py-0.5 text-[10px] font-bold text-[#5A38E0] ring-1 ring-[#D9CFFF]">✦ AI companion</span>}
               </span>
               <span className="block truncate text-xs text-[#5B5878]">
                 {[partner.city, partner.country].filter(Boolean).join(", ") || "Somewhere"} · {partner.age}
