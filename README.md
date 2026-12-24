@@ -1,3 +1,15 @@
+---
+title: VibeBridge
+emoji: 🌉
+colorFrom: indigo
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+license: mit
+short_description: No-signup random-to-friend chat, moderated, 18+
+---
+
 # VibeBridge v2 — production rebuild
 
 Full engineering-team rebuild (docs/01–14: product, architecture, security, UX,
