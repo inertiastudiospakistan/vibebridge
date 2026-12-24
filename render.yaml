@@ -18,4 +18,6 @@ services:
       - key: ADMIN_BOOTSTRAP_EMAIL
         value: admin@vibebridge.local
       - key: ADMIN_BOOTSTRAP_PASSWORD
-        generateValue: true
+        value: VibeBridge-Admin!2026-Xk9mQ7pL
+      - key: DATABASE_URL
+        value: postgresql://user:pass@localhost:5432/vibebridge
