@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 export default function Page() {
   return (
     <MarketingShell
-      h1="Make friends online \u2014 and actually keep them"
+      h1="Make friends online — and actually keep them"
       intro="Random chat is good at hellos and terrible at friendships. VibeBridge fixes the second half: when a conversation clicks, add them as a friend and keep a persistent thread with history, presence, voice notes and calls. Free to start, adults 18+."
       sections={[
       {

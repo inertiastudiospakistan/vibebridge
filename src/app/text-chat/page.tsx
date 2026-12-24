@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 export default function Page() {
   return (
     <MarketingShell
-      h1="Anonymous text chat with strangers \u2014 no camera, no pressure"
+      h1="Anonymous text chat with strangers — no camera, no pressure"
       intro="Video-first roulette forces your face into every hello. VibeBridge starts with text: judge the conversation first, share photos or voice notes when you are comfortable, and move to video only by mutual choice. It also works beautifully on slow connections."
       sections={[
       {

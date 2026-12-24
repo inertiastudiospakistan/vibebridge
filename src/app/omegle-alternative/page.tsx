@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <MarketingShell
       h1="The Omegle alternative that keeps the good conversations"
-      intro="Omegle shut down in November 2023. VibeBridge is what random chat should have become: instant matching with no sign-up, text-first conversation, filters that bind, real moderation \u2014 and friend threads, so a great stranger does not vanish when the chat ends. Adults 18+ only."
+      intro="Omegle shut down in November 2023. VibeBridge is what random chat should have become: instant matching with no sign-up, text-first conversation, filters that bind, real moderation — and friend threads, so a great stranger does not vanish when the chat ends. Adults 18+ only."
       sections={[
       {
             "heading": "Why people left the clones",

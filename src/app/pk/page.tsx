@@ -8,8 +8,8 @@ export const dynamic = "force-static";
 export default function Page() {
   return (
     <MarketingShell
-      h1="Random chat Pakistan \u2014 ajnabi se baat, bina sign-up"
-      intro="Pakistan ke liye banaya gaya random chat: bina account ajnabi se baat karein, Urdu aur Roman Urdu mein, slow internet par bhi smooth. Pro passes JazzCash, Easypaisa aur Raast se rupees mein \u2014 credit card ki zaroorat nahi. Sirf 18+ adults ke liye."
+      h1="Random chat Pakistan — ajnabi se baat, bina sign-up"
+      intro="Pakistan ke liye banaya gaya random chat: bina account ajnabi se baat karein, Urdu aur Roman Urdu mein, slow internet par bhi smooth. Pro passes JazzCash, Easypaisa aur Raast se rupees mein — credit card ki zaroorat nahi. Sirf 18+ adults ke liye."
       sections={[
       {
             "heading": "Roman Urdu, Urdu, English \u2014 jaise aap comfortable hon",

@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <MarketingShell
       h1="Privacy Policy"
-      intro="Last updated 24 December 2026. This policy explains what VibeBridge collects, why, how long we keep it, and the controls you have. We collect the minimum needed to run a moderated chat service \u2014 and we never sell personal data."
+      intro="Last updated 24 December 2026. This policy explains what VibeBridge collects, why, how long we keep it, and the controls you have. We collect the minimum needed to run a moderated chat service — and we never sell personal data."
       sections={[
       {
             "heading": "What we collect",

@@ -3,25 +3,25 @@
 @tailwind utilities;
 
 :root {
-  --canvas: #080D18;
-  --panel: #0F1729;
-  --surface: #182640;
-  --raised: #203354;
-  --border: #2A3D63;
-  --border-strong: #4E6FA8;
-  --ink: #F4F7FF;
-  --muted: #A9BADB;
-  --faint: #8498BE;
-  --brand: #6D5DF6;
-  --brand-deep: #5546D9;
-  --brand-blue: #3B5BDB;
-  --accent: #2EE6A8;
+  --canvas: #F6F5FB;
+  --panel: #FFFFFF;
+  --surface: #FFFFFF;
+  --raised: #EFEBFF;
+  --border: #E3DEF5;
+  --border-strong: #C9BFF2;
+  --ink: #14122B;
+  --muted: #5B5878;
+  --faint: #8A87A6;
+  --brand: #6D4AFF;
+  --brand-deep: #5A38E0;
+  --brand-blue: #8B6CFF;
+  --accent: #0FBF8F;
   --accent-ink: #03251B;
-  --danger: #FF8A94;
-  --danger-fill: #C92F42;
+  --danger: #D92D20;
+  --danger-fill: #E5484D;
   --warning: #FFB84D;
   --warning-ink: #2A1A02;
-  --focus: #9D8FFF;
+  --focus: #6D4AFF;
 }
 
 html, body {
@@ -33,12 +33,13 @@ html, body {
 }
 
 body {
-  font-family: Inter, ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif;
+  font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Nastaliq Urdu", sans-serif;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 [dir="rtl"] body, [dir="rtl"] input, [dir="rtl"] textarea {
-  font-family: "Noto Nastaliq Urdu", Inter, ui-sans-system, system-ui, sans-serif;
+  font-family: "Noto Nastaliq Urdu", ui-sans-system, system-ui, sans-serif;
   line-height: 1.9;
 }
 
@@ -49,17 +50,36 @@ body {
 }
 
 input, select, textarea { outline: none; }
-input:focus, select:focus, textarea:focus { border-color: var(--brand) !important; box-shadow: 0 0 0 3px rgba(109, 93, 246, 0.25); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--brand) !important; box-shadow: 0 0 0 3px rgba(109, 74, 255, 0.18); }
 
-button { transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease, opacity 120ms ease; }
+button { transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease, opacity 140ms ease, box-shadow 140ms ease; }
 button:active:not(:disabled) { transform: scale(0.98); }
 
-* { scrollbar-width: thin; scrollbar-color: var(--border) var(--panel); }
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
-::-webkit-scrollbar-track { background: var(--panel); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
 
-video { background: var(--panel); }
+video { background: #14122B; }
+
+/* soft dotted chat canvas */
+.vb-chat-bg {
+  background-color: #F6F5FB;
+  background-image: radial-gradient(#E0D9F7 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* hero entrance: one orchestrated sequence */
+@keyframes vb-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.vb-rise { animation: vb-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.vb-rise-1 { animation-delay: 60ms; }
+.vb-rise-2 { animation-delay: 140ms; }
+.vb-rise-3 { animation-delay: 220ms; }
+.vb-rise-4 { animation-delay: 320ms; }
 
 @keyframes vb-toast-in {
   from { opacity: 0; transform: translateY(8px); }
@@ -71,6 +91,24 @@ video { background: var(--panel); }
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* typing dots */
+@keyframes vb-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+.vb-dot { animation: vb-dot 1.2s ease-in-out infinite; }
+.vb-dot-2 { animation-delay: 0.15s; }
+.vb-dot-3 { animation-delay: 0.3s; }
+
+/* searching radar rings */
+@keyframes vb-ring {
+  0% { transform: scale(0.55); opacity: 0.55; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.vb-ring { animation: vb-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.vb-ring-2 { animation-delay: 0.7s; }
+.vb-ring-3 { animation-delay: 1.4s; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -8,8 +8,8 @@ export const dynamic = "force-static";
 export default function Page() {
   return (
     <MarketingShell
-      h1="VibeBridge Pro \u2014 priority matching, bigger uploads, saved history"
-      intro="Free VibeBridge is the whole product. Pro is for people who chat often: jump the queue, filter precisely, send full-size photos, and keep more history. In Pakistan, pay with JazzCash, Easypaisa or Raast passes in rupees \u2014 no credit card, no auto-renewal."
+      h1="VibeBridge Pro — priority matching, bigger uploads, saved history"
+      intro="Free VibeBridge is the whole product. Pro is for people who chat often: jump the queue, filter precisely, send full-size photos, and keep more history. In Pakistan, pay with JazzCash, Easypaisa or Raast passes in rupees — no credit card, no auto-renewal."
       sections={[
       {
             "heading": "What Pro adds",

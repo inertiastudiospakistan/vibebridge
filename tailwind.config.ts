@@ -4,33 +4,37 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#080D18",
-        panel: "#0F1729",
-        surface: "#182640",
-        raised: "#203354",
-        hairline: "#2A3D63",
-        borderStrong: "#4E6FA8",
-        ink: "#F4F7FF",
-        muted: "#A9BADB",
-        faint: "#8498BE",
-        brand: "#6D5DF6",
-        brandDeep: "#5546D9",
-        brandBlue: "#3B5BDB",
-        accent: "#2EE6A8",
+        canvas: "#F6F5FB",
+        panel: "#FFFFFF",
+        surface: "#FFFFFF",
+        raised: "#EFEBFF",
+        hairline: "#E3DEF5",
+        borderStrong: "#C9BFF2",
+        ink: "#14122B",
+        muted: "#5B5878",
+        faint: "#8A87A6",
+        brand: "#6D4AFF",
+        brandHover: "#5A38E0",
+        brandDeep: "#5A38E0",
+        brandBlue: "#8B6CFF",
+        accent: "#0FBF8F",
         accentInk: "#03251B",
-        success: "#2EE6A8",
-        danger: "#FF8A94",
-        dangerFill: "#C92F42",
+        success: "#0FBF8F",
+        danger: "#D92D20",
+        dangerFill: "#E5484D",
+        coral: "#FF6B6B",
         warning: "#FFB84D",
         warningInk: "#2A1A02",
-        focus: "#9D8FFF",
-        link: "#5EEAD4"
+        focus: "#6D4AFF",
+        link: "#5A38E0"
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(135deg,#5546D9,#3B5BDB)"
+        "brand-gradient": "linear-gradient(135deg,#5A38E0,#8B6CFF)"
       },
       boxShadow: {
-        soft: "0 8px 30px rgba(0,0,0,0.35)"
+        soft: "0 12px 40px rgba(20,18,43,0.10)",
+        card: "0 2px 10px rgba(20,18,43,0.06), 0 16px 44px rgba(20,18,43,0.10)",
+        cta: "0 10px 26px rgba(109,74,255,0.38)"
       }
     }
   },

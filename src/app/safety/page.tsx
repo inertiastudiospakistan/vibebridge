@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <MarketingShell
       h1="Safety first: how VibeBridge moderates random chat"
-      intro="Random chat without moderation becomes unusable \u2014 Omegle's shutdown proved it. VibeBridge is built as a moderated social service for adults: age gate, layered automation, human reviewers, and safety controls that are never paywalled."
+      intro="Random chat without moderation becomes unusable — Omegle's shutdown proved it. VibeBridge is built as a moderated social service for adults: age gate, layered automation, human reviewers, and safety controls that are never paywalled."
       sections={[
       {
             "heading": "The layers, in order",
