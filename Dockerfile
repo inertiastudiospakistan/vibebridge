@@ -27,7 +27,10 @@ WORKDIR /app
 RUN apk add --no-cache libc6-compat openssl curl \
   && addgroup -S vibebridge && adduser -S vibebridge -G vibebridge
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=7860
+# Free HF Space demo: no Postgres/Redis available, run in-memory local mode.
+# Data resets on restart; real production must set DATABASE_URL/REDIS_URL/SESSION_SECRET and drop this.
+ENV ALLOW_LOCAL_MODE=true
 ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY --from=builder /app/node_modules ./node_modules
@@ -42,7 +45,7 @@ COPY --from=builder /app/tsconfig.json ./tsconfig.json
 
 RUN mkdir -p public/uploads && chown -R vibebridge:vibebridge /app
 USER vibebridge
-EXPOSE 3000
+EXPOSE 7860
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD curl -fsS "http://127.0.0.1:${PORT}/api/health" || exit 1
