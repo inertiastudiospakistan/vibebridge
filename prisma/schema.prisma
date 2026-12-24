@@ -1,0 +1,395 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  NON_BINARY
+  ANY
+}
+
+enum Tier {
+  FREE
+  PRO
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum ConversationKind {
+  EPHEMERAL
+  FRIEND
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  VOICE
+  FILE
+  LOCATION
+  SYSTEM
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR
+  SUPPORT
+  FINANCE
+  AUDITOR
+}
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  passwordHash     String
+  alias            String
+  age              Int       @default(21)
+  gender           Gender    @default(ANY)
+  country          String    @default("")
+  city             String    @default("")
+  tier             Tier      @default(FREE)
+  riskScore        Int       @default(0)
+  blocked          Boolean   @default(false)
+  stripeCustomerId String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  sessions         AnonymousSession[]
+  sentRequests     FriendRequest[] @relation("RequestSender")
+  receivedRequests FriendRequest[] @relation("RequestReceiver")
+  friendshipsA     Friendship[] @relation("FriendshipA")
+  friendshipsB     Friendship[] @relation("FriendshipB")
+  messages         Message[]
+  moderationEvents ModerationEvent[]
+  subscription     Subscription?
+  blocksMade       Block[] @relation("Blocker")
+  blocksReceived   Block[] @relation("Blocked")
+}
+
+model AnonymousSession {
+  id         String   @id @default(cuid())
+  alias      String
+  age        Int      @default(21)
+  gender     Gender   @default(ANY)
+  country    String   @default("")
+  city       String   @default("")
+  tier       Tier     @default(FREE)
+  riskScore  Int      @default(0)
+  blocked    Boolean  @default(false)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  sentRequests     FriendRequest[] @relation("AnonRequestSender")
+  receivedRequests FriendRequest[] @relation("AnonRequestReceiver")
+  messages         Message[]
+  moderationEvents ModerationEvent[]
+}
+
+model FriendRequest {
+  id             String              @id @default(cuid())
+  status         FriendRequestStatus @default(PENDING)
+  fromUserId     String?
+  fromUser       User?               @relation("RequestSender", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUserId       String?
+  toUser         User?               @relation("RequestReceiver", fields: [toUserId], references: [id], onDelete: Cascade)
+  fromSessionId  String?
+  fromSession    AnonymousSession?   @relation("AnonRequestSender", fields: [fromSessionId], references: [id], onDelete: Cascade)
+  toSessionId    String?
+  toSession      AnonymousSession?   @relation("AnonRequestReceiver", fields: [toSessionId], references: [id], onDelete: Cascade)
+  fromActorId    String
+  toActorId      String
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([toActorId, status, createdAt(sort: Desc)])
+  @@index([fromActorId, status, createdAt(sort: Desc)])
+}
+
+model Friendship {
+  id        String   @id @default(cuid())
+  userAId   String?
+  userA     User?    @relation("FriendshipA", fields: [userAId], references: [id], onDelete: Cascade)
+  userBId   String?
+  userB     User?    @relation("FriendshipB", fields: [userBId], references: [id], onDelete: Cascade)
+  actorAId  String
+  actorBId  String
+  createdAt DateTime @default(now())
+
+  @@unique([actorAId, actorBId])
+  @@index([actorBId, actorAId])
+}
+
+model Conversation {
+  id        String           @id @default(cuid())
+  kind      ConversationKind @default(EPHEMERAL)
+  actorAId  String
+  actorBId  String
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  messages  Message[]
+  reads     ConversationRead[]
+  pins      PinnedMessage[]
+
+  @@unique([kind, actorAId, actorBId])
+  @@index([actorBId, actorAId])
+}
+
+model Message {
+  id              String        @id @default(cuid())
+  conversationId  String
+  conversation    Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderActorId   String
+  senderUserId    String?
+  senderUser      User?         @relation(fields: [senderUserId], references: [id], onDelete: SetNull)
+  senderSessionId String?
+  senderSession   AnonymousSession? @relation(fields: [senderSessionId], references: [id], onDelete: SetNull)
+  clientMsgId     String?
+  type            MessageType   @default(TEXT)
+  text            String?
+  imageUrl        String?
+  attachmentId    String?
+  attachment      Attachment?   @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
+  attachmentKind  String?
+  attachmentUrl   String?
+  attachmentMime  String?
+  attachmentSize  Int?
+  attachmentName  String?
+  durationMs      Int?
+  locationLat     Float?
+  locationLng     Float?
+  locationLabel   String?
+  replyToId       String?
+  replyTo         Message?      @relation("MessageReply", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies         Message[]     @relation("MessageReply")
+  forwarded       Boolean       @default(false)
+  editedAt        DateTime?
+  deletedAt       DateTime?
+  createdAt       DateTime      @default(now())
+  readAt          DateTime?
+  reactions       MessageReaction[]
+  stars           StarredMessage[]
+  pins            PinnedMessage[]
+
+  @@unique([conversationId, clientMsgId])
+  @@index([conversationId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([senderActorId, createdAt(sort: Desc)])
+}
+
+model ModerationEvent {
+  id          String   @id @default(cuid())
+  actorId     String
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sessionId   String?
+  session     AnonymousSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  kind        String
+  severity    Int
+  scoreDelta  Int
+  scoreAfter  Int
+  detail      String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([actorId, createdAt])
+}
+
+model Subscription {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider             String    @default("demo")
+  providerCustomerId   String?
+  providerSubscriptionId String?
+  stripeSubscriptionId String?   @unique
+  stripeCustomerId     String?   @unique
+  plan                 String    @default("pro")
+  currency             String    @default("PKR")
+  cancelAtPeriodEnd    Boolean   @default(false)
+  status               String    @default("active")
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+model Block {
+  id          String   @id @default(cuid())
+  blockerId   String
+  blockedId   String
+  blockerUserId String?
+  blocker     User?    @relation("Blocker", fields: [blockerUserId], references: [id], onDelete: Cascade)
+  blockedUserId String?
+  blocked     User?    @relation("Blocked", fields: [blockedUserId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  reporterId String
+  reportedId String
+  reason     String   @default("")
+  status     String   @default("OPEN")
+  createdAt  DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([reportedId, createdAt(sort: Desc)])
+}
+
+
+model Attachment {
+  id         String   @id @default(cuid())
+  ownerActorId String
+  kind       String
+  url        String
+  mimeType   String
+  sizeBytes  Int
+  fileName   String?
+  durationMs Int?
+  status     String   @default("READY")
+  createdAt  DateTime @default(now())
+  messages   Message[]
+
+  @@index([ownerActorId, createdAt(sort: Desc)])
+  @@index([status, createdAt])
+}
+
+model MessageReaction {
+  id        String   @id @default(cuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  actorId   String
+  emoji     String
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, actorId])
+  @@index([messageId])
+}
+
+model StarredMessage {
+  actorId   String
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([actorId, messageId])
+  @@index([messageId])
+}
+
+model PinnedMessage {
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  messageId      String
+  message        Message      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  pinnedByActorId String
+  createdAt      DateTime     @default(now())
+
+  @@id([conversationId, messageId])
+  @@index([messageId])
+}
+
+model ConversationRead {
+  conversationId    String
+  conversation      Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  actorId           String
+  lastReadAt        DateTime     @default(now())
+  lastReadMessageId String?
+  muted             Boolean      @default(false)
+  clearedAt         DateTime?
+
+  @@id([conversationId, actorId])
+  @@index([actorId])
+}
+
+model BillingEvent {
+  id          String   @id @default(cuid())
+  provider    String
+  eventId     String
+  type        String
+  actorId     String?
+  payloadHash String   @default("")
+  processedAt DateTime @default(now())
+
+  @@unique([provider, eventId])
+  @@index([actorId, processedAt(sort: Desc)])
+}
+
+model FeatureFlag {
+  key         String   @id
+  description String   @default("")
+  enabled     Boolean  @default(true)
+  rolloutPct  Int      @default(100)
+  updatedAt   DateTime @updatedAt
+  updatedBy   String?
+}
+
+model PlanEntitlement {
+  id        String   @id @default(cuid())
+  tier      Tier
+  featureKey String
+  enabled   Boolean  @default(true)
+  limitValue Int?
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+
+  @@unique([tier, featureKey])
+}
+
+model PricePlan {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  tier         Tier     @default(PRO)
+  currency     String   @default("PKR")
+  amountMinor  Int
+  durationDays Int      @default(30)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(MODERATOR)
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  auditLogs    AdminAuditLog[]
+}
+
+model AdminAuditLog {
+  id          String     @id @default(cuid())
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  adminEmail  String     @default("")
+  action      String
+  targetType  String     @default("")
+  targetId    String     @default("")
+  reason      String     @default("")
+  metadata    Json?
+  createdAt   DateTime   @default(now())
+
+  @@index([adminUserId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@index([targetType, targetId, createdAt(sort: Desc)])
+}
+
+model SystemConfig {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+}

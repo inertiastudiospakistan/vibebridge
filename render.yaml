@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: vibebridge
+    runtime: node
+    plan: free
+    buildCommand: npm install && npx prisma generate && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ALLOW_LOCAL_MODE
+        value: "true"
+      - key: ALLOW_DEMO_BILLING
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_BOOTSTRAP_EMAIL
+        value: admin@vibebridge.local
+      - key: ADMIN_BOOTSTRAP_PASSWORD
+        generateValue: true

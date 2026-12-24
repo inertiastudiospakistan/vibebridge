@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: #080D18;
+  --panel: #0F1729;
+  --surface: #182640;
+  --raised: #203354;
+  --border: #2A3D63;
+  --border-strong: #4E6FA8;
+  --ink: #F4F7FF;
+  --muted: #A9BADB;
+  --faint: #8498BE;
+  --brand: #6D5DF6;
+  --brand-deep: #5546D9;
+  --brand-blue: #3B5BDB;
+  --accent: #2EE6A8;
+  --accent-ink: #03251B;
+  --danger: #FF8A94;
+  --danger-fill: #C92F42;
+  --warning: #FFB84D;
+  --warning-ink: #2A1A02;
+  --focus: #9D8FFF;
+}
+
+html, body {
+  background: var(--canvas);
+  color: var(--ink);
+  height: 100%;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: Inter, ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+[dir="rtl"] body, [dir="rtl"] input, [dir="rtl"] textarea {
+  font-family: "Noto Nastaliq Urdu", Inter, ui-sans-system, system-ui, sans-serif;
+  line-height: 1.9;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+input, select, textarea { outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--brand) !important; box-shadow: 0 0 0 3px rgba(109, 93, 246, 0.25); }
+
+button { transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease, opacity 120ms ease; }
+button:active:not(:disabled) { transform: scale(0.98); }
+
+* { scrollbar-width: thin; scrollbar-color: var(--border) var(--panel); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+::-webkit-scrollbar-track { background: var(--panel); }
+
+video { background: var(--panel); }
+
+@keyframes vb-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.vb-toast { animation: vb-toast-in 180ms ease-out; }
+
+@keyframes vb-msg-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

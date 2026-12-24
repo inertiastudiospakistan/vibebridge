@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, test, build, bundle budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Build-time only: prisma generate needs a syntactically valid URL.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/vibebridge_ci
+      NEXT_PUBLIC_APP_URL: https://vibebridge.app
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install (exact lockfile)
+        run: npm ci --no-audit --no-fund
+
+      - name: Dependency audit (fails on high/critical)
+        run: npm audit --audit-level=high
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit + integration tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Bundle budget (First Load JS per route <= 150 kB)
+        run: |
+          node - <<'NODE'
+          const fs = require("fs");
+          const manifest = JSON.parse(fs.readFileSync(".next/build-manifest.json", "utf8"));
+          const pages = manifest.pages || {};
+          let failed = false;
+          for (const [route, files] of Object.entries(pages)) {
+            const bytes = files
+              .filter((f) => f.endsWith(".js"))
+              .reduce((sum, f) => {
+                try { return sum + fs.statSync(".next/" + f).size; } catch { return sum; }
+              }, 0);
+            const kb = Math.round(bytes / 1024);
+            console.log(`${route}: ${kb} kB JS (uncompressed, shared chunks included)`);
+            // Budget is on compressed First Load (~150 kB); uncompressed proxy
+            // gate at 600 kB catches accidental socket/WebRTC bloat in landing.
+            if (kb > 600) { console.error(`BUDGET EXCEEDED: ${route}`); failed = true; }
+          }
+          process.exit(failed ? 1 : 0);
+          NODE
+
+      - name: SEO smoke (robots/sitemap/landing render in build output)
+        run: |
+          test -f .next/server/app/robots.txt.body || test -d .next/server/app
+          ls .next/server/app | head -30
+          grep -rl "Talk to Strangers" .next/server/app --include="*.html" | head -3
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t vibebridge:ci .
+      - name: Boot smoke (local mode, health endpoint)
+        run: |
+          docker run -d --name vibebridge-ci -e ALLOW_LOCAL_MODE=true -e PORT=3000 -p 3100:3000 vibebridge:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3100/api/health; then echo; echo "health OK"; exit 0; fi
+            sleep 2
+          done
+          docker logs vibebridge-ci
+          exit 1

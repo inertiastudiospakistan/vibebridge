@@ -1,0 +1,27 @@
+# Optional production-like dependencies. The app also runs with none of these
+# (in-memory fallbacks). Usage: docker compose up -d, then set in .env.local:
+# DATABASE_URL=postgresql://postgres:postgres@localhost:5432/vibebridge?schema=public
+# REDIS_URL=redis://localhost:6379
+# TURN_URL=turn:localhost:3478  TURN_USERNAME=vibebridge  TURN_CREDENTIAL=vibebridge-turn-secret
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: vibebridge
+    ports:
+      - "5432:5432"
+    volumes:
+      - vibebridge-pg:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+  coturn:
+    image: coturn/coturn:latest
+    network_mode: host
+    command: >
+      -n --listening-port=3478 --fingerprint --lt-cred-mech
+      --user=vibebridge:vibebridge-turn-secret --realm=vibebridge.local
+volumes:
+  vibebridge-pg:
