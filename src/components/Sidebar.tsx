@@ -1,6 +1,6 @@
 "use client";
 
-import { COUNTRIES, type Filters, type Gender, type Profile, type PublicPartner } from "@/lib/types";
+import { COUNTRIES, DEFAULT_STEALTH, type Filters, type Gender, type Profile, type PublicPartner, type StealthSettings, type Tier } from "@/lib/types";
 import { STRINGS, WORLD_CITIES, type Lang } from "./i18n";
 
 export type ChatStatus = "idle" | "waiting" | "matched";
@@ -23,6 +23,11 @@ interface SidebarProps {
   dataSaver: boolean;
   onDataSaverChange: (value: boolean) => void;
   onClose: () => void;
+  tier: Tier;
+  genderTrialRemaining: number;
+  locationTrialRemaining: number;
+  onPro: () => void;
+  onStealthChange: (stealth: StealthSettings) => void;
 }
 
 const inputClass = "w-full min-h-11 bg-[#FBFAFF] border border-[#E3DEF5] rounded-xl px-3 py-2 text-base sm:text-sm text-[#14122B]";
@@ -147,9 +152,14 @@ export default function Sidebar(props: SidebarProps) {
               <option value="FEMALE">Female</option>
               <option value="NON_BINARY">Non-binary</option>
             </select>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-[#8A87A6]">
+              {props.tier === "PRO" ? "Pro: unlimited gender filtering."
+                : props.genderTrialRemaining > 0 ? "1 free gender-filtered match today · Pro = unlimited."
+                : "Free gender match used today · Pro = unlimited."}
+            </p>
           </div>
           <div>
-            <label className={labelClass} htmlFor="sb-filter-country">Country</label>
+            <label className={labelClass} htmlFor="sb-filter-country">Country {props.tier === "PRO" ? "" : "🔒 Pro"}</label>
             <select id="sb-filter-country" className={inputClass} value={filters.country}
               onChange={(e) => props.onFiltersChange({ ...filters, country: e.target.value })}>
               {COUNTRIES.map((country) => (
@@ -157,8 +167,13 @@ export default function Sidebar(props: SidebarProps) {
               ))}
             </select>
           </div>
+          <p className="-mt-1 text-[11px] leading-relaxed text-[#8A87A6]">
+            {props.tier === "PRO" ? "Pro: unlimited location filtering."
+              : props.locationTrialRemaining > 0 ? "1 free location-filtered match today · Pro = unlimited."
+              : "Free location match used today · Pro = unlimited."}
+          </p>
           <div>
-            <label className={labelClass} htmlFor="sb-filter-city">City</label>
+            <label className={labelClass} htmlFor="sb-filter-city">City {props.tier === "PRO" ? "" : "🔒 Pro"}</label>
             <input id="sb-filter-city" className={inputClass} value={filters.city} maxLength={64} placeholder="Any city" list="world-cities"
               onChange={(e) => props.onFiltersChange({ ...filters, city: e.target.value })} />
           </div>
@@ -169,6 +184,45 @@ export default function Sidebar(props: SidebarProps) {
             <input type="checkbox" checked={filters.smartWiden} className="h-5 w-5 shrink-0 accent-[#6D4AFF]"
               onChange={(e) => props.onFiltersChange({ ...filters, smartWiden: e.target.checked })} />
           </label>
+        </div>
+      </details>
+
+      <details className="rounded-2xl border border-[#E9E4F8] px-3.5 py-1">
+        <summary className={summaryClass}>
+          <span>🫥 Invisibility <span className="ms-1 rounded-full bg-[#FFB84D] px-1.5 py-0.5 text-[10px] font-bold text-[#2A1A02]">PRO</span></span>
+          <span aria-hidden className="text-[#8A87A6]">⌄</span>
+        </summary>
+        <div className="space-y-1 pb-3.5">
+          <p className="pb-1 text-[11px] leading-relaxed text-[#8A87A6]">Stealth Mode hides your signals from other people — never from moderation, reports or blocks.</p>
+          {([
+            ["hideOnline", "Hide online status", "Others see “recently”, no green dot"],
+            ["hideTyping", "Hide typing", "No typing indicator or preview"],
+            ["hideReadReceipts", "Hide read receipts", "No blue ticks from you"],
+            ["hideLocation", "Hide city & country", "You appear as “Somewhere”"],
+            ["hideMood", "Hide mood", "Mood stays private"],
+            ["invisibleEntrance", "Invisible entrance", "No join announcement in rooms"],
+            ["ghostBrowse", "Ghost browse rooms", "Quiet entrance, no typing/read signals"]
+          ] as Array<[keyof StealthSettings, string, string]>).map(([key, label, hint]) => {
+            const stealth = profile.stealth ?? DEFAULT_STEALTH;
+            const locked = props.tier !== "PRO";
+            return (
+              <label key={key} className="flex min-h-11 items-center justify-between gap-3 text-sm font-medium text-[#14122B]">
+                <span>{locked ? "🔒 " : ""}{label}
+                  <span className="block text-xs font-normal text-[#5B5878]">{hint}</span>
+                </span>
+                <input type="checkbox" checked={!locked && stealth[key]} disabled={locked}
+                  aria-label={label}
+                  className="h-5 w-5 shrink-0 accent-[#6D4AFF] disabled:opacity-40"
+                  onChange={(e) => props.onStealthChange({ ...stealth, [key]: e.target.checked })} />
+              </label>
+            );
+          })}
+          <p className="pt-1 text-[11px] text-[#8A87A6]">Still counted honestly in room members — no fake-empty rooms.</p>
+          {props.tier !== "PRO" && (
+            <button onClick={props.onPro} className="mt-2 min-h-11 w-full rounded-full bg-[#FFB84D] font-extrabold text-[#2A1A02] shadow-[0_8px_20px_rgba(255,184,77,0.4)]">
+              Unlock with Pro
+            </button>
+          )}
         </div>
       </details>
 

@@ -58,6 +58,8 @@ export default function HomePage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [typing, setTyping] = useState(false);
   const [queuePosition, setQueuePosition] = useState(0);
+  const [genderTrialRemaining, setGenderTrialRemaining] = useState(1);
+  const [locationTrialRemaining, setLocationTrialRemaining] = useState(1);
   const [widenStage, setWidenStage] = useState(0);
   const [friends, setFriends] = useState<FriendSummary[]>([]);
   const [requests, setRequests] = useState<FriendRequestSummary[]>([]);
@@ -134,10 +136,18 @@ export default function HomePage() {
         setTier(payload.tier);
         if (payload.iceServers?.length) setIceServers(payload.iceServers);
       });
-      nextSocket.on(EVENTS.queueWaiting, (payload: { position: number; widenStage: number }) => {
-        setStatus((current) => (current === "matched" ? current : "waiting"));
-        setQueuePosition(payload.position);
+      nextSocket.on(EVENTS.queueWaiting, (payload: { position: number; widenStage: number; genderTrialRemaining?: number; locationTrialRemaining?: number; notice?: string }) => {
+        if (payload.position > 0) setStatus((current) => (current === "matched" ? current : "waiting"));
+        if (payload.position > 0) setQueuePosition(payload.position);
         setWidenStage(payload.widenStage);
+        if (typeof payload.genderTrialRemaining === "number") setGenderTrialRemaining(payload.genderTrialRemaining);
+        if (typeof payload.locationTrialRemaining === "number") setLocationTrialRemaining(payload.locationTrialRemaining);
+        if (payload.notice) flashNotice(payload.notice);
+      });
+      nextSocket.on(EVENTS.stealthState, (payload: { stealth: Profile["stealth"]; genderTrialRemaining?: number; locationTrialRemaining?: number }) => {
+        setProfile((prev) => ({ ...prev, stealth: payload.stealth }));
+        if (typeof payload.genderTrialRemaining === "number") setGenderTrialRemaining(payload.genderTrialRemaining);
+        if (typeof payload.locationTrialRemaining === "number") setLocationTrialRemaining(payload.locationTrialRemaining);
       });
       nextSocket.on(EVENTS.matchFound, (payload: {
         roomId: string; kind: "stranger" | "friend" | "group"; partner: PublicPartner;
@@ -499,7 +509,7 @@ export default function HomePage() {
         return;
       }
       setTier("PRO");
-      flashNotice("Pro enabled — priority matching and 15MB photos are active.");
+      flashNotice("Pro enabled — Invisibility, unlimited gender filter, priority matching active.");
     } catch (error) {
       flashNotice(error instanceof Error ? error.message : "Checkout failed");
     } finally {
@@ -558,6 +568,8 @@ export default function HomePage() {
               lang={lang} dataSaver={dataSaver}
               onDataSaverChange={(value) => { setDataSaver(value); window.localStorage.setItem("vibebridge_data_saver", value ? "1" : "0"); }}
               onClose={() => setSidebarOpen(false)}
+              tier={tier} genderTrialRemaining={genderTrialRemaining} locationTrialRemaining={locationTrialRemaining} onPro={() => setModal("pro")}
+              onStealthChange={(stealth) => { setProfile((prev) => ({ ...prev, stealth })); socket?.emit(EVENTS.stealthUpdate, { stealth }); }}
               onProfileChange={setProfile} onFiltersChange={setFilters}
                 onStart={() => { setSidebarOpen(false); startChat(); }} onSkip={skip} onStop={stopSearching}
               />
@@ -574,6 +586,8 @@ export default function HomePage() {
               lang={lang} dataSaver={dataSaver}
               onDataSaverChange={(value) => { setDataSaver(value); window.localStorage.setItem("vibebridge_data_saver", value ? "1" : "0"); }}
               onClose={() => setSidebarOpen(false)}
+              tier={tier} genderTrialRemaining={genderTrialRemaining} locationTrialRemaining={locationTrialRemaining} onPro={() => setModal("pro")}
+              onStealthChange={(stealth) => { setProfile((prev) => ({ ...prev, stealth })); socket?.emit(EVENTS.stealthUpdate, { stealth }); }}
               onProfileChange={setProfile} onFiltersChange={setFilters}
                 onStart={startChat} onSkip={skip} onStop={stopSearching}
               />

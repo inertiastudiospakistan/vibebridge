@@ -268,7 +268,7 @@ export default function ChatStage(props: ChatStageProps) {
                 </span>
                 <span className="block truncate text-xs font-medium text-[#5B5878]" aria-live="polite">
                   {props.recording ? t.recording : props.typing ? t.typing :
-                    `${[props.partner.city, props.partner.country].filter(Boolean).join(", ") || t.somewhere} · ${props.partner.online ? t.online : t.offline}${props.partner.mood ? ` · ${props.partner.mood}` : ""}${props.partner.karma ? ` · karma ${props.partner.karma}` : ""}${props.vanishing ? " · vanishing on" : ""}`}
+                    `${[props.partner.city, props.partner.country].filter(Boolean).join(", ") || t.somewhere} · ${props.partner.presenceLabel ?? (props.partner.online ? t.online : t.offline)}${props.partner.mood ? ` · ${props.partner.mood}` : ""}${props.partner.karma ? ` · karma ${props.partner.karma}` : ""}${props.vanishing ? " · vanishing on" : ""}`}
                 </span>
               </span>
             </div>

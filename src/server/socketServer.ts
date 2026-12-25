@@ -9,10 +9,11 @@ import { newId, verifyToken } from "../lib/tokens";
 import { getIceServers } from "../lib/turnConfig";
 import { isSafeImageUrl } from "../lib/uploads";
 import {
-  sanitizeFilters, sanitizeProfile,
+  sanitizeFilters, sanitizeProfile, sanitizeStealth, DEFAULT_STEALTH, type StealthSettings,
   type Attachment, type ChatMessage, type Filters, type GroupInfo, type MatchKind, type MessageType, type Profile, type PublicPartner, type QueueMode
 } from "../lib/types";
 import { ICEBREAKERS, STICKER_PACKS, GIF_TILES, THIS_OR_THAT } from "../lib/funData";
+import { applyFilterEntitlements, effectiveStealth, hidesRead, hidesTyping, isQuietEntrance, stealthFriendView, stealthPartnerView } from "../lib/entitlements";
 import { socketRateLimit } from "../lib/rateLimit";
 import { logger } from "../lib/logger";
 import {
@@ -144,9 +145,63 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     }
   }
 
+  // Invisibility (Stealth) registry: server-enforced, Pro-only. Free-tier
+  // stealth payloads are dropped in registerStealth, never just UI-hidden.
+  const stealthByActor = new Map<string, StealthSettings>();
+  const genderTrialByActor = new Map<string, { day: string; used: number }>();
+  const locationTrialByActor = new Map<string, { day: string; used: number }>();
+  const todayKey = () => new Date().toISOString().slice(0, 10);
+  function stealthOf(actorId: string): StealthSettings {
+    return stealthByActor.get(actorId) ?? DEFAULT_STEALTH;
+  }
+  function registerStealth(actor: Actor, profile: Profile): StealthSettings {
+    const eff = effectiveStealth(profile, actor.tier);
+    if (actor.tier === "PRO") stealthByActor.set(actor.id, eff);
+    else stealthByActor.delete(actor.id);
+    return eff;
+  }
+  function genderTrialUsed(actorId: string): number {
+    const row = genderTrialByActor.get(actorId);
+    return row && row.day === todayKey() ? row.used : 0;
+  }
+  function locationTrialUsed(actorId: string): number {
+    const row = locationTrialByActor.get(actorId);
+    return row && row.day === todayKey() ? row.used : 0;
+  }
+  function consumeGenderTrial(entry: QueueEntry) {
+    // Consumes whichever free trials this entry used (gender and/or
+    // location — separate 1/day allowances) on an actual match.
+    if (entry.genderTrial) {
+      const used = genderTrialUsed(entry.actorId) + 1;
+      genderTrialByActor.set(entry.actorId, { day: todayKey(), used });
+      emitToActor(entry.actorId, EVENTS.queueWaiting, {
+        position: 0, widenStage: 0,
+        genderTrialRemaining: Math.max(0, 1 - used),
+        locationTrialRemaining: Math.max(0, 1 - locationTrialUsed(entry.actorId)),
+        notice: "Free gender-filtered match used for today — Pro makes it unlimited."
+      });
+    }
+    if (entry.locationTrial) {
+      const used = locationTrialUsed(entry.actorId) + 1;
+      locationTrialByActor.set(entry.actorId, { day: todayKey(), used });
+      emitToActor(entry.actorId, EVENTS.queueWaiting, {
+        position: 0, widenStage: 0,
+        genderTrialRemaining: Math.max(0, 1 - genderTrialUsed(entry.actorId)),
+        locationTrialRemaining: Math.max(0, 1 - used),
+        notice: "Free location-filtered match used for today — Pro makes it unlimited."
+      });
+    }
+  }
+  /** Apply entitlements to a queue request; returns entry fields + notices. */
+  function entitledQueue(actor: Actor, profile: Profile, rawFilters: Filters) {
+    registerStealth(actor, profile);
+    const ent = applyFilterEntitlements(rawFilters, actor.tier, genderTrialUsed(actor.id), locationTrialUsed(actor.id));
+    return ent;
+  }
+
   function partnerView(actor: Actor): PublicPartner {
     const isBot = isBotActorId(actor.id);
-    return {
+    const base: PublicPartner = {
       actorId: actor.id,
       alias: actor.profile.alias,
       age: actor.profile.age,
@@ -157,6 +212,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       online: isBot || (socketsByActor.get(actor.id)?.size ?? 0) > 0,
       isBot, mood: actor.profile.mood, karma: karmaByActor.get(actor.id) ?? 0
     };
+    return isBot ? base : stealthPartnerView(base, stealthOf(actor.id));
   }
 
   function emitToActor(actorId: string, event: string, payload: unknown) {
@@ -180,14 +236,14 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       store.listFriendRequests(actorId)
     ]);
     return {
-      friends: friends.map((f) => ({
+      friends: friends.map((f) => stealthFriendView({
         actorId: f.actorId,
         alias: f.profile.alias,
         country: f.profile.country,
         city: f.profile.city,
         online: isBotActorId(f.actorId) || (socketsByActor.get(f.actorId)?.size ?? 0) > 0,
         isBot: isBotActorId(f.actorId)
-      })),
+      }, isBotActorId(f.actorId) ? DEFAULT_STEALTH : stealthOf(f.actorId))),
       requests
     };
   }
@@ -320,6 +376,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     ]);
     if (!human) return false;
     removeFromQueue(seeker.actorId);
+    consumeGenderTrial(seeker);
     const recent = [...(recentBotsByActor.get(seeker.actorId) ?? []), persona.id].slice(-6);
     recentBotsByActor.set(seeker.actorId, recent);
     const conversationId = await store.getOrCreateConversation("EPHEMERAL", human.id, bot.id);
@@ -459,6 +516,9 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
   }
 
   async function joinGroup(room: Room, actor: Actor, announce = true) {
+    // Invisible entrance / ghost browse: no join announcement, no bot
+    // greeting — but the member IS in the members list/count (honest).
+    if (isQuietEntrance(stealthOf(actor.id))) announce = false;
     if (!room.actorIds.includes(actor.id)) room.actorIds.push(actor.id);
     room.group!.memberActors.set(actor.id, actor);
     if (!room.group!.memberSince.has(actor.id)) room.group!.memberSince.set(actor.id, Date.now());
@@ -554,6 +614,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       if (!partner) continue;
       removeFromQueue(seeker.actorId);
       removeFromQueue(partner.actorId);
+      consumeGenderTrial(seeker);
+      consumeGenderTrial(partner);
       const [actorA, actorB] = await Promise.all([store.getActor(seeker.actorId), store.getActor(partner.actorId)]);
       if (!actorA || !actorB) continue;
       const conversationId = await store.getOrCreateConversation("EPHEMERAL", actorA.id, actorB.id);
@@ -643,6 +705,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     });
     void pushFriendsState(actor.id);
     void store.listFriends(actor.id).then((friends) => {
+      if (stealthOf(actor.id).hideOnline) return;
       for (const friend of friends) {
         emitToActor(friend.actorId, EVENTS.presence, { actorId: actor.id, online: true });
       }
@@ -678,7 +741,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
         return;
       }
       const profile = sanitizeProfile(payload?.profile, state.actor.profile.alias);
-      const filters = sanitizeFilters(payload?.filters);
+      const ent = entitledQueue(state.actor, profile, sanitizeFilters(payload?.filters));
+      const filters = ent.filters;
       await store.updateProfile(actor.id, profile);
       state.actor.profile = profile;
       const room = currentRoom();
@@ -689,10 +753,13 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       queue.push({
         actorId: actor.id, socketId: socket.id, profile, filters,
         tier: state.actor.tier, joinedAt: Date.now(), blockedActorIds,
-        mode: payload?.mode === "solo" || payload?.mode === "rooms" ? payload.mode : "any"
+        mode: payload?.mode === "solo" || payload?.mode === "rooms" ? payload.mode : "any",
+        genderTrial: ent.genderTrial, locationTrial: ent.locationTrial
       });
       void kv.sadd(queueKey, actor.id).catch(() => undefined);
-      socket.emit(EVENTS.queueWaiting, { position: queue.length, widenStage: 0 });
+      socket.emit(EVENTS.queueWaiting, { position: queue.length, widenStage: 0,
+        genderTrialRemaining: ent.genderTrialRemaining, locationTrialRemaining: ent.locationTrialRemaining,
+        notice: ent.notices.join(" ") || undefined });
       await tryMatch();
       const config = await botConfig();
       if (config.enabled) {
@@ -717,17 +784,21 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       // Re-queue immediately with the same preferences.
       socket.emit(EVENTS.matchEnded, { roomId: room?.id ?? null, reason: "skip", message: "Chat ended" });
       const profile = sanitizeProfile(payload?.profile, state.actor.profile.alias);
-      const filters = sanitizeFilters(payload?.filters);
+      const ent = entitledQueue(state.actor, profile, sanitizeFilters(payload?.filters));
+      const filters = ent.filters;
       removeFromQueue(actor.id);
       if (!state.actor.blocked) {
         queue.push({
           actorId: actor.id, socketId: socket.id, profile, filters,
           tier: state.actor.tier, joinedAt: Date.now(),
           blockedActorIds: await store.listBlockedIds(actor.id),
-          mode: payload?.mode === "solo" || payload?.mode === "rooms" ? payload.mode : "any"
+          mode: payload?.mode === "solo" || payload?.mode === "rooms" ? payload.mode : "any",
+          genderTrial: ent.genderTrial, locationTrial: ent.locationTrial
         });
         void kv.sadd(queueKey, actor.id).catch(() => undefined);
-        socket.emit(EVENTS.queueWaiting, { position: queue.length, widenStage: 0 });
+        socket.emit(EVENTS.queueWaiting, { position: queue.length, widenStage: 0,
+          genderTrialRemaining: ent.genderTrialRemaining, locationTrialRemaining: ent.locationTrialRemaining,
+        notice: ent.notices.join(" ") || undefined });
         await tryMatch();
         const config = await botConfig();
         if (config.enabled) {
@@ -854,6 +925,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     on(EVENTS.chatTyping, 180, 60000, (payload: { roomId?: string; typing?: boolean; preview?: string }) => {
       const room = payload?.roomId ? rooms.get(payload.roomId) : currentRoom();
       if (!room || !room.actorIds.includes(actor.id)) return;
+      if (hidesTyping(stealthOf(actor.id))) return; // Stealth: no typing signal leaves the server
       emitRoom(room, EVENTS.chatTypingRelay, { roomId: room.id, typing: Boolean(payload?.typing), actorId: actor.id, alias: state.actor.profile.alias, preview: asString(payload?.preview, 120) || undefined }, actor.id);
     });
 
@@ -861,6 +933,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       const room = payload?.roomId ? rooms.get(payload.roomId) : currentRoom();
       if (!room || !room.actorIds.includes(actor.id)) return;
       await store.markRead(room.conversationId, actor.id);
+      if (hidesRead(stealthOf(actor.id))) return; // Stealth: read receipt never relayed
       emitRoom(room, EVENTS.chatReadRelay, { roomId: room.id, readerActorId: actor.id }, actor.id);
     });
 
@@ -1305,7 +1378,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
 
     // ---------- Group handlers ----------
     on(EVENTS.groupCreate, 10, 60000, async (payload: { name?: string; topic?: string; open?: boolean; profile?: Partial<Profile> }) => {
-      if (payload?.profile) { const pr = sanitizeProfile(payload.profile, state.actor.profile.alias); await store.updateProfile(actor.id, pr); state.actor.profile = pr; }
+      if (payload?.profile) { const pr = sanitizeProfile(payload.profile, state.actor.profile.alias); registerStealth(state.actor, pr); await store.updateProfile(actor.id, pr); state.actor.profile = pr; }
       const prev = currentRoom();
       if (prev?.kind === "group") leaveGroup(prev, actor.id);
       else if (prev) endRoom(prev, [otherActorId(prev)], "ended");
@@ -1469,6 +1542,27 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       socket.emit(EVENTS.matchEnded, { roomId: room?.id ?? null, reason: "ended", message: "Chat ended" });
     });
 
+    on(EVENTS.stealthUpdate, 30, 60000, async (payload: { profile?: Partial<Profile>; stealth?: Partial<StealthSettings> }) => {
+      const fresh = await store.getActor(actor.id);
+      if (fresh) state.actor = fresh;
+      const profile = sanitizeProfile({ ...state.actor.profile, ...(payload?.profile ?? {}),
+        stealth: sanitizeStealth(payload?.stealth ?? payload?.profile?.stealth) }, state.actor.profile.alias);
+      const eff = registerStealth(state.actor, profile);
+      state.actor.profile = profile;
+      socket.emit(EVENTS.stealthState, { stealth: eff, tier: state.actor.tier,
+        genderTrialRemaining: Math.max(0, 1 - genderTrialUsed(actor.id)),
+        locationTrialRemaining: Math.max(0, 1 - locationTrialUsed(actor.id)) });
+      // Refresh partner/friend views so toggles apply immediately.
+      const room = currentRoom();
+      if (room?.group) emitRoom(room, EVENTS.groupState, { roomId: room.id, group: groupInfo(room) });
+      void store.listFriends(actor.id).then(async (friends) => {
+        for (const friend of friends) {
+          if (!eff.hideOnline) emitToActor(friend.actorId, EVENTS.presence, { actorId: actor.id, online: true });
+          await pushFriendsState(friend.actorId);
+        }
+      }).catch(() => undefined);
+    });
+
     socket.on("disconnect", () => {
       socketsByActor.get(actor.id)?.delete(socket.id);
       const stillConnected = (socketsByActor.get(actor.id)?.size ?? 0) > 0;
@@ -1480,8 +1574,11 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       if (room?.kind === "group") leaveGroup(room, actor.id);
       else if (room) endRoom(room, [otherActorId(room)], "ended");
       void store.listFriends(actor.id).then((friends) => {
+        const hidden = stealthOf(actor.id).hideOnline;
         for (const friend of friends) {
-          emitToActor(friend.actorId, EVENTS.presence, { actorId: actor.id, online: false, lastSeenAt: new Date().toISOString() });
+          emitToActor(friend.actorId, EVENTS.presence, hidden
+            ? { actorId: actor.id, online: false, presenceLabel: "recently" }
+            : { actorId: actor.id, online: false, lastSeenAt: new Date().toISOString() });
         }
       }).catch(() => undefined);
     });

@@ -44,6 +44,7 @@ export const EVENTS = {
   skipReason: "match:skip-reason",
   vibeTag: "match:vibe-tag",
   undoNext: "match:undo-next",
+  stealthUpdate: "stealth:update",
   // server -> client
   sessionReady: "session:ready",
   queueWaiting: "queue:waiting",
@@ -73,7 +74,8 @@ export const EVENTS = {
   adminObserveMessage: "admin:observe-message",
   funUpdate: "fun:update",
   funBurst: "fun:burst",
-  groupState: "group:state"
+  groupState: "group:state",
+  stealthState: "stealth:state"
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];

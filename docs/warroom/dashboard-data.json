@@ -19,7 +19,7 @@
     {
       "name": "Social & Acquisition",
       "doc": "02-social-acquisition.md",
-      "headline": "Organic only \u2014 paid locked by category permissions; sell moments, not matches"
+      "headline": "Organic only — paid locked by category permissions; sell moments, not matches"
     },
     {
       "name": "Finance & Pricing",
@@ -42,7 +42,7 @@
       "round": "Who are we?",
       "speaker": "Brand/SEO",
       "role": "SEO Director",
-      "message": "Brand search is the category. Own no-sign-up, text-first, groups/games, keep-friend, moderation, labelled AI. vibebridge.ai/.me exist \u2014 rename test before spend.",
+      "message": "Brand search is the category. Own no-sign-up, text-first, groups/games, keep-friend, moderation, labelled AI. vibebridge.ai/.me exist — rename test before spend.",
       "decision": ""
     },
     {
@@ -77,7 +77,7 @@
       "round": "Money",
       "speaker": "Finance",
       "role": "Pricing",
-      "message": "100 MAU Pro nets ~$6/mo vs Verotel \u20ac500/yr. Non-renewing passes beat subscriptions on chargebacks. Safepay first, Verotel fallback, Paddle/Lemon/Stripe out.",
+      "message": "100 MAU Pro nets ~$6/mo vs Verotel €500/yr. Non-renewing passes beat subscriptions on chargebacks. Safepay first, Verotel fallback, Paddle/Lemon/Stripe out.",
       "decision": ""
     },
     {
@@ -114,6 +114,13 @@
       "role": "Retention",
       "message": "~10 decisions before chat against one-tap promise. Hero lean; SEO copy on landing pages.",
       "decision": "UX wins on /"
+    },
+    {
+      "round": "Monetisation",
+      "speaker": "Owner",
+      "role": "Decision",
+      "message": "Sell invisibility, gender and location filtering — bundled in Pro, separate 1/day free trials each.",
+      "decision": "Implemented server-enforced; finance dissent on protective stealth recorded in 03-finance-pricing.md §10"
     }
   ],
   "pricingMatrix": {
@@ -122,7 +129,11 @@
       "Stickers/GIFs/emoji/games/polls",
       "Friends + saved groups",
       "Report/block/leave/age gate/moderation/appeal",
-      "Labelled AI companions"
+      "Labelled AI companions",
+      "Own gender + own location sharing (always free)",
+      "Age filter + Anywhere matching",
+      "1 free gender-filtered match/day",
+      "1 free location-filtered match/day (separate allowance)"
     ],
     "proPasses": [
       {
@@ -141,9 +152,35 @@
     "neverSold": [
       "Safety",
       "Paid unban",
-      "Invisibility"
+      "See who skipped you",
+      "Gender verification claims"
     ],
-    "monetiseTrigger": "3,000-5,000 MAU + 150-300 peak concurrent humans + median match <10s"
+    "monetiseTrigger": "3,000-5,000 MAU + 150-300 peak concurrent humans + median match <10s",
+    "proFeatures": [
+      "🫥 Invisibility (Stealth): hide online/typing/read receipts/city-country/mood, invisible group entrance, ghost browse",
+      "Unlimited gender filtering",
+      "Unlimited location filtering (country/city)",
+      "Priority matching, 15MB uploads, saved-history perks"
+    ],
+    "stealthGenderLocation": {
+      "decision": "Owner 25 Dec 2026: sell invisibility + gender + location filtering, bundled in Pro passes, no price change",
+      "trials": "Separate 1 free match/day each for gender and location (friendlier than shared)",
+      "conversionLever": "Gender filter = primary converter; location = strong second; stealth = retention sweetener",
+      "risks": [
+        "Gender imbalance/pool starvation",
+        "Expectation refunds",
+        "Privacy-paywall backlash (finance dissent: protective stealth should be free)",
+        "Processor category drift toward dating",
+        "Stealth lurking in groups"
+      ],
+      "guardrails": [
+        "Safety/block/report never paywalled",
+        "Stealth peer-facing only, never from moderation/hosts",
+        "Honest member count in rooms",
+        "No outcome promises, self-declared gender only",
+        "Free until 3-5k MAU trigger; measure intent first"
+      ]
+    }
   },
   "calendar": [
     {

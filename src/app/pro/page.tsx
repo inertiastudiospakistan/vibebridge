@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 export default function Page() {
   return (
     <MarketingShell
-      h1="VibeBridge Pro — priority matching, bigger uploads, saved history"
+      h1="VibeBridge Pro — Invisibility, gender & location filters, priority matching"
       intro="Free VibeBridge is the whole product. Pro is for people who chat often: jump the queue, filter precisely, send full-size photos, and keep more history. Passes in USD worldwide — $4.99 for 7 days, $9.99 for 30 days, $19.99 for 90 days. No auto-renewal."
       sections={[
       {
@@ -16,7 +16,10 @@ export default function Page() {
             "body": [],
             "bullets": [
                   "Priority matching boost \u2014 served first in the queue",
-                  "Exact age-range and city-priority filters",
+                  "🫥 Invisibility (Stealth Mode) — hide online status, typing, read receipts, city/country and mood; invisible entrance and ghost browse in group rooms",
+                  "Unlimited gender filtering (Free: 1 gender-filtered match/day)",
+                  "Unlimited location filtering by country or city (Free: 1 location-filtered match/day, separate allowance)",
+                  "Exact age-range filters (free for everyone)",
                   "15MB photo uploads (Free: 5MB) with HD badge",
                   "Saved friend and chat history perks",
                   "Voice notes, documents and location sharing with friends"
@@ -31,7 +34,7 @@ export default function Page() {
       {
             "heading": "What Pro never changes",
             "body": [
-                  "Safety. Block, report, blur, skip and moderation are identical on Free and Pro, forever. We will never sell you protection from other users."
+                  "Safety. Block, report, blur, skip and moderation are identical on Free and Pro, forever. We will never sell you protection from other users, a paid unban, or who skipped you. Your own gender and location sharing are always free; Stealth hides you from other people, never from moderation."
             ]
       }
 ]}

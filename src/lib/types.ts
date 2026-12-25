@@ -4,6 +4,29 @@ export type MatchKind = "stranger" | "friend" | "group";
 export type QueueMode = "any" | "solo" | "rooms";
 export interface GroupInfo { id:string; name:string; topic:string; open:boolean; hostActorId:string; members: PublicPartner[]; saved?: boolean; }
 
+export interface StealthSettings {
+  hideOnline: boolean;
+  hideTyping: boolean;
+  hideReadReceipts: boolean;
+  hideLocation: boolean;
+  hideMood: boolean;
+  invisibleEntrance: boolean;
+  ghostBrowse: boolean;
+}
+export const DEFAULT_STEALTH: StealthSettings = {
+  hideOnline: false, hideTyping: false, hideReadReceipts: false,
+  hideLocation: false, hideMood: false, invisibleEntrance: false, ghostBrowse: false
+};
+export function sanitizeStealth(input: Partial<StealthSettings> | undefined | null): StealthSettings {
+  const v = input ?? {};
+  return {
+    hideOnline: v.hideOnline === true, hideTyping: v.hideTyping === true,
+    hideReadReceipts: v.hideReadReceipts === true, hideLocation: v.hideLocation === true,
+    hideMood: v.hideMood === true, invisibleEntrance: v.invisibleEntrance === true,
+    ghostBrowse: v.ghostBrowse === true
+  };
+}
+
 export interface Profile {
   alias: string;
   age: number;
@@ -12,6 +35,8 @@ export interface Profile {
   city: string;
   mood?: string;
   entrance?: string;
+  /** Pro Invisibility toggles; server ignores them for FREE tier. */
+  stealth?: StealthSettings;
 }
 
 export interface Filters {
@@ -36,6 +61,8 @@ export interface PublicPartner {
   isBot?: boolean;
   mood?: string;
   karma?: number;
+  /** "recently" when the partner hides online status (Stealth). */
+  presenceLabel?: string;
 }
 
 export type MessageType = "text" | "image" | "voice" | "file" | "location" | "system" | "sticker" | "gif" | "poll" | "game" | "sound" | "prompt";
@@ -95,6 +122,7 @@ export interface FriendSummary {
   city: string;
   online: boolean;
   isBot?: boolean;
+  presenceLabel?: string;
 }
 
 export interface FriendRequestSummary {
@@ -152,7 +180,8 @@ export function sanitizeProfile(input: Partial<Profile> | undefined | null, fall
     country: String(p.country ?? "").trim().slice(0, 64),
     city: String(p.city ?? "").trim().slice(0, 64),
     mood: String(p.mood ?? "").trim().slice(0, 40) || undefined,
-    entrance: ["confetti","door","ninja","none"].includes(String(p.entrance)) ? String(p.entrance) : undefined
+    entrance: ["confetti","door","ninja","none"].includes(String(p.entrance)) ? String(p.entrance) : undefined,
+    stealth: sanitizeStealth(p.stealth)
   };
 }
 

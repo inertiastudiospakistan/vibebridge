@@ -242,6 +242,41 @@ Net per payer ≈ $8 × 80% = **$6.40/mo** (Verotel) or $7.36 (Safepay).
 
 ---
 
+## 10. Invisibility + gender + location filtering (owner decision, 25 Dec 2026)
+
+Implemented in code (`src/lib/entitlements.ts`, server-enforced in socketServer):
+
+| Feature | Free | Pro |
+|---|---|---|
+| Own gender selection / own location sharing | ✓ always | ✓ |
+| Age filter, Anywhere matching | ✓ | ✓ |
+| Gender-match filter | 1 free filtered match/day | Unlimited |
+| Location filter (country/city) | 1 free filtered match/day (**separate** allowance) | Unlimited |
+| 🫥 Invisibility (hide online/typing/read receipts/city-country/mood, invisible entrance, ghost browse) | 🔒 locked toggles | ✓ |
+| Safety: block/report/skip/blur/moderation | ✓ forever | ✓ identical |
+| Paid unban / see-who-skipped-you / gender-verification claims | Never sold | Never sold |
+
+**Finance verdict:** ship bundled in existing passes ($4.99/$9.99/$19.99), no add-on, no price
+change. Gender filter is the primary conversion lever (proven category monetiser; justifies $9.99
+vs Emerald Gold ~$5.89); location filter is a strong second; stealth is a retention/repeat-pass
+sweetener, not a first-purchase seller. Separate 1/day trials beat a shared trial: each creates its
+own success-then-paywall moment without burning the other. Trial consumed only on an actual match.
+
+**Risks:** gender imbalance (paid male demand floods scarce women → churn → pool collapse) is the
+biggest; expectation refunds ("paid, got bots/men") — bots must never be marketed as filtered
+matches, copy promises preference not outcomes; processor category drift toward dating (disclose
+as-is); stealth lurking in groups (peer-facing only, honest member count, never hidden from
+moderation/hosts/reports).
+
+**Finance dissent (recorded):** protective stealth (hide city, appear offline to strangers) should
+ideally be free — charging for basic privacy, especially for women, risks backlash and contradicts
+"never sell privacy back". Owner decision overrides for launch; revisit if backlash/report metrics
+move. Guardrail metrics: trial→paid, female D7 retention (canary), report rate per 100 filtered
+chats, refund reason coding, free vs Pro median wait. Pause trigger: female retention or report
+rate deteriorates → throttle filtered share first, price second. Launch rule unchanged: free until
+3–5k MAU + 150–300 peak humans; until then measure toggle/filter click intent.
+
+
 ## Sources
 
 [1] Safepay pricing (2.9% + Rs 30 domestic, +0.3% international, 1.5% wallets, Rs 3,000/dispute): https://getsafepay.pk/pricing — corroborated https://paymentreview.com/reviews/safepay/

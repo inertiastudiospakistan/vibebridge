@@ -9,6 +9,9 @@ export interface QueueEntry {
   joinedAt: number;
   blockedActorIds: Set<string>;
   mode?: QueueMode;
+  /** Free-tier gender-filter trial entry; consumed on actual match. */
+  genderTrial?: boolean;
+  locationTrial?: boolean;
 }
 
 /**

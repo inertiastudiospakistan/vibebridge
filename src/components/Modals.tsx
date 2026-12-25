@@ -59,7 +59,7 @@ export function FiltersModal({ filters, tier, onChange, onClose }: {
           </div>
         </div>
         <div>
-          <label className={labelClass}>Gender</label>
+          <label className={labelClass}>Gender {tier === "PRO" ? "(Pro: unlimited)" : "(1 free match/day)"}</label>
           <select className={inputClass} value={filters.gender}
             onChange={(e) => onChange({ ...filters, gender: e.target.value as Gender })}>
             <option value="ANY">Any</option>
@@ -69,14 +69,14 @@ export function FiltersModal({ filters, tier, onChange, onClose }: {
           </select>
         </div>
         <div>
-          <label className={labelClass}>Country</label>
+          <label className={labelClass}>Country {tier === "PRO" ? "(Pro: unlimited)" : "🔒 1 free match/day"}</label>
           <select className={inputClass} value={filters.country}
             onChange={(e) => onChange({ ...filters, country: e.target.value })}>
             {COUNTRIES.map((country) => <option key={country || "any"} value={country}>{country || "Anywhere"}</option>)}
           </select>
         </div>
         <div>
-          <label className={labelClass}>City {tier === "PRO" ? "(Pro priority)" : ""}</label>
+          <label className={labelClass}>City {tier === "PRO" ? "" : "🔒 Pro"}</label>
           <input className={inputClass} value={filters.city} placeholder="Any city"
             onChange={(e) => onChange({ ...filters, city: e.target.value })} />
         </div>
@@ -150,7 +150,10 @@ export function ProModal({ tier, busy, onUpgrade, onDowngrade, onClose }: {
 }) {
   const rows: Array<[string, string, string]> = [
     ["Instant chat + Skip", "✓", "✓"],
-    ["Age / gender / location filters", "Basic", "Exact range + city priority"],
+    ["Age filter", "✓ Free", "✓"],
+    ["Location filter (country/city)", "1 free match/day", "Unlimited"],
+    ["Gender filter", "1 free match/day", "Unlimited"],
+    ["🫥 Invisibility (Stealth)", "—", "Hide online/typing/reads/location"],
     ["Matching speed", "Standard queue", "Priority boost"],
     ["Photo uploads", "5MB", "15MB + HD badge"],
     ["Friend history", "Session + account", "Saved history perks"],
