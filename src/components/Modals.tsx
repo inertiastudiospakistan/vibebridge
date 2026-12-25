@@ -184,7 +184,7 @@ export function ProModal({ tier, busy, onUpgrade, onDowngrade, onClose }: {
           {busy ? "Working…" : "Go Pro"}
         </button>
       )}
-      <p className="mt-2 text-xs text-[#5B5878]">With Stripe keys configured this opens Stripe Checkout; locally it uses the demo toggle.</p>
+      <p className="mt-2 text-xs text-[#5B5878]">Pro is a $9.99 30-day pass in USD, no auto-renewal. Safety features are free on every plan.</p>
     </Shell>
   );
 }

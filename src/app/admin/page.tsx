@@ -310,7 +310,7 @@ export default function AdminPage() {
 
           {tab === "Pricing" && (
             <div className={cardCls}>
-              <h2 className="font-semibold mb-3">Pricing — PKR passes + international</h2>
+              <h2 className="font-semibold mb-3">Pricing — USD plans</h2>
               <table className="w-full text-sm">
                 <thead><tr className="text-left text-[#A9BADB]"><th>Plan</th><th>Currency</th><th>Amount (minor)</th><th>Days</th><th>Kind</th></tr></thead>
                 <tbody>
@@ -399,11 +399,6 @@ export default function AdminPage() {
                 <label className="block text-xs text-[#A9BADB] mb-1">Announcement (English)</label>
                 <input className={`${inputCls} w-full`} value={String(system.announcement ?? "")}
                   onChange={(e) => setSystem({ ...system, announcement: e.target.value })} />
-              </div>
-              <div>
-                <label className="block text-xs text-[#A9BADB] mb-1">Announcement (Urdu / Roman Urdu)</label>
-                <input className={`${inputCls} w-full`} value={String(system.announcementUrdu ?? "")}
-                  onChange={(e) => setSystem({ ...system, announcementUrdu: e.target.value })} />
               </div>
               <div>
                 <label className="block text-xs text-[#A9BADB] mb-1">Banned words (comma separated)</label>

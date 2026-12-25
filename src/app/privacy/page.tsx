@@ -37,7 +37,7 @@ export default function Page() {
       {
             "heading": "Contact",
             "body": [
-                  "Privacy questions or requests: privacy@vibebridge.app. If you believe a child is using VibeBridge, report it in-app or email safety@vibebridge.app immediately."
+                  "Privacy questions or requests: use the in-app account controls for export and deletion, or the report flow in any chat for safety concerns. If you believe a child is using VibeBridge, report it in-app immediately so moderators can act."
             ]
       }
 ]}

@@ -202,7 +202,7 @@ export default function FunPicker({
     tab === "emoji"
       ? "Search emoji — heart, fire, cat, pizza…"
       : tab === "gifs"
-        ? "Search GIFs — laugh, chai, party…"
+        ? "Search GIFs — laugh, coffee, party…"
         : "Search…";
 
   return (
@@ -429,7 +429,7 @@ export default function FunPicker({
               </div>
               {visibleGifs.length === 0 ? (
                 <p className="py-10 text-center text-sm text-[#5B5878]">
-                  No GIF matches “{query}”. Try “laugh” or “chai”.
+                  No GIF matches “{query}”. Try “laugh” or “coffee”.
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-2">

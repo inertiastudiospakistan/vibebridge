@@ -1,25 +1,22 @@
 import { getStore } from "../store";
 
-// Price book. Pakistan: prepaid passes (JazzCash/Easypaisa/Raast are push
-// payments, no mass-market auto-renew — docs/11). International: USD plans.
-// Admin edits amounts live via /api/admin/pricing; purchases snapshot price.
+// Price book: USD plans for the international product. Admin edits amounts
+// live via /api/admin/pricing; purchases snapshot the price at checkout.
 
 export interface PricePlan {
   id: string;
   name: string;
-  currency: "PKR" | "USD";
-  amountMinor: number; // paisa / cents
+  currency: "USD";
+  amountMinor: number; // cents
   days: number;
   kind: "pass" | "subscription";
-  region: "PK" | "INTL";
+  region: "INTL";
 }
 
 export const DEFAULT_PLANS: PricePlan[] = [
-  { id: "pkr_7d", name: "Pro 7 days", currency: "PKR", amountMinor: 19900, days: 7, kind: "pass", region: "PK" },
-  { id: "pkr_30d", name: "Pro 30 days", currency: "PKR", amountMinor: 39900, days: 30, kind: "pass", region: "PK" },
-  { id: "pkr_90d", name: "Pro 90 days", currency: "PKR", amountMinor: 99900, days: 90, kind: "pass", region: "PK" },
-  { id: "usd_monthly", name: "Pro monthly", currency: "USD", amountMinor: 699, days: 30, kind: "subscription", region: "INTL" },
-  { id: "usd_yearly", name: "Pro yearly", currency: "USD", amountMinor: 4999, days: 365, kind: "subscription", region: "INTL" }
+  { id: "usd_7day", name: "Pro 7-Day Pass", currency: "USD", amountMinor: 499, days: 7, kind: "pass", region: "INTL" },
+  { id: "usd_30day", name: "Pro 30-Day Pass", currency: "USD", amountMinor: 999, days: 30, kind: "pass", region: "INTL" },
+  { id: "usd_90day", name: "Pro 90-Day Pass", currency: "USD", amountMinor: 1999, days: 90, kind: "pass", region: "INTL" }
 ];
 
 const globalPlans = globalThis as unknown as { vibebridgePlans?: PricePlan[] };
@@ -69,5 +66,5 @@ export async function updatePlans(updates: Array<Partial<PricePlan> & { id: stri
 
 export function formatPrice(plan: PricePlan): string {
   const major = plan.amountMinor / 100;
-  return plan.currency === "PKR" ? `Rs ${major.toLocaleString("en-PK")}` : `$${major.toFixed(2)}`;
+  return `$${major.toFixed(2)}`;
 }

@@ -18,7 +18,6 @@ export async function GET(request: Request) {
     matchesPerMin: Number(metrics.matchesPerMin ?? 0),
     messagesPerMin: Number(metrics.messagesPerMin ?? 0),
     reportsOpen: Number(metrics.reportsOpen ?? 0),
-    revenueTodayPkr: paidToday.filter((p) => p.currency === "PKR").reduce((s, p) => s + p.amountMinor, 0) / 100,
     revenueTodayUsd: paidToday.filter((p) => p.currency === "USD").reduce((s, p) => s + p.amountMinor, 0) / 100,
     proPaymentsToday: paidToday.length
   });

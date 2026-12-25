@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <MarketingShell
       h1="VibeBridge Pro — priority matching, bigger uploads, saved history"
-      intro="Free VibeBridge is the whole product. Pro is for people who chat often: jump the queue, filter precisely, send full-size photos, and keep more history. In Pakistan, pay with JazzCash, Easypaisa or Raast passes in rupees — no credit card, no auto-renewal."
+      intro="Free VibeBridge is the whole product. Pro is for people who chat often: jump the queue, filter precisely, send full-size photos, and keep more history. Passes in USD worldwide — $4.99 for 7 days, $9.99 for 30 days, $19.99 for 90 days. No auto-renewal."
       sections={[
       {
             "heading": "What Pro adds",
@@ -23,9 +23,9 @@ export default function Page() {
             ]
       },
       {
-            "heading": "Pakistan pricing, prepaid and honest",
+            "heading": "Simple USD pricing, worldwide",
             "body": [
-                  "Pro passes in Pakistan: Rs 199 for 7 days, Rs 399 for 30 days, Rs 999 for 90 days \u2014 payable via JazzCash, Easypaisa, Raast or local card. Passes never auto-renew; when one ends you return to Free unless you buy another. International Pro is $6.99/month by card, Apple Pay or Google Pay where available, cancel anytime."
+                  "Pro passes are $4.99 (7 days), $9.99 (30 days) or $19.99 (90 days) in USD, payable by card, Apple Pay or Google Pay where available. Passes do not auto-renew; Pro continues to the end of the pass period. Your bank or wallet may convert USD to your local currency at its own rate."
             ]
       },
       {
@@ -41,8 +41,8 @@ export default function Page() {
             "answer": "Yes \u2014 pay as a guest and Pro attaches to your session; we prompt you to save a free account afterwards so you can restore it on any device."
       },
       {
-            "question": "Does Pro auto-renew in Pakistan?",
-            "answer": "No. Rupee passes are prepaid and simply expire. International subscriptions renew monthly and can be cancelled in one tap."
+            "question": "Does Pro auto-renew?",
+            "answer": "Yes, monthly and yearly plans renew until you cancel. Cancellation is one tap, stops future charges, and Pro stays active until the paid period ends."
       },
       {
             "question": "Can I get a refund?",

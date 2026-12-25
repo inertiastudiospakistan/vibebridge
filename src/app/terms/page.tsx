@@ -24,9 +24,9 @@ export default function Page() {
             ]
       },
       {
-            "heading": "Pro passes and subscriptions",
+            "heading": "Pro subscriptions",
             "body": [
-                  "Pakistan Pro passes are prepaid for 7/30/90 days and do not auto-renew. International subscriptions renew monthly until cancelled; cancellation stops future renewals and Pro continues to period end. Refunds: 14-day self-serve refund on unused Pro time. Prices include applicable taxes where stated. Chargebacks may result in Pro removal and account restriction."
+                  "Pro is priced in USD ($4.99 for 7 days, $9.99 for 30 days, $19.99 for 90 days) as non-renewing passes; Pro continues to the end of the pass period. Refunds: 14-day self-serve refund on unused Pro time. Prices include applicable taxes where stated. Chargebacks may result in Pro removal and account restriction."
             ]
       },
       {

@@ -4,7 +4,7 @@ import {
 } from "@/lib/billing/providers";
 
 /**
- * Unified webhook: /api/billing/webhook?provider=stripe|safepay|payfast|verotel
+ * Unified webhook: /api/billing/webhook?provider=stripe|verotel
  * Signature-verified, deduped by BillingEvent ledger, payment_status checked
  * (Stripe), entitlement applied through one state machine.
  */
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       const object = event.data.object;
       const metadata = (object.metadata as Record<string, string> | undefined) ?? {};
       const actorId = String(object.client_reference_id ?? metadata.actorId ?? "");
-      const planId = String(metadata.planId ?? "usd_monthly");
+      const planId = String(metadata.planId ?? "usd_30day");
       if (event.type === "checkout.session.completed") {
         if (object.payment_status !== "paid" && object.payment_status !== "no_payment_required") {
           return NextResponse.json({ received: true, applied: false, reason: "unpaid" });

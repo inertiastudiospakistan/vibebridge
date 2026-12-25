@@ -8,7 +8,7 @@ const prodBase = {
   SESSION_SECRET: "x".repeat(48),
   DATABASE_URL: "postgresql://u:p@db:5432/vibebridge",
   REDIS_URL: "redis://redis:6379",
-  NEXT_PUBLIC_APP_URL: "https://vibebridge.app"
+  NEXT_PUBLIC_APP_URL: "https://vibebridge.onrender.com"
 } as NodeJS.ProcessEnv;
 
 describe("fail-closed production config", () => {
@@ -22,7 +22,7 @@ describe("fail-closed production config", () => {
     expect(checkEnv({ ...prodBase, DATABASE_URL: undefined }).ok).toBe(false);
     expect(checkEnv({ ...prodBase, REDIS_URL: undefined }).ok).toBe(false);
     expect(checkEnv({ ...prodBase, ALLOW_DEMO_BILLING: "true" }).ok).toBe(false);
-    expect(checkEnv({ ...prodBase, NEXT_PUBLIC_APP_URL: "http://vibebridge.app" }).ok).toBe(false);
+    expect(checkEnv({ ...prodBase, NEXT_PUBLIC_APP_URL: "http://vibebridge.onrender.com" }).ok).toBe(false);
   });
 
   it("assertEnv throws with every problem listed; local mode is explicit", () => {

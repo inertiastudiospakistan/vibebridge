@@ -10,8 +10,6 @@ export async function GET() {
   return NextResponse.json({
     plans: plans.map((plan) => ({ ...plan, display: formatPrice(plan) })),
     providers: {
-      payfast: providerConfigured("payfast"),
-      safepay: providerConfigured("safepay"),
       verotel: providerConfigured("verotel"),
       stripe: providerConfigured("stripe"),
       demo: providerConfigured("demo")

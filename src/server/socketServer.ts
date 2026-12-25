@@ -538,7 +538,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
           const actor = await store.getActor(seeker.actorId);
           if (actor) {
             removeFromQueue(seeker.actorId);
-            const topics = ["Late-night vibes", "Desi adda", "Music & movies", "Random chaos", "Chai pe charcha"];
+            const topics = ["Late-night vibes", "Around the world", "Music & movies", "Random chaos", "Coffee & conversation"];
             const room = await createGroupRoom(actor, topics[Math.floor(Math.random() * topics.length)], "Drop in, say hi, be kind", true, 3);
             await joinGroup(room, actor, false);
             await sendSystemLine(room, "✦ AI companions are in this room to keep it alive — real people can drop in anytime.");

@@ -1,0 +1,255 @@
+{
+  "product": "VibeBridge Chat",
+  "market": "International, English-first, 18+",
+  "budget": "~$11/yr domain, $0 hosting start",
+  "brandSentence": "No sign-up + text-first + group rooms/games + keep-the-friend + visible moderation + labelled AI, never passed off as people.",
+  "teams": [
+    {
+      "name": "Brand & SEO",
+      "doc": "01-brand-seo.md",
+      "headline": "Don't fight head terms; own replacement/no-sign-up/text-first/safety clusters",
+      "keyNumbers": {
+        "omegleBrandSearch": "24.9M/mo",
+        "talkToStrangers": "823k/mo",
+        "randomChat": "550k/mo",
+        "omegleAlternative": "301k/mo",
+        "source": "Google Keyword Planner via Zapx Labs, 2 Dec 2026"
+      }
+    },
+    {
+      "name": "Social & Acquisition",
+      "doc": "02-social-acquisition.md",
+      "headline": "Organic only \u2014 paid locked by category permissions; sell moments, not matches"
+    },
+    {
+      "name": "Finance & Pricing",
+      "doc": "03-finance-pricing.md",
+      "headline": "Free until liquidity; passes $4.99/$9.99/$19.99; Safepay ask, Verotel fallback"
+    },
+    {
+      "name": "UX & Retention",
+      "doc": "04-ux-retention.md",
+      "headline": "Sequence + memory problem: simplify first 60s, keep-a-friend hinge, instrument everything"
+    },
+    {
+      "name": "Frontend Intl",
+      "doc": "code",
+      "headline": "Pakistan side removed, SEO code solid, tests 65/65"
+    }
+  ],
+  "discussion": [
+    {
+      "round": "Who are we?",
+      "speaker": "Brand/SEO",
+      "role": "SEO Director",
+      "message": "Brand search is the category. Own no-sign-up, text-first, groups/games, keep-friend, moderation, labelled AI. vibebridge.ai/.me exist \u2014 rename test before spend.",
+      "decision": ""
+    },
+    {
+      "round": "Who are we?",
+      "speaker": "Social",
+      "role": "Acquisition Director",
+      "message": "Omegle-keyword titles contaminate classifiers and ad permissions. Sell poll wars and RPS, friendship/boredom, never dating.",
+      "decision": ""
+    },
+    {
+      "round": "Who are we?",
+      "speaker": "CEO",
+      "role": "Chair",
+      "message": "Keep VibeBridge Chat lockup pending owner rename decision. Factual compare pages yes; social creative allow-list, no Omegle branding.",
+      "decision": "Owner decides rename before domain/handles/links"
+    },
+    {
+      "round": "Bots",
+      "speaker": "Social",
+      "role": "Acquisition",
+      "message": "Disclosed bots are armour: Meta/Google bar fictitious or undisclosed AI. Beat the Bot format.",
+      "decision": ""
+    },
+    {
+      "round": "Bots",
+      "speaker": "UX",
+      "role": "Retention",
+      "message": "#1 churn: nobody real here. Taper fill 6s to 30s and room bots 3 to 0 by human share. Bots never push, never KPI.",
+      "decision": "Disclosure never weakened; taper by data"
+    },
+    {
+      "round": "Money",
+      "speaker": "Finance",
+      "role": "Pricing",
+      "message": "100 MAU Pro nets ~$6/mo vs Verotel \u20ac500/yr. Non-renewing passes beat subscriptions on chargebacks. Safepay first, Verotel fallback, Paddle/Lemon/Stripe out.",
+      "decision": ""
+    },
+    {
+      "round": "Money",
+      "speaker": "UX + SEO",
+      "role": "Retention/SEO",
+      "message": "No upsell before activation; don't sell filters queue can't honour; free-core is the positioning.",
+      "decision": ""
+    },
+    {
+      "round": "Money",
+      "speaker": "CEO",
+      "role": "Chair",
+      "message": "Passes $4.99/7d, $9.99/30d, $19.99/90d in code now. Monetise at 3-5k MAU + 150-300 peak humans. Safety free forever.",
+      "decision": "Free until liquidity trigger"
+    },
+    {
+      "round": "Growth",
+      "speaker": "Social",
+      "role": "Acquisition",
+      "message": "Paid ads locked by TikTok/Meta/Google dating permissions. TikTok=Reels=Shorts 1/day, Reddit permissioned, happy-hour liquidity.",
+      "decision": "Organic only"
+    },
+    {
+      "round": "Growth",
+      "speaker": "SEO",
+      "role": "SEO Director",
+      "message": "2 pieces/week compare+guide, roundup links highest ROI, 10-25 referring domains/90 days, no bought links.",
+      "decision": ""
+    },
+    {
+      "round": "Homepage",
+      "speaker": "UX",
+      "role": "Retention",
+      "message": "~10 decisions before chat against one-tap promise. Hero lean; SEO copy on landing pages.",
+      "decision": "UX wins on /"
+    }
+  ],
+  "pricingMatrix": {
+    "freeForever": [
+      "Random 1-on-1 + group rooms",
+      "Stickers/GIFs/emoji/games/polls",
+      "Friends + saved groups",
+      "Report/block/leave/age gate/moderation/appeal",
+      "Labelled AI companions"
+    ],
+    "proPasses": [
+      {
+        "name": "7-Day",
+        "priceUSD": 4.99
+      },
+      {
+        "name": "30-Day",
+        "priceUSD": 9.99
+      },
+      {
+        "name": "90-Day",
+        "priceUSD": 19.99
+      }
+    ],
+    "neverSold": [
+      "Safety",
+      "Paid unban",
+      "Invisibility"
+    ],
+    "monetiseTrigger": "3,000-5,000 MAU + 150-300 peak concurrent humans + median match <10s"
+  },
+  "calendar": [
+    {
+      "week": 1,
+      "focus": "Brand/domain/trust, deploy intl, analytics spec",
+      "owner": "Rename decision, buy .com ~$11, handles"
+    },
+    {
+      "week": 2,
+      "focus": "Custom domain, sitemap submit, internal links",
+      "owner": "DNS taps"
+    },
+    {
+      "week": 3,
+      "focus": "Content engine: 2 SEO/wk, 1 short/day, happy hours",
+      "owner": "Approve/post clips"
+    },
+    {
+      "week": 4,
+      "focus": "Activation fix first-60s",
+      "owner": "Phone test verdict"
+    },
+    {
+      "week": "5-6",
+      "focus": "Compare cluster + roundup outreach",
+      "owner": "Approve sends"
+    },
+    {
+      "week": "7-8",
+      "focus": "Retention: continue strip, push soft-ask, bot taper",
+      "owner": "Test return flow"
+    },
+    {
+      "week": "9-10",
+      "focus": "Link building, transparency report",
+      "owner": "Approve publish"
+    },
+    {
+      "week": 11,
+      "focus": "ES/PT hubs if geo supports",
+      "owner": "Language decision"
+    },
+    {
+      "week": 12,
+      "focus": "KPI review, payment prep",
+      "owner": "NTN/PSEB, processor disclosure"
+    },
+    {
+      "week": 13,
+      "focus": "Monetise gate check",
+      "owner": "Approve money go-live"
+    }
+  ],
+  "kpis": [
+    {
+      "name": "North star",
+      "target": "Meaningful conversations/week, human-share guardrail"
+    },
+    {
+      "name": "Activation",
+      "target": "12-25% of landings"
+    },
+    {
+      "name": "D1/D7/D30",
+      "target": "12-20% / 5-10% / 2-5% initial"
+    },
+    {
+      "name": "Organic clicks m3",
+      "target": "500-2,500/mo"
+    },
+    {
+      "name": "Referring domains 90d",
+      "target": "10-25 real"
+    },
+    {
+      "name": "Chargebacks",
+      "target": "<0.65%, alarm 0.9%"
+    }
+  ],
+  "costs": [
+    {
+      "mau": 100,
+      "infraUSDmo": "0-13",
+      "netAt1pctConv": 6
+    },
+    {
+      "mau": 1000,
+      "infraUSDmo": "13-38",
+      "netAt1pctConv": 64
+    },
+    {
+      "mau": 10000,
+      "infraUSDmo": "70-250",
+      "netAt1pctConv": 640
+    },
+    {
+      "mau": 100000,
+      "infraUSDmo": "600-3000+",
+      "netAt1pctConv": 6400
+    }
+  ],
+  "nextActions": [
+    "Owner: keep VibeBridge Chat vs rename",
+    "Owner: buy .com variant ~$11.17 Cloudflare",
+    "Parent: commit/push/deploy intl build",
+    "Assistant: Search Console/Bing + sitemap after domain",
+    "Assistant: analytics events + activation fix"
+  ]
+}

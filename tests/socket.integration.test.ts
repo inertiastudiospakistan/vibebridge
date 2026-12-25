@@ -48,18 +48,18 @@ afterAll(async () => {
 
 describe("socket flows", () => {
   it("matches two strangers, chats, shares a photo message, signals a call, befriends, then skips", async () => {
-    const a = await connectClient("Alpha", { gender: "MALE", country: "Pakistan", city: "Lahore" });
-    const b = await connectClient("Beta", { gender: "FEMALE", country: "Pakistan", city: "Lahore" });
+    const a = await connectClient("Alpha", { gender: "MALE", country: "United Kingdom", city: "London" });
+    const b = await connectClient("Beta", { gender: "FEMALE", country: "United Kingdom", city: "London" });
 
     const aMatched = waitFor<{ roomId: string; partner: { alias: string } }>(a.socket, EVENTS.matchFound);
     const bMatched = waitFor<{ roomId: string; partner: { alias: string } }>(b.socket, EVENTS.matchFound);
     a.socket.emit(EVENTS.queueJoin, {
-      profile: { alias: "Alpha", age: 25, gender: "MALE", country: "Pakistan", city: "Lahore" },
-      filters: { ...DEFAULT_FILTERS, gender: "FEMALE", country: "Pakistan" }
+      profile: { alias: "Alpha", age: 25, gender: "MALE", country: "United Kingdom", city: "London" },
+      filters: { ...DEFAULT_FILTERS, gender: "FEMALE", country: "United Kingdom" }
     });
     b.socket.emit(EVENTS.queueJoin, {
-      profile: { alias: "Beta", age: 24, gender: "FEMALE", country: "Pakistan", city: "Lahore" },
-      filters: { ...DEFAULT_FILTERS, gender: "MALE", country: "Pakistan" }
+      profile: { alias: "Beta", age: 24, gender: "FEMALE", country: "United Kingdom", city: "London" },
+      filters: { ...DEFAULT_FILTERS, gender: "MALE", country: "United Kingdom" }
     });
     const [matchA, matchB] = await Promise.all([aMatched, bMatched]);
     expect(matchA.roomId).toBe(matchB.roomId);
@@ -106,7 +106,7 @@ describe("socket flows", () => {
     // skip ends the stranger room for the partner and re-queues the skipper
     const bEnded = waitFor<{ message: string }>(b.socket, EVENTS.matchEnded);
     a.socket.emit(EVENTS.matchSkip, {
-      profile: { alias: "Alpha", age: 25, gender: "MALE", country: "Pakistan", city: "Lahore" },
+      profile: { alias: "Alpha", age: 25, gender: "MALE", country: "United Kingdom", city: "London" },
       filters: DEFAULT_FILTERS
     });
     expect((await bEnded).message).toBe("Chat ended");

@@ -30,9 +30,9 @@ export default function Page() {
             ]
       },
       {
-            "heading": "For the diaspora and the hometown alike",
+            "heading": "Across time zones and hometowns alike",
             "body": [
-                  "Chat with people back home or in your new city \u2014 Urdu, Roman Urdu and English conversations, PKR Pro passes in Pakistan and card pricing abroad. Distance stops being the reason friendships fade."
+                  "Chat with people back home or in your new city, in whatever language you share. Country and city filters help you find either; Anywhere keeps it global. Distance stops being the reason friendships fade."
             ]
       }
 ]}

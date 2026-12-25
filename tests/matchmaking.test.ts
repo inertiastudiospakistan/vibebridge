@@ -17,8 +17,8 @@ function entry(actorId: string, profile: Partial<Profile> = {}, filters: Partial
 
 describe("matchmaking filters", () => {
   it("matches compatible adults", () => {
-    const a = entry("a", { age: 25, gender: "MALE", country: "Pakistan" }, { gender: "FEMALE", country: "Pakistan" });
-    const b = entry("b", { age: 24, gender: "FEMALE", country: "Pakistan" }, { gender: "MALE", country: "Pakistan" });
+    const a = entry("a", { age: 25, gender: "MALE", country: "United Kingdom" }, { gender: "FEMALE", country: "United Kingdom" });
+    const b = entry("b", { age: 24, gender: "FEMALE", country: "United Kingdom" }, { gender: "MALE", country: "United Kingdom" });
     expect(isCompatible(a, b)).toBe(true);
     expect(findMatch([a, b], a)?.actorId).toBe("b");
   });
@@ -38,8 +38,8 @@ describe("matchmaking filters", () => {
   });
   it("smart widen relaxes city, then country/age, then all", () => {
     const now = Date.now();
-    const seeker = entry("a", { country: "Pakistan", city: "Lahore" },
-      { country: "Pakistan", city: "Karachi", minAge: 40, maxAge: 45, smartWiden: true },
+    const seeker = entry("a", { country: "United Kingdom", city: "London" },
+      { country: "United Kingdom", city: "Manchester", minAge: 40, maxAge: 45, smartWiden: true },
       { joinedAt: now - 31000 });
     const candidate = entry("b", { age: 22, country: "India", city: "Delhi" });
     expect(widenStage(seeker, now)).toBe(3);
@@ -47,7 +47,7 @@ describe("matchmaking filters", () => {
   });
   it("does not widen when smartWiden is off", () => {
     const now = Date.now();
-    const seeker = entry("a", {}, { country: "Pakistan", smartWiden: false }, { joinedAt: now - 120000 });
+    const seeker = entry("a", {}, { country: "United Kingdom", smartWiden: false }, { joinedAt: now - 120000 });
     const candidate = entry("b", { country: "India" });
     expect(widenStage(seeker, now)).toBe(0);
     expect(isCompatible(seeker, candidate, now)).toBe(false);

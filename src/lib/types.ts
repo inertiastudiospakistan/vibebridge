@@ -123,11 +123,17 @@ export const DEFAULT_FILTERS: Filters = {
   smartWiden: true
 };
 
+// Country options for profile/filters. "" renders as "Anywhere" (the global
+// default); every country is one equal option among many.
 export const COUNTRIES = [
-  "", "Pakistan", "India", "United States", "United Kingdom", "Canada", "Australia",
-  "Germany", "France", "Spain", "Italy", "Netherlands", "United Arab Emirates",
-  "Saudi Arabia", "Turkey", "Brazil", "Mexico", "Japan", "South Korea", "Indonesia",
-  "Philippines", "Bangladesh", "Nigeria", "Egypt", "South Africa", "Poland", "Romania"
+  "", "Argentina", "Australia", "Bangladesh", "Brazil", "Canada", "Chile", "China",
+  "Colombia", "Czechia", "Denmark", "Egypt", "Finland", "France", "Germany", "Ghana",
+  "Greece", "India", "Indonesia", "Ireland", "Italy", "Japan", "Kenya", "Malaysia",
+  "Mexico", "Morocco", "Nepal", "Netherlands", "New Zealand", "Nigeria", "Norway",
+  "Pakistan", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Saudi Arabia",
+  "Singapore", "South Africa", "South Korea", "Spain", "Sri Lanka", "Sweden",
+  "Switzerland", "Thailand", "Turkey", "United Arab Emirates", "United Kingdom",
+  "United States", "Vietnam"
 ];
 
 export function clampAge(age: unknown): number {

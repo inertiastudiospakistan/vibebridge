@@ -10,7 +10,7 @@ import { newId } from "@/lib/tokens";
  * POST { planId?, provider?, idempotencyKey? }
  * Guest-to-Pro: no account wall — a guest session is minted if needed and
  * Pro attaches to that actorId; creating an account later keeps it.
- * Pakistan plans route PayFast -> Safepay -> demo; intl Verotel -> Stripe.
+ * USD plans route Verotel -> Stripe -> demo (local only).
  */
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as {
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (!byIp.allowed || !byActor.allowed) {
     return NextResponse.json({ error: "Too many checkout attempts. Wait a few minutes." }, { status: 429 });
   }
-  const plan = await getPlan(body.planId || "pkr_30d");
+  const plan = await getPlan(body.planId || "usd_30day");
   if (!plan) return NextResponse.json({ error: "Unknown plan." }, { status: 400 });
   const idempotencyKey =
     request.headers.get("idempotency-key") || body.idempotencyKey || newId("chk");

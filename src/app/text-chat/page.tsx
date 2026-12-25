@@ -32,7 +32,7 @@ export default function Page() {
       {
             "heading": "Built for real networks",
             "body": [
-                  "Text chat sips data. On congested mobile networks or load-shedding evenings, messages queue and deliver when you reconnect instead of vanishing. Data-saver mode compresses photos to a fraction of their size."
+                  "Text chat sips data. On congested mobile networks or flaky connections, messages queue and deliver when you reconnect instead of vanishing. Data-saver mode compresses photos to a fraction of their size."
             ]
       }
 ]}

@@ -3,12 +3,10 @@ import { getStore, type Actor } from "../store";
 import { newId } from "../tokens";
 import { getPlan, type PricePlan } from "./plans";
 
-// Provider abstraction (docs/10/13): Safepay/PayFast for Pakistan payers
-// (JazzCash/Easypaisa/Raast/PayPak, PKR passes), Verotel/Stripe for
-// international currency withdrawable to Pakistan, demo for local testing.
-// Every adapter is env-gated; all rails write one entitlement state.
+// Provider abstraction: Verotel/Stripe for USD plans, demo for local
+// testing. Every adapter is env-gated; all rails write one entitlement state.
 
-export type ProviderName = "demo" | "safepay" | "payfast" | "stripe" | "verotel";
+export type ProviderName = "demo" | "stripe" | "verotel";
 
 export interface CheckoutResult {
   mode: ProviderName;
@@ -163,8 +161,6 @@ export function providerConfigured(provider: ProviderName): boolean {
   switch (provider) {
     case "demo": return process.env.NODE_ENV !== "production" || process.env.ALLOW_DEMO_BILLING === "true";
     case "stripe": return Boolean(process.env.STRIPE_SECRET_KEY);
-    case "safepay": return Boolean(process.env.SAFEPAY_API_KEY && process.env.SAFEPAY_SECRET_KEY);
-    case "payfast": return Boolean(process.env.PAYFAST_MERCHANT_ID && process.env.PAYFAST_SECURE_KEY);
     case "verotel": return Boolean(process.env.VEROTEL_SHOP_ID && process.env.VEROTEL_SECRET);
   }
 }
@@ -172,11 +168,9 @@ export function providerConfigured(provider: ProviderName): boolean {
 export function pickProvider(plan: PricePlan, requested?: string): ProviderName {
   const candidates: ProviderName[] = requested
     ? [requested as ProviderName]
-    : plan.region === "PK"
-      ? ["payfast", "safepay", "demo"]
-      : ["verotel", "stripe", "demo"];
+    : ["verotel", "stripe", "demo"];
   for (const candidate of candidates) {
-    if (["demo", "safepay", "payfast", "stripe", "verotel"].includes(candidate) && providerConfigured(candidate)) {
+    if (["demo", "stripe", "verotel"].includes(candidate) && providerConfigured(candidate)) {
       return candidate;
     }
   }
@@ -247,72 +241,6 @@ export async function createCheckout(input: {
       providerRef: session.id, createdAt: new Date().toISOString()
     });
     result = { mode: "stripe", checkoutUrl: session.url ?? undefined };
-  } else if (provider === "safepay") {
-    // Safepay hosted checkout: init order via API, redirect to checkout page.
-    const environment = process.env.SAFEPAY_ENV === "production" ? "production" : "sandbox";
-    const apiBase = environment === "production" ? "https://api.getsafepay.com" : "https://sandbox.api.getsafepay.com";
-    const orderId = `${actor.id}:${plan.id}:${idempotencyKey}`.slice(0, 64);
-    const response = await fetch(`${apiBase}/order/v1/init`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-SFPY-MERCHANT-SECRET": process.env.SAFEPAY_SECRET_KEY as string
-      },
-      body: JSON.stringify({
-        client: process.env.SAFEPAY_API_KEY,
-        environment,
-        amount: plan.amountMinor / 100,
-        currency: plan.currency,
-        order_id: orderId
-      })
-    });
-    const data = (await response.json().catch(() => ({}))) as { data?: { token?: string } };
-    const token = data.data?.token;
-    if (!response.ok || !token) throw new Error("Safepay checkout could not be started. Try again.");
-    const checkoutBase = environment === "production" ? "https://getsafepay.com/checkout/pay" : "https://sandbox.api.getsafepay.com/checkout/pay";
-    const params = new URLSearchParams({
-      env: environment,
-      beacon: token,
-      source: "custom",
-      order_id: orderId,
-      redirect_url: successUrl,
-      cancel_url: cancelUrl
-    });
-    await recordPayment({
-      id: newId("pay"), provider, actorId: actor.id, planId: plan.id,
-      amountMinor: plan.amountMinor, currency: plan.currency, status: "pending",
-      providerRef: orderId, createdAt: new Date().toISOString()
-    });
-    result = { mode: "safepay", checkoutUrl: `${checkoutBase}?${params.toString()}` };
-  } else if (provider === "payfast") {
-    // PayFast Pakistan hosted page (JazzCash/Easypaisa/Raast/PayPak/cards).
-    const basketId = `${plan.id}-${idempotencyKey}`.slice(0, 64);
-    const amount = (plan.amountMinor / 100).toFixed(2);
-    const signature = hmacHex(
-      process.env.PAYFAST_SECURE_KEY as string,
-      `${process.env.PAYFAST_MERCHANT_ID}|${basketId}|${amount}|${plan.currency}|${actor.id}`
-    );
-    const params = new URLSearchParams({
-      merchant_id: process.env.PAYFAST_MERCHANT_ID as string,
-      basket_id: basketId,
-      amount,
-      currency: plan.currency,
-      order_date: new Date().toISOString().slice(0, 10),
-      success_url: successUrl,
-      failure_url: cancelUrl,
-      checkout_url: `${appUrl}/api/billing/webhook?provider=payfast`,
-      customer_email: actor.email ?? "",
-      signature,
-      custom_actor_id: actor.id,
-      custom_plan_id: plan.id
-    });
-    const base = process.env.PAYFAST_BASE_URL || "https://ipg1.apps.net.pk/Ecommerce/api/Transaction/PostTransaction";
-    await recordPayment({
-      id: newId("pay"), provider, actorId: actor.id, planId: plan.id,
-      amountMinor: plan.amountMinor, currency: plan.currency, status: "pending",
-      providerRef: basketId, createdAt: new Date().toISOString()
-    });
-    result = { mode: "payfast", checkoutUrl: `${base}?${params.toString()}` };
   } else {
     // Verotel FlexPay: signed startorder URL (adult-category biller, docs/13).
     const params: Record<string, string> = {
@@ -351,15 +279,10 @@ export interface NormalizedBillingEvent {
 }
 
 export function verifyGenericWebhook(provider: ProviderName, rawBody: string, headers: Headers): boolean {
-  const secret =
-    provider === "safepay" ? process.env.SAFEPAY_SECRET_KEY
-    : provider === "payfast" ? process.env.PAYFAST_SECURE_KEY
-    : provider === "verotel" ? process.env.VEROTEL_SECRET
-    : undefined;
+  const secret = provider === "verotel" ? process.env.VEROTEL_SECRET : undefined;
   if (!secret) return process.env.NODE_ENV !== "production";
   const provided =
-    headers.get("x-signature") || headers.get("x-safepay-signature") ||
-    headers.get("x-payfast-signature") || headers.get("x-verotel-signature") || "";
+    headers.get("x-signature") || headers.get("x-verotel-signature") || "";
   if (!provided) return false;
   const expected = hmacHex(secret, rawBody);
   const a = Buffer.from(provided.toLowerCase());
@@ -396,7 +319,7 @@ export async function applyBillingEvent(
   if (await billingEventSeen(provider, event.eventId)) return { applied: false, duplicate: true };
   if (!event.actorId || event.type === "ignored") return { applied: false };
   if (event.type === "paid" || event.type === "subscription_active") {
-    const plan = (await getPlan(event.planId)) ?? (await getPlan(provider === "payfast" || provider === "safepay" ? "pkr_30d" : "usd_monthly"));
+    const plan = (await getPlan(event.planId)) ?? (await getPlan("usd_30day"));
     if (!plan) return { applied: false };
     await grantPro(event.actorId, provider, plan);
     await recordPayment({

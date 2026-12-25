@@ -46,10 +46,16 @@ describe("pageMetadata", () => {
     expect(meta.robots).toMatchObject({ index: true, follow: true });
   });
 
-  it("supports noindex for app surfaces and hreflang alternates", () => {
-    const meta = pageMetadata({ path: "/pk" });
+  it("supports noindex for app surfaces and en-only hreflang alternates", () => {
+    const meta = pageMetadata({ path: "/chat-rooms" });
     const languages = (meta.alternates?.languages ?? {}) as Record<string, string>;
-    expect(languages["ur-PK"]).toBe(absoluteUrl("/pk"));
+    expect(languages["en"]).toBe(absoluteUrl("/chat-rooms"));
+    expect(languages["x-default"]).toBe(absoluteUrl("/chat-rooms"));
+    expect(Object.keys(languages)).not.toContain("ur-PK");
+    expect(ROUTES.map((r) => r.path)).not.toContain("/pk");
+    for (const p of ["/random-video-chat", "/talk-to-strangers", "/chat-rooms"]) {
+      expect(ROUTES.map((r) => r.path)).toContain(p);
+    }
     const noindex = pageMetadata({ path: "/chat", noindex: true });
     expect(noindex.robots).toMatchObject({ index: false, follow: false });
   });
@@ -82,10 +88,10 @@ describe("robots + sitemap", () => {
 describe("JSON-LD builders", () => {
   it("produce schema.org shapes with absolute URLs", () => {
     expect(organizationJsonLd()["@type"]).toBe("Organization");
-    expect(webSiteJsonLd().inLanguage).toContain("ur-PK");
+    expect(webSiteJsonLd().inLanguage).toBe("en");
     const app = webApplicationJsonLd();
     expect(app.applicationCategory).toBe("SocialNetworkingApplication");
-    expect(app.offers.some((offer) => offer.priceCurrency === "PKR")).toBe(true);
+    expect(app.offers.every((offer) => offer.priceCurrency === "USD")).toBe(true);
   });
 
   it("FAQ schema mirrors the supplied Q&A exactly", () => {

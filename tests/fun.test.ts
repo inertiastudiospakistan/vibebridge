@@ -42,7 +42,7 @@ describe("fun socket flows", () => {
     await waitFor(socket, EVENTS.sessionReady);
     return { actor, socket };
   }
-  const profile = (alias: string) => ({ alias, age: 26, gender: "MALE", country: "Pakistan", city: "Lahore" });
+  const profile = (alias: string) => ({ alias, age: 26, gender: "MALE", country: "United Kingdom", city: "London" });
 
   beforeAll(async () => {
     store = new MemoryStore();
@@ -83,7 +83,7 @@ describe("fun socket flows", () => {
 
     // poll + vote
     socket.emit(EVENTS.funSend, { roomId: match.roomId, kind: "poll",
-      data: { question: "Chai or coffee?", options: ["Chai", "Coffee"] } });
+      data: { question: "Tea or coffee?", options: ["Tea", "Coffee"] } });
     await new Promise((r) => setTimeout(r, 600));
     const poll = messages.find((m) => m.type === "poll")!;
     expect(poll).toBeTruthy();

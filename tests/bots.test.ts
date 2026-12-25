@@ -23,7 +23,10 @@ describe("bot personas", () => {
       expect(p.openers.length).toBeGreaterThanOrEqual(2);
       expect(p.traits.length).toBeGreaterThanOrEqual(2);
     }
-    expect(BOT_PERSONAS.some((p) => p.country === "Pakistan" && p.romanUrdu)).toBe(true);
+    // International roster: no Pakistan-based personas, at most 2 South Asian.
+    expect(BOT_PERSONAS.some((p) => p.country === "Pakistan")).toBe(false);
+    expect(BOT_PERSONAS.filter((p) => ["India", "Pakistan", "Bangladesh", "Sri Lanka", "Nepal"].includes(p.country)).length).toBeLessThanOrEqual(2);
+    expect(new Set(BOT_PERSONAS.map((p) => p.country)).size).toBeGreaterThanOrEqual(15);
     expect(BOT_PERSONAS.some((p) => p.bold)).toBe(true);
   });
 
@@ -79,11 +82,11 @@ describe("bot engine", () => {
 
 describe("bot matching + config", () => {
   it("respects gender/country filters and blocked bots", () => {
-    const filters = { ...DEFAULT_FILTERS, gender: "FEMALE" as const, country: "Pakistan" };
+    const filters = { ...DEFAULT_FILTERS, gender: "FEMALE" as const, country: "India" };
     for (let i = 0; i < 20; i++) {
       const bot = pickBot(filters, new Set(), [], () => i / 20);
       expect(bot?.gender).toBe("FEMALE");
-      expect(bot?.country).toBe("Pakistan");
+      expect(bot?.country).toBe("India");
     }
     const blocked = new Set(BOT_PERSONAS.map((p) => botActorId(p.id)));
     expect(pickBot(DEFAULT_FILTERS, blocked)).toBeNull();
@@ -138,8 +141,8 @@ describe("bot socket fill", () => {
     const messages: Array<{ type: string; text: string | null; senderActorId: string }> = [];
     socket.on(EVENTS.chatMessage, (m: { type: string; text: string | null; senderActorId: string }) => messages.push(m));
     socket.emit(EVENTS.queueJoin, {
-      profile: { alias: "Tester", age: 26, gender: "MALE", country: "Pakistan", city: "Lahore" },
-      filters: { ...DEFAULT_FILTERS, gender: "FEMALE", country: "Pakistan" }
+      profile: { alias: "Tester", age: 26, gender: "MALE", country: "United Kingdom", city: "London" },
+      filters: { ...DEFAULT_FILTERS, gender: "FEMALE", country: "India" }
     });
     const match = await matched;
     expect(match.partner.isBot).toBe(true);
@@ -173,7 +176,7 @@ describe("bot socket fill", () => {
     let matched = false;
     socket.on(EVENTS.matchFound, () => { matched = true; });
     socket.emit(EVENTS.queueJoin, {
-      profile: { alias: "Lonely", age: 26, gender: "MALE", country: "Pakistan", city: "Lahore" },
+      profile: { alias: "Lonely", age: 26, gender: "MALE", country: "Canada", city: "Toronto" },
       filters: DEFAULT_FILTERS
     });
     await new Promise((r) => setTimeout(r, 2500));

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { defaultMetadata, jsonLdProps, organizationJsonLd, webSiteJsonLd } from "@/lib/seo";
+import { defaultMetadata, jsonLdProps, organizationJsonLd, softwareApplicationJsonLd, webSiteJsonLd } from "@/lib/seo";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
@@ -38,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <script {...jsonLdProps(organizationJsonLd())} />
         <script {...jsonLdProps(webSiteJsonLd())} />
+        <script {...jsonLdProps(softwareApplicationJsonLd())} />
         {children}
         <ServiceWorkerRegister />
       </body>

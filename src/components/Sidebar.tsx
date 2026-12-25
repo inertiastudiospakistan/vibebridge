@@ -1,7 +1,7 @@
 "use client";
 
 import { COUNTRIES, type Filters, type Gender, type Profile, type PublicPartner } from "@/lib/types";
-import { PK_CITIES, STRINGS, type Lang } from "./i18n";
+import { STRINGS, WORLD_CITIES, type Lang } from "./i18n";
 
 export type ChatStatus = "idle" | "waiting" | "matched";
 
@@ -117,7 +117,7 @@ export default function Sidebar(props: SidebarProps) {
           </div>
           <div>
             <label className={labelClass} htmlFor="sb-city">City (approximate region only)</label>
-            <input id="sb-city" className={inputClass} value={profile.city} maxLength={64} placeholder="e.g. Lahore" list="pk-cities"
+            <input id="sb-city" className={inputClass} value={profile.city} maxLength={64} placeholder="e.g. London" list="world-cities"
               onChange={(e) => props.onProfileChange({ ...profile, city: e.target.value })} />
           </div>
         </div>
@@ -159,7 +159,7 @@ export default function Sidebar(props: SidebarProps) {
           </div>
           <div>
             <label className={labelClass} htmlFor="sb-filter-city">City</label>
-            <input id="sb-filter-city" className={inputClass} value={filters.city} maxLength={64} placeholder="Any city" list="pk-cities"
+            <input id="sb-filter-city" className={inputClass} value={filters.city} maxLength={64} placeholder="Any city" list="world-cities"
               onChange={(e) => props.onFiltersChange({ ...filters, city: e.target.value })} />
           </div>
           <label className="flex items-center justify-between gap-3 text-sm font-medium text-[#14122B]">
@@ -172,7 +172,7 @@ export default function Sidebar(props: SidebarProps) {
         </div>
       </details>
 
-      <datalist id="pk-cities">{PK_CITIES.map((city) => <option key={city} value={city} />)}</datalist>
+      <datalist id="world-cities">{WORLD_CITIES.map((city) => <option key={city} value={city} />)}</datalist>
       <label className="flex items-center justify-between gap-3 rounded-2xl border border-[#E9E4F8] px-3.5 py-3 text-sm font-medium text-[#14122B]">
         <span>{t.dataSaver}<span className="block text-xs font-normal text-[#5B5878]">Tap-to-load photos, audio-first calls</span></span>
         <input type="checkbox" checked={props.dataSaver} onChange={(e) => props.onDataSaverChange(e.target.checked)} className="h-5 w-5 shrink-0 accent-[#0FBF8F]" aria-label={t.dataSaver} />

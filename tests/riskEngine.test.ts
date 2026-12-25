@@ -26,7 +26,7 @@ describe("assessMessage", () => {
     }
   });
   it("does not flag adult ages or normal chat", () => {
-    expect(assessMessage("im 24, from Lahore", 24).severity).toBe(0);
+    expect(assessMessage("im 24, from London", 24).severity).toBe(0);
     expect(assessMessage("hello, nice to meet you", 21).delta).toBe(0);
     expect(assessMessage("i have 14 cats lol", 21).severity).toBe(0);
   });

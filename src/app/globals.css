@@ -33,14 +33,9 @@ html, body {
 }
 
 body {
-  font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Nastaliq Urdu", sans-serif;
+  font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-}
-
-[dir="rtl"] body, [dir="rtl"] input, [dir="rtl"] textarea {
-  font-family: "Noto Nastaliq Urdu", ui-sans-system, system-ui, sans-serif;
-  line-height: 1.9;
 }
 
 *:focus-visible {

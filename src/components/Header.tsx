@@ -8,7 +8,6 @@ interface HeaderProps {
   friendBadge: number;
   lang: Lang;
   dataSaver: boolean;
-  onLangChange: (lang: Lang) => void;
   onDataSaverChange: (value: boolean) => void;
   onFilters: () => void;
   onFriends: () => void;
@@ -57,13 +56,6 @@ export default function Header(props: HeaderProps) {
             className="h-4 w-4 accent-[#0FBF8F]" aria-label={t.dataSaver} />
           {t.dataSaver}
         </label>
-        <label className="sr-only" htmlFor="lang-select">Language</label>
-        <select id="lang-select" value={props.lang} onChange={(e) => props.onLangChange(e.target.value as Lang)}
-          className="hidden min-h-11 rounded-full border border-[#E3DEF5] bg-white px-2.5 text-xs font-medium text-[#14122B] sm:block">
-          <option value="en">EN</option>
-          <option value="roman">Roman</option>
-          <option value="ur">اردو</option>
-        </select>
         <button onClick={props.onFriends} aria-label={`${t.friends}${props.friendBadge ? `, ${props.friendBadge} pending` : ""}`}
           className="vb-hide-xs relative min-h-11 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold text-[#14122B] hover:bg-[#F1EFFA]">
           {t.friends}
@@ -77,7 +69,7 @@ export default function Header(props: HeaderProps) {
         </button>
         <button onClick={props.onAccount}
           className={`min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-semibold ${props.signedIn ? "bg-[#E4F7F0] text-[#067A5B]" : "bg-[#14122B] text-white hover:bg-[#26224A]"}`}>
-          {props.signedIn ? t.account : props.lang === "ur" ? "سائن ان" : "Sign in"}
+          {props.signedIn ? t.account : "Sign in"}
         </button>
       </div>
     </header>

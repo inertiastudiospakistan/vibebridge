@@ -10,7 +10,9 @@ import type { Metadata } from "next";
 export const SITE_NAME = "VibeBridge";
 
 export function siteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_APP_URL || "https://vibebridge.app";
+  // Canonical origin: env-ready for a future custom domain; until one is
+  // set, the live Render URL is the canonical — never an unowned domain.
+  const raw = process.env.NEXT_PUBLIC_APP_URL || "https://vibebridge.onrender.com";
   return raw.replace(/\/+$/, "");
 }
 
@@ -24,7 +26,7 @@ export interface RouteEntry {
   description: string;
   priority: number;
   changeFrequency: "daily" | "weekly" | "monthly";
-  /** hreflang alternates for this route, e.g. { "ur-PK": "/pk" } */
+  /** hreflang alternates for this route; English-only site, so en + x-default. */
   languages?: Record<string, string>;
 }
 
@@ -72,6 +74,30 @@ export const ROUTES: RouteEntry[] = [
     changeFrequency: "weekly"
   },
   {
+    path: "/random-video-chat",
+    title: "Random Video Chat With Strangers — Text First, Then Video",
+    description:
+      "Random video chat the safer way: start with text, move to 1:1 video only when both of you choose it. No sign-up, moderated, adults 18+ only.",
+    priority: 0.85,
+    changeFrequency: "weekly"
+  },
+  {
+    path: "/talk-to-strangers",
+    title: "Talk to Strangers Online — Free, Anonymous, Moderated",
+    description:
+      "Talk to strangers online for free: anonymous text chat, optional voice and video, age and country filters, one-tap block and report. Adults 18+.",
+    priority: 0.85,
+    changeFrequency: "weekly"
+  },
+  {
+    path: "/chat-rooms",
+    title: "Group Chat Rooms — Drop In and Talk With People Worldwide",
+    description:
+      "Open group chat rooms for adults: drop into a live room, meet people from anywhere, or start your own. No sign-up to join, moderated, 18+ only.",
+    priority: 0.8,
+    changeFrequency: "weekly"
+  },
+  {
     path: "/safety",
     title: "Safety on VibeBridge — Moderated Random Chat for Adults",
     description:
@@ -83,24 +109,15 @@ export const ROUTES: RouteEntry[] = [
     path: "/pro",
     title: "VibeBridge Pro — Priority Matching and Bigger Photo Uploads",
     description:
-      "Pro adds priority matching, exact filters, 15MB photos and saved history. Pay in Pakistan with JazzCash/Easypaisa passes or internationally by card.",
+      "Pro adds priority matching, exact filters, 15MB photos and saved history for a $4.99 7-day, $9.99 30-day or $19.99 90-day pass in USD. Safety is always free.",
     priority: 0.7,
     changeFrequency: "monthly"
-  },
-  {
-    path: "/pk",
-    title: "Random Chat Pakistan — Ajnabi Se Baat, Bina Sign-Up",
-    description:
-      "Pakistan ke liye random chat: ajnabi se baat karein bina sign-up, Urdu/Roman Urdu support, JazzCash/Easypaisa Pro passes, slow internet par bhi smooth. 18+.",
-    priority: 0.9,
-    changeFrequency: "weekly",
-    languages: { en: "/pk", "ur-PK": "/pk" }
   },
   {
     path: "/guides",
     title: "Guides — Safer, Better Random Chat",
     description:
-      "Honest guides on random chat safety, Omegle alternatives, making friends online and chatting in Pakistan — written by the VibeBridge team.",
+      "Honest guides on random chat safety, Omegle alternatives, talking to strangers and making friends online — written by the VibeBridge team.",
     priority: 0.6,
     changeFrequency: "weekly"
   },
@@ -130,7 +147,7 @@ export interface PageMetadataInput {
   path: string;
   title?: string;
   description?: string;
-  /** BCP-47 locale for og:locale; "ur_PK" for Urdu pages. */
+  /** BCP-47 locale for og:locale; the site is English-only (en_US). */
   locale?: string;
   noindex?: boolean;
   languages?: Record<string, string>;
@@ -141,19 +158,15 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
   const title = input.title ?? entry?.title ?? SITE_NAME;
   const description = input.description ?? entry?.description ?? "";
   const canonical = absoluteUrl(input.path);
-  const languages = input.languages ?? entry?.languages;
+  const languages = input.languages ?? entry?.languages ?? { en: input.path, "x-default": input.path };
   return {
     title,
     description,
     alternates: {
       canonical,
-      ...(languages
-        ? {
-            languages: Object.fromEntries(
-              Object.entries(languages).map(([lang, path]) => [lang, absoluteUrl(path)])
-            )
-          }
-        : {})
+      languages: Object.fromEntries(
+        Object.entries(languages).map(([lang, path]) => [lang, absoluteUrl(path)])
+      )
     },
     openGraph: {
       type: "website",
@@ -161,12 +174,14 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
       title: `${title} | ${SITE_NAME}`,
       description,
       url: canonical,
-      locale: input.locale ?? "en_US"
+      locale: input.locale ?? "en_US",
+      images: [{ url: absoluteUrl("/opengraph-image"), width: 1200, height: 630, alt: `${SITE_NAME} — talk to strangers online, no sign-up, moderated, 18+` }]
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | ${SITE_NAME}`,
-      description
+      description,
+      images: [absoluteUrl("/opengraph-image")]
     },
     robots: input.noindex
       ? { index: false, follow: false }
@@ -185,7 +200,7 @@ export const defaultMetadata: Metadata = {
   applicationName: SITE_NAME,
   alternates: {
     canonical: absoluteUrl("/"),
-    languages: { en: absoluteUrl("/"), "ur-PK": absoluteUrl("/pk"), "x-default": absoluteUrl("/") }
+    languages: { en: absoluteUrl("/"), "x-default": absoluteUrl("/") }
   },
   openGraph: {
     type: "website",
@@ -194,13 +209,15 @@ export const defaultMetadata: Metadata = {
     description:
       "Instant random chat with filters, photo sharing and 1:1 video. No sign-up, moderated, adults 18+ only.",
     url: absoluteUrl("/"),
-    locale: "en_US"
+    locale: "en_US",
+    images: [{ url: absoluteUrl("/opengraph-image"), width: 1200, height: 630, alt: "VibeBridge — talk to strangers online, no sign-up, moderated, 18+" }]
   },
   twitter: {
     card: "summary_large_image",
     title: "Talk to Strangers Online — Free Random Chat, No Sign-Up | VibeBridge",
     description:
-      "Instant random chat with filters, photo sharing and 1:1 video. No sign-up, moderated, adults 18+ only."
+      "Instant random chat with filters, photo sharing and 1:1 video. No sign-up, moderated, adults 18+ only.",
+    images: [absoluteUrl("/opengraph-image")]
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   verification: {
@@ -232,8 +249,13 @@ export function webSiteJsonLd() {
     "@type": "WebSite",
     name: SITE_NAME,
     url: absoluteUrl("/"),
-    inLanguage: ["en", "ur-PK"]
+    inLanguage: "en"
   };
+}
+
+/** SoftwareApplication view of the same app (schema.org allows both types). */
+export function softwareApplicationJsonLd() {
+  return { ...webApplicationJsonLd(), "@type": "SoftwareApplication" };
 }
 
 export function webApplicationJsonLd() {
@@ -247,8 +269,8 @@ export function webApplicationJsonLd() {
     browserRequirements: "Requires JavaScript. Camera/microphone only for optional video calls.",
     offers: [
       { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
-      { "@type": "Offer", name: "Pro 30-day pass (Pakistan)", price: "399", priceCurrency: "PKR" },
-      { "@type": "Offer", name: "Pro monthly (international)", price: "6.99", priceCurrency: "USD" }
+      { "@type": "Offer", name: "Pro 30-Day Pass", price: "9.99", priceCurrency: "USD" },
+      { "@type": "Offer", name: "Pro 90-Day Pass", price: "19.99", priceCurrency: "USD" }
     ]
   };
 }

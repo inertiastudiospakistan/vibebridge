@@ -12,7 +12,9 @@ const FOOTER_LINKS: Array<{ href: string; label: string }> = [
   { href: "/make-friends-online", label: "Make Friends Online" },
   { href: "/safety", label: "Safety" },
   { href: "/pro", label: "VibeBridge Pro" },
-  { href: "/pk", label: "Pakistan / Roman Urdu" },
+  { href: "/random-video-chat", label: "Random Video Chat" },
+  { href: "/talk-to-strangers", label: "Talk to Strangers" },
+  { href: "/chat-rooms", label: "Chat Rooms" },
   { href: "/guides", label: "Guides" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Service" }

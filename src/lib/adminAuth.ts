@@ -340,7 +340,6 @@ export interface SystemConfig {
   maintenanceMode: boolean;
   queuePaused: boolean;
   announcement: string;
-  announcementUrdu: string;
   bannedWords: string[];
   /** AI companions fill the queue until real traffic arrives; off = no new bot matches. */
   botsEnabled: boolean;
@@ -355,7 +354,7 @@ export async function getSystemConfig(): Promise<SystemConfig> {
   if (!globalSystem.vibebridgeSystemConfig) {
     const botEnv = envBotConfig();
     globalSystem.vibebridgeSystemConfig = {
-      maintenanceMode: false, queuePaused: false, announcement: "", announcementUrdu: "", bannedWords: [],
+      maintenanceMode: false, queuePaused: false, announcement: "", bannedWords: [],
       botsEnabled: botEnv.enabled, botsFillDelayMs: botEnv.fillDelayMs, botCount: BOT_PERSONAS.length
     };
   }
@@ -377,7 +376,6 @@ export async function setSystemConfig(update: Partial<SystemConfig>): Promise<Sy
     maintenanceMode: typeof update.maintenanceMode === "boolean" ? update.maintenanceMode : current.maintenanceMode,
     queuePaused: typeof update.queuePaused === "boolean" ? update.queuePaused : current.queuePaused,
     announcement: typeof update.announcement === "string" ? update.announcement.slice(0, 500) : current.announcement,
-    announcementUrdu: typeof update.announcementUrdu === "string" ? update.announcementUrdu.slice(0, 500) : current.announcementUrdu,
     bannedWords: Array.isArray(update.bannedWords)
       ? update.bannedWords.map((w) => String(w).trim().toLowerCase()).filter(Boolean).slice(0, 500)
       : current.bannedWords,

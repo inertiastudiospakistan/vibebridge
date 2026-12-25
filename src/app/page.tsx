@@ -7,7 +7,7 @@ import Sidebar, { type ChatStatus } from "@/components/Sidebar";
 import ChatStage from "@/components/ChatStage";
 import InstallPrompt from "@/components/InstallPrompt";
 import { AccountModal, AgeGateModal, FiltersModal, FriendsDrawer, ProModal } from "@/components/Modals";
-import { PK_CITIES, STRINGS, type Lang } from "@/components/i18n";
+import { STRINGS, WORLD_CITIES, type Lang } from "@/components/i18n";
 import { useWebRTC } from "@/components/useWebRTC";
 import { EVENTS } from "@/lib/events";
 import { validateUpload } from "@/lib/uploads";
@@ -67,7 +67,7 @@ export default function HomePage() {
   const [toasts, setToasts] = useState<Array<{ id: number; text: string }>>([]);
   const [recording, setRecording] = useState(false);
   const [chatMuted, setChatMuted] = useState(false);
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang] = useState<Lang>("en");
   const [dataSaver, setDataSaver] = useState(false);
   const [ageVerified, setAgeVerified] = useState<boolean | null>(null);
   const [ageBlocked, setAgeBlocked] = useState(false);
@@ -95,8 +95,6 @@ export default function HomePage() {
 
   useEffect(() => {
     setAgeVerified(window.localStorage.getItem("vibebridge_age_verified") === "1");
-    const savedLang = window.localStorage.getItem("vibebridge_lang");
-    if (savedLang === "en" || savedLang === "roman" || savedLang === "ur") setLang(savedLang);
     const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
     setDataSaver(window.localStorage.getItem("vibebridge_data_saver") === "1" || Boolean(nav.connection?.saveData) || nav.connection?.effectiveType === "2g" || nav.connection?.effectiveType === "slow-2g");
     window.localStorage.removeItem("vibebridge_token");
@@ -109,11 +107,6 @@ export default function HomePage() {
     } catch { /* ignore */ }
   }, []);
 
-  useEffect(() => {
-    document.documentElement.lang = lang === "ur" ? "ur" : "en";
-    document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
-    window.localStorage.setItem("vibebridge_lang", lang);
-  }, [lang]);
 
   // ---- session bootstrap: instant anonymous session, no signup required ----
   useEffect(() => {
@@ -498,10 +491,10 @@ export default function HomePage() {
   const upgradePro = useCallback(async () => {
     setBusy(true);
     try {
-      const response = await fetch("/api/billing/checkout", { method: "POST", credentials: "same-origin" });
+      const response = await fetch("/api/billing/checkout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId: "usd_30day" }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Checkout failed");
-      if (data.mode === "stripe" && data.checkoutUrl) {
+      if (data.checkoutUrl) {
         window.location.href = data.checkoutUrl;
         return;
       }
@@ -548,7 +541,6 @@ export default function HomePage() {
         friendBadge={incomingRequests}
         lang={lang}
         dataSaver={dataSaver}
-        onLangChange={setLang}
         onDataSaverChange={(value) => { setDataSaver(value); window.localStorage.setItem("vibebridge_data_saver", value ? "1" : "0"); }}
         onFilters={() => setModal("filters")}
         onFriends={() => { socket?.emit(EVENTS.friendsList); setModal("friends"); }}
@@ -737,7 +729,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Your mood">
-                    {["", "Bored", "Gaming", "Late night", "Chai mode", "Bold", "Deep talk"].map((mood) => (
+                    {["", "Bored", "Gaming", "Late night", "Coffee chat", "Bold", "Deep talk"].map((mood) => (
                       <button key={mood || "none"} onClick={() => setProfile({ ...profile, mood: mood || undefined })} aria-pressed={(profile.mood ?? "") === mood}
                         className={`min-h-9 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold ${(profile.mood ?? "") === mood ? "bg-[#EFEBFF] text-[#5A38E0] ring-1 ring-[#C9BFF2]" : "border border-[#E9E4F8] text-[#5B5878]"}`}>
                         {mood || "No mood"}
@@ -763,10 +755,10 @@ export default function HomePage() {
                     </div>
                     <div>
                       <label className="sr-only" htmlFor="hero-city">City (approximate region only)</label>
-                      <input id="hero-city" value={profile.city} maxLength={64} placeholder="City (optional)" list="pk-cities-hero"
+                      <input id="hero-city" value={profile.city} maxLength={64} placeholder="City (optional)" list="world-cities-hero"
                         onChange={(e) => setProfile({ ...profile, city: e.target.value })}
                         className="min-h-11 w-full rounded-xl border border-[#E3DEF5] bg-[#FBFAFF] px-3 text-base text-[#14122B] placeholder:text-[#8A87A6] sm:text-sm" />
-                      <datalist id="pk-cities-hero">{PK_CITIES.map((city) => <option key={city} value={city} />)}</datalist>
+                      <datalist id="world-cities-hero">{WORLD_CITIES.map((city) => <option key={city} value={city} />)}</datalist>
                     </div>
                   </div>
 
@@ -822,14 +814,14 @@ export default function HomePage() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold text-[#14122B]">AmberFox24</span>
-                      <span className="block text-xs font-medium text-[#067A5B]">Lahore · online now</span>
+                      <span className="block text-xs font-medium text-[#067A5B]">London · online now</span>
                     </span>
                     <span className="rounded-full bg-[#E4F7F0] px-3 py-1.5 text-xs font-bold text-[#067A5B]">Friends ✓</span>
                   </div>
                   <div className="space-y-2.5 py-4">
                     <p className="max-w-[78%] rounded-2xl rounded-es-md border border-[#EDEAF9] bg-white px-3.5 py-2.5 text-[15px] leading-relaxed text-[#14122B] shadow-sm">Hey! First time here — where are you chatting from?</p>
-                    <p className="ms-auto w-fit max-w-[78%] rounded-2xl rounded-ee-md bg-[linear-gradient(135deg,#5A38E0,#8B6CFF)] px-3.5 py-2.5 text-[15px] leading-relaxed text-white shadow-sm">Bahawalpur. You?</p>
-                    <p className="max-w-[78%] rounded-2xl rounded-es-md border border-[#EDEAF9] bg-white px-3.5 py-2.5 text-[15px] leading-relaxed text-[#14122B] shadow-sm">Lahore 😊 Add me as a friend so we don&apos;t lose this chat?</p>
+                    <p className="ms-auto w-fit max-w-[78%] rounded-2xl rounded-ee-md bg-[linear-gradient(135deg,#5A38E0,#8B6CFF)] px-3.5 py-2.5 text-[15px] leading-relaxed text-white shadow-sm">Toronto. You?</p>
+                    <p className="max-w-[78%] rounded-2xl rounded-es-md border border-[#EDEAF9] bg-white px-3.5 py-2.5 text-[15px] leading-relaxed text-[#14122B] shadow-sm">London 😊 Add me as a friend so we don&apos;t lose this chat?</p>
                     <div className="flex items-center gap-2 pt-0.5">
                       <span className="flex items-center gap-1 rounded-full border border-[#EDEAF9] bg-[#FBFAFF] px-3 py-2">
                         <span className="vb-dot h-1.5 w-1.5 rounded-full bg-[#8A87A6]" />

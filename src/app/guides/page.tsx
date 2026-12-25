@@ -26,7 +26,7 @@ export default function GuidesPage() {
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">Guides for safer, better random chat</h1>
         <p className="mt-5 max-w-3xl leading-relaxed text-muted sm:text-lg">
           Honest, practical writing on random chat safety, Omegle alternatives, making friends
-          online and chatting in Pakistan. No hype, no fake counters — just what actually helps.
+          online and talking to strangers well. No hype, no fake counters — just what actually helps.
         </p>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2">
           {GUIDES.map((guide) => (
@@ -49,7 +49,9 @@ export default function GuidesPage() {
         <nav aria-label="Footer" className="mx-auto flex max-w-5xl flex-wrap gap-x-5 gap-y-2 px-4 py-8 text-sm">
           <Link href="/safety" className="text-muted hover:text-ink">Safety</Link>
           <Link href="/omegle-alternative" className="text-muted hover:text-ink">Omegle Alternative</Link>
-          <Link href="/pk" className="text-muted hover:text-ink">Pakistan / Roman Urdu</Link>
+          <Link href="/random-video-chat" className="text-muted hover:text-ink">Random Video Chat</Link>
+          <Link href="/talk-to-strangers" className="text-muted hover:text-ink">Talk to Strangers</Link>
+          <Link href="/chat-rooms" className="text-muted hover:text-ink">Chat Rooms</Link>
           <Link href="/privacy" className="text-muted hover:text-ink">Privacy Policy</Link>
           <Link href="/terms" className="text-muted hover:text-ink">Terms of Service</Link>
         </nav>

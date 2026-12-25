@@ -302,7 +302,7 @@ export default function ChatStage(props: ChatStageProps) {
             </button>
             <button onClick={inCall ? props.onEndCall : props.onVideoCall}
               className={`min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-bold text-white ${inCall ? "bg-[#E5484D]" : "bg-[#6D4AFF] shadow-[0_8px_20px_rgba(109,74,255,0.35)] hover:bg-[#5A38E0]"}`}>
-              {inCall ? t.endCall : props.lang === "ur" ? t.videoCall : <>{t.videoCall.replace(/ Call$/, "")}<span className="hidden sm:inline"> Call</span></>}
+              {inCall ? t.endCall : <>{t.videoCall.replace(/ Call$/, "")}<span className="hidden sm:inline"> Call</span></>}
             </button>
             <div className="relative">
               <button onClick={() => setShowThreadMenu((s) => !s)} aria-label="Chat options" aria-haspopup="menu"
