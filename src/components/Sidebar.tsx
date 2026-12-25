@@ -11,7 +11,7 @@ interface SidebarProps {
   profile: Profile;
   filters: Filters;
   partner: PublicPartner | null;
-  matchKind: "stranger" | "friend" | null;
+  matchKind: "stranger" | "friend" | "group" | null;
   queuePosition: number;
   widenStage: number;
   onProfileChange: (profile: Profile) => void;
@@ -79,7 +79,7 @@ export default function Sidebar(props: SidebarProps) {
               </span>
             </span>
           </div>
-          <p className="mt-2 text-[11px] font-medium text-[#8A87A6]">{matchKind === "friend" ? "Friend thread" : "Ephemeral match"}</p>
+          <p className="mt-2 text-[11px] font-medium text-[#8A87A6]">{matchKind === "friend" ? "Friend thread" : matchKind === "group" ? "Group room" : "Ephemeral match"}</p>
         </section>
       )}
 

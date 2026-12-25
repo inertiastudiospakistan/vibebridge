@@ -10,8 +10,9 @@ import { getIceServers } from "../lib/turnConfig";
 import { isSafeImageUrl } from "../lib/uploads";
 import {
   sanitizeFilters, sanitizeProfile,
-  type Attachment, type ChatMessage, type Filters, type MatchKind, type MessageType, type Profile, type PublicPartner
+  type Attachment, type ChatMessage, type Filters, type GroupInfo, type MatchKind, type MessageType, type Profile, type PublicPartner, type QueueMode
 } from "../lib/types";
+import { ICEBREAKERS, STICKER_PACKS, GIF_TILES, THIS_OR_THAT } from "../lib/funData";
 import { socketRateLimit } from "../lib/rateLimit";
 import { logger } from "../lib/logger";
 import {
@@ -24,7 +25,7 @@ export interface LiveRoomView {
   roomId: string;
   kind: MatchKind;
   conversationId: string;
-  actorIds: [string, string];
+  actorIds: string[];
   aliases: string[];
   startedAt: string;
   messageCount: number;
@@ -56,12 +57,18 @@ interface Room {
   id: string;
   kind: MatchKind;
   conversationId: string;
-  actorIds: [string, string];
+  actorIds: string[];
   /** Set when one side is a disclosed AI companion. */
   botPersona?: BotPersona;
   botMemory?: BotMemory;
   botTimers?: Set<ReturnType<typeof setTimeout>>;
   botIdleTimer?: ReturnType<typeof setTimeout>;
+  group?: { name: string; topic: string; open: boolean; hostActorId: string; saved: boolean;
+    memberSince: Map<string, number>; kickVotes: Map<string, Set<string>>; lastActivity: number;
+    bots: Map<string, { persona: BotPersona; memory: BotMemory }>; memberActors: Map<string, Actor> };
+  funMessages?: Map<string, ChatMessage>;
+  theme?: string;
+  vanishing?: boolean;
 }
 
 interface SocketState {
@@ -148,7 +155,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       city: actor.profile.city,
       tier: actor.tier,
       online: isBot || (socketsByActor.get(actor.id)?.size ?? 0) > 0,
-      isBot
+      isBot, mood: actor.profile.mood, karma: karmaByActor.get(actor.id) ?? 0
     };
   }
 
@@ -158,6 +165,15 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     }
   }
 
+  function emitRoom(room: Room, event: string, payload: unknown, exceptActorId?: string) {
+    for (const id of room.actorIds) if (id !== exceptActorId && !isBotActorId(id)) emitToActor(id, event, payload);
+  }
+  function groupInfo(room: Room): GroupInfo | undefined {
+    if (!room.group) return undefined;
+    return { id: room.id, name: room.group.name, topic: room.group.topic, open: room.group.open,
+      hostActorId: room.group.hostActorId, saved: room.group.saved,
+      members: room.actorIds.map((id) => room.group!.memberActors.get(id)).filter(Boolean).map((a) => partnerView(a!)) };
+  }
   async function friendsState(actorId: string) {
     const [friends, requests] = await Promise.all([
       store.listFriends(actorId),
@@ -200,6 +216,10 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
   }
 
   function endRoom(room: Room, notifyActorIds: string[], reason = "ended") {
+    if (room.kind !== "group" && room.actorIds.length === 2) {
+      lastPairByActor.set(room.actorIds[0], { partnerId: room.actorIds[1], at: Date.now() });
+      lastPairByActor.set(room.actorIds[1], { partnerId: room.actorIds[0], at: Date.now() });
+    }
     for (const timer of room.botTimers ?? []) clearTimeout(timer);
     room.botTimers?.clear();
     rooms.delete(room.id);
@@ -220,6 +240,10 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
   }
 
   const recentBotsByActor = new Map<string, string[]>();
+  const karmaByActor = new Map<string, number>();
+  const vibeTagsByActor = new Map<string, Record<string, number>>();
+  const lastPairByActor = new Map<string, { partnerId: string; at: number }>();
+  const undoUsedByActor = new Set<string>();
 
   async function botConfig() {
     const stored = await store.getSystemConfig("system").catch(() => null) as
@@ -318,14 +342,215 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     // Disclosure first, then a personality opener.
     await sendBotMessage(room, disclosureLine(persona), "system");
     botSay(room, [botOpener(persona, room.botMemory!)]);
+    botTimer(room, 1200, () => { void dropIcebreaker(room); });
     armBotIdle(room);
     return true;
   }
 
+
+  // ---------- Fun pack: stickers/gifs/polls/games/prompts/sounds ----------
+  async function sendFunMessage(room: Room, senderActorId: string, senderAlias: string,
+    type: MessageType, payload: Record<string, unknown>, text: string | null = null) {
+    const message = await store.addMessage({
+      conversationId: room.conversationId, roomId: room.id, senderActorId,
+      text, imageUrl: null, type, payload, senderAlias
+    });
+    const delivered = { ...message, status: "delivered" as const, payload, senderAlias };
+    if (!room.funMessages) room.funMessages = new Map();
+    room.funMessages.set(delivered.id, delivered);
+    emitRoom(room, EVENTS.chatMessage, delivered);
+    observeMessage(room, delivered);
+    if (room.group) room.group.lastActivity = Date.now();
+    return delivered;
+  }
+
+  async function sendSystemLine(room: Room, text: string) {
+    const message = await store.addMessage({
+      conversationId: room.conversationId, roomId: room.id, senderActorId: "vibebridge",
+      text, imageUrl: null, type: "system", senderAlias: "VibeBridge"
+    });
+    const delivered = { ...message, status: "delivered" as const, senderAlias: "VibeBridge" };
+    emitRoom(room, EVENTS.chatMessage, delivered);
+    observeMessage(room, delivered);
+    return delivered;
+  }
+
+  let lastPromptId = "";
+  async function dropIcebreaker(room: Room) {
+    const bank = ICEBREAKERS.filter((i) => i.id !== lastPromptId);
+    const prompt = bank[Math.floor(Math.random() * bank.length)] ?? ICEBREAKERS[0];
+    if (!prompt) return;
+    lastPromptId = prompt.id;
+    await sendFunMessage(room, "vibebridge", "VibeBridge", "prompt",
+      { kind: "prompt", promptId: prompt.id, text: prompt.text, category: prompt.category }, prompt.text);
+    // Bots answer prompts in character.
+    const personas = room.group ? [...room.group.bots.values()] :
+      room.botPersona && room.botMemory ? [{ persona: room.botPersona, memory: room.botMemory }] : [];
+    for (const { persona, memory } of personas.slice(0, 2)) {
+      const delay = 2500 + Math.random() * 4000;
+      botTimer(room, delay, () => {
+        if (!rooms.has(room.id)) return;
+        const reply = botReply(persona, prompt.text, memory, {});
+        void (async () => {
+          for (const text of reply.texts.slice(0, 1)) {
+            const m = await store.addMessage({ conversationId: room.conversationId, roomId: room.id,
+              senderActorId: botActorId(persona.id), text, imageUrl: null, type: "text", senderAlias: persona.alias });
+            const d = { ...m, status: "delivered" as const, senderAlias: persona.alias };
+            emitRoom(room, EVENTS.chatMessage, d); observeMessage(room, d);
+          }
+        })();
+      });
+    }
+  }
+
+  function botFunChance(room: Room, humanText: string) {
+    // Occasionally bots drop a sticker/gif or burst hearts — keeps it alive.
+    const personas = room.group ? [...room.group.bots.values()] :
+      room.botPersona && room.botMemory ? [{ persona: room.botPersona, memory: room.botMemory }] : [];
+    if (!personas.length || Math.random() > 0.22) return;
+    const { persona } = personas[Math.floor(Math.random() * personas.length)];
+    botTimer(room, 1800 + Math.random() * 2500, () => {
+      if (!rooms.has(room.id)) return;
+      const roll = Math.random();
+      if (roll < 0.45) {
+        const pack = STICKER_PACKS[Math.floor(Math.random() * STICKER_PACKS.length)];
+        const st = pack.stickers[Math.floor(Math.random() * pack.stickers.length)];
+        void sendFunMessage(room, botActorId(persona.id), persona.alias, "sticker",
+          { kind: "sticker", stickerId: st.id, pack: pack.id, emoji: st.emoji, label: st.label, anim: st.anim, bg: st.bg });
+      } else if (roll < 0.75) {
+        const gif = GIF_TILES[Math.floor(Math.random() * GIF_TILES.length)];
+        void sendFunMessage(room, botActorId(persona.id), persona.alias, "gif",
+          { kind: "gif", gifId: gif.id, title: gif.title, scene: gif.scene, gradient: gif.gradient, anim: gif.anim });
+      } else {
+        emitRoom(room, EVENTS.funBurst, { roomId: room.id, effect: ["confetti", "hearts", "fire"][Math.floor(Math.random() * 3)], fromActorId: botActorId(persona.id) });
+      }
+      void humanText;
+    });
+  }
+
+  // ---------- Group rooms ----------
+  const GROUP_CAP = 6;
+  async function createGroupRoom(host: Actor, name: string, topic: string, open: boolean, botCount: number): Promise<Room> {
+    const conversationId = await store.getOrCreateConversation("EPHEMERAL", host.id, host.id);
+    const room: Room = { id: newId("room"), kind: "group", conversationId, actorIds: [host.id],
+      botTimers: new Set(), funMessages: new Map(),
+      group: { name: name || "Random room", topic: topic || "Anything goes", open, hostActorId: host.id,
+        saved: false, memberSince: new Map([[host.id, Date.now() - 60000]]), kickVotes: new Map(),
+        lastActivity: Date.now(), bots: new Map(), memberActors: new Map([[host.id, host]]) } };
+    rooms.set(room.id, room); matchesTotal++;
+    registerRoom(room, [host.profile.alias]);
+    if (botCount > 0) {
+      const config = await botConfig();
+      if (config.enabled) {
+        const blocked = await store.listBlockedIds(host.id);
+        for (let i = 0; i < botCount; i++) {
+          const persona = pickBot({ minAge: 18, maxAge: 99, gender: "ANY", country: "", city: "", smartWiden: true },
+            new Set([...blocked, ...[...room.group!.bots.values()].map((b) => botActorId(b.persona.id))]), []);
+          if (!persona) break;
+          const bot = await store.ensureActor(botActorId(persona.id), botProfile(persona));
+          room.actorIds.push(bot.id);
+          room.group!.bots.set(bot.id, { persona, memory: newBotMemory() });
+          room.group!.memberActors.set(bot.id, bot);
+          room.group!.memberSince.set(bot.id, Date.now() - 60000);
+        }
+      }
+    }
+    return room;
+  }
+
+  async function joinGroup(room: Room, actor: Actor, announce = true) {
+    if (!room.actorIds.includes(actor.id)) room.actorIds.push(actor.id);
+    room.group!.memberActors.set(actor.id, actor);
+    if (!room.group!.memberSince.has(actor.id)) room.group!.memberSince.set(actor.id, Date.now());
+    room.group!.lastActivity = Date.now();
+    removeFromQueue(actor.id);
+    for (const socketId of socketsByActor.get(actor.id) ?? []) {
+      const st = stateBySocket.get(socketId); if (st) st.roomId = room.id;
+      io.sockets.sockets.get(socketId)?.join(room.id);
+    }
+    const history = await store.listMessages(room.conversationId, room.id, 30, actor.id);
+    const partnerActor = room.group!.memberActors.get(room.actorIds.find((id) => id !== actor.id) ?? actor.id) ?? actor;
+    emitToActor(actor.id, EVENTS.matchFound, { roomId: room.id, conversationId: room.conversationId,
+      kind: "group", partner: partnerView(partnerActor), group: groupInfo(room),
+      iceServers: getIceServers(actor.id), history });
+    emitRoom(room, EVENTS.groupState, { roomId: room.id, group: groupInfo(room) });
+    if (announce) await sendSystemLine(room, `${actor.profile.alias} dropped in 👋`);
+    const bots = [...room.group!.bots.values()];
+    if (bots.length && announce) {
+      const { persona, memory } = bots[Math.floor(Math.random() * bots.length)];
+      botTimer(room, 1500, () => {
+        if (!rooms.has(room.id)) return;
+        const reply = botReply(persona, "hello everyone", memory, {});
+        void (async () => {
+          const m = await store.addMessage({ conversationId: room.conversationId, roomId: room.id,
+            senderActorId: botActorId(persona.id), text: reply.texts[0] ?? "Hey! Welcome in 🎉", imageUrl: null, type: "text", senderAlias: persona.alias });
+          const d = { ...m, status: "delivered" as const, senderAlias: persona.alias };
+          emitRoom(room, EVENTS.chatMessage, d); observeMessage(room, d);
+        })();
+      });
+    }
+  }
+
+  function leaveGroup(room: Room, actorId: string, reason = "left") {
+    if (!room.group) return;
+    room.actorIds = room.actorIds.filter((id) => id !== actorId);
+    room.group.memberActors.delete(actorId);
+    room.group.memberSince.delete(actorId);
+    for (const socketId of socketsByActor.get(actorId) ?? []) {
+      const st = stateBySocket.get(socketId); if (st && st.roomId === room.id) st.roomId = null;
+      io.sockets.sockets.get(socketId)?.leave(room.id);
+    }
+    const humansLeft = room.actorIds.filter((id) => !isBotActorId(id));
+    if (!humansLeft.length) {
+      for (const timer of room.botTimers ?? []) clearTimeout(timer);
+      rooms.delete(room.id); registry.rooms.delete(room.id); registry.observers.delete(room.id);
+      return;
+    }
+    if (room.group.hostActorId === actorId) room.group.hostActorId = humansLeft[0];
+    emitRoom(room, EVENTS.groupState, { roomId: room.id, group: groupInfo(room) });
+    void sendSystemLine(room, reason === "kicked" ? "Someone got tossed out the window 🪟" : "Someone slipped out 👋");
+  }
+
+  function openGroupFor(seeker: QueueEntry): Room | null {
+    const candidates = [...rooms.values()].filter((r) => r.kind === "group" && r.group?.open &&
+      r.actorIds.length < GROUP_CAP && !r.actorIds.includes(seeker.actorId) &&
+      !r.actorIds.some((id) => seeker.blockedActorIds.has(id)) &&
+      Date.now() - r.group.lastActivity < 10 * 60 * 1000);
+    candidates.sort((a, b) => (b.group!.lastActivity - a.group!.lastActivity));
+    return candidates[0] ?? null;
+  }
+
   async function tryMatch() {
+    // Unified Next: Rooms mode -> group only. Any mode -> open group if one
+    // is live (after a brief solo chance), else 1-on-1.
     for (const seeker of orderSeekers(queue)) {
       if (!queue.some((entry) => entry.actorId === seeker.actorId)) continue;
-      const partner = findMatch(queue, seeker);
+      const mode = seeker.mode ?? "any";
+      if (mode === "solo") continue;
+      const group = openGroupFor(seeker);
+      if (group && (mode === "rooms" || Date.now() - seeker.joinedAt >= 2500)) {
+        const actor = await store.getActor(seeker.actorId);
+        if (actor) { removeFromQueue(seeker.actorId); await joinGroup(group, actor); continue; }
+      }
+      if (mode === "rooms") {
+        const config = await botConfig();
+        if (Date.now() - seeker.joinedAt >= (config.enabled ? config.fillDelayMs : 8000)) {
+          const actor = await store.getActor(seeker.actorId);
+          if (actor) {
+            removeFromQueue(seeker.actorId);
+            const topics = ["Late-night vibes", "Desi adda", "Music & movies", "Random chaos", "Chai pe charcha"];
+            const room = await createGroupRoom(actor, topics[Math.floor(Math.random() * topics.length)], "Drop in, say hi, be kind", true, 3);
+            await joinGroup(room, actor, false);
+            await sendSystemLine(room, "✦ AI companions are in this room to keep it alive — real people can drop in anytime.");
+            void dropIcebreaker(room);
+          }
+        }
+      }
+    }
+    for (const seeker of orderSeekers(queue)) {
+      if (!queue.some((entry) => entry.actorId === seeker.actorId)) continue;
+      if ((seeker.mode ?? "any") === "rooms") continue;
+      const partner = findMatch(queue.filter((e) => (e.mode ?? "any") !== "rooms"), seeker);
       if (!partner) continue;
       removeFromQueue(seeker.actorId);
       removeFromQueue(partner.actorId);
@@ -351,6 +576,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
           history: []
         });
       }
+      setTimeout(() => { if (rooms.has(room.id)) void dropIcebreaker(room); }, 900).unref?.();
     }
     // AI companion fill: humans who waited past the fill delay get a
     // disclosed bot match instead of an empty room. Humans always win —
@@ -359,6 +585,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     if (config.enabled) {
       for (const seeker of orderSeekers(queue)) {
         if (!queue.some((entry) => entry.actorId === seeker.actorId)) continue;
+        if ((seeker.mode ?? "any") === "rooms") continue;
         if (Date.now() - seeker.joinedAt >= config.fillDelayMs) {
           await matchWithBot(seeker);
         }
@@ -443,7 +670,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     };
     const otherActorId = (room: Room) => (room.actorIds[0] === actor.id ? room.actorIds[1] : room.actorIds[0]);
 
-    on(EVENTS.queueJoin, 10, 60000, async (payload: { profile?: Partial<Profile>; filters?: Partial<Filters> }) => {
+    on(EVENTS.queueJoin, 10, 60000, async (payload: { profile?: Partial<Profile>; filters?: Partial<Filters>; mode?: QueueMode }) => {
       const fresh = await store.getActor(actor.id);
       if (fresh) { state.actor = fresh; }
       if (state.actor.blocked || riskState(state.actor.riskScore).requireStepUp) {
@@ -455,12 +682,14 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       await store.updateProfile(actor.id, profile);
       state.actor.profile = profile;
       const room = currentRoom();
-      if (room) endRoom(room, [otherActorId(room)], "ended");
+      if (room?.kind === "group") leaveGroup(room, actor.id);
+      else if (room) endRoom(room, [otherActorId(room)], "ended");
       removeFromQueue(actor.id);
       const blockedActorIds = await store.listBlockedIds(actor.id);
       queue.push({
         actorId: actor.id, socketId: socket.id, profile, filters,
-        tier: state.actor.tier, joinedAt: Date.now(), blockedActorIds
+        tier: state.actor.tier, joinedAt: Date.now(), blockedActorIds,
+        mode: payload?.mode === "solo" || payload?.mode === "rooms" ? payload.mode : "any"
       });
       void kv.sadd(queueKey, actor.id).catch(() => undefined);
       socket.emit(EVENTS.queueWaiting, { position: queue.length, widenStage: 0 });
@@ -474,7 +703,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
 
     on(EVENTS.queueLeave, 30, 60000, () => removeFromQueue(actor.id));
 
-    on(EVENTS.matchSkip, 30, 60000, async (payload: { profile?: Partial<Profile>; filters?: Partial<Filters> } = {}) => {
+    on(EVENTS.matchSkip, 30, 60000, async (payload: { profile?: Partial<Profile>; filters?: Partial<Filters>; mode?: QueueMode } = {}) => {
       const now = Date.now();
       state.skipTimestamps = [...state.skipTimestamps.filter((t) => now - t < 60000), now];
       const behaviour = assessBehaviour({
@@ -483,7 +712,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       });
       if (behaviour.delta > 0) await applyRisk(state.actor, behaviour.delta, behaviour.severity, behaviour.kind);
       const room = currentRoom();
-      if (room) endRoom(room, [otherActorId(room)], "skip");
+      if (room?.kind === "group") leaveGroup(room, actor.id);
+      else if (room) endRoom(room, [otherActorId(room)], "skip");
       // Re-queue immediately with the same preferences.
       socket.emit(EVENTS.matchEnded, { roomId: room?.id ?? null, reason: "skip", message: "Chat ended" });
       const profile = sanitizeProfile(payload?.profile, state.actor.profile.alias);
@@ -493,7 +723,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
         queue.push({
           actorId: actor.id, socketId: socket.id, profile, filters,
           tier: state.actor.tier, joinedAt: Date.now(),
-          blockedActorIds: await store.listBlockedIds(actor.id)
+          blockedActorIds: await store.listBlockedIds(actor.id),
+          mode: payload?.mode === "solo" || payload?.mode === "rooms" ? payload.mode : "any"
         });
         void kv.sadd(queueKey, actor.id).catch(() => undefined);
         socket.emit(EVENTS.queueWaiting, { position: queue.length, widenStage: 0 });
@@ -510,7 +741,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       roomId?: string; text?: string; imageUrl?: string; clientMsgId?: string;
       type?: MessageType; attachment?: Attachment | null;
       location?: { lat: number; lng: number; label?: string } | null;
-      replyToId?: string;
+      replyToId?: string; effect?: string;
     }) => {
       const room = payload?.roomId ? rooms.get(payload.roomId) : currentRoom();
       if (!room || !room.actorIds.includes(actor.id)) {
@@ -532,6 +763,13 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       if ((imageUrl && !isSafeImageUrl(imageUrl)) || (attachment && !isSafeImageUrl(attachment.url))) {
         socket.emit(EVENTS.chatError, { message: "That file could not be sent." });
         return;
+      }
+      if (room.kind === "group" && room.group) {
+        const since = room.group.memberSince.get(actor.id) ?? 0;
+        if (Date.now() - since < 30000 && (imageUrl || attachment || /https?:\/\//i.test(text))) {
+          socket.emit(EVENTS.chatError, { message: "New here — photos and links unlock after 30 seconds." });
+          return;
+        }
       }
       if (location && room.kind !== "friend") {
         socket.emit(EVENTS.chatError, { message: "Location can only be shared with friends." });
@@ -564,20 +802,45 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
         return;
       }
 
+      const effect = ["confetti","hearts","fire","shake","ink"].includes(payload?.effect ?? "") ? payload!.effect! : null;
       const message = await store.addMessage({
         conversationId: room.conversationId, roomId: room.id,
         senderActorId: actor.id, text: text || null, imageUrl,
         clientMsgId: asString(payload?.clientMsgId, 80) || undefined,
         type: location ? "location" : attachment ? attachment.kind : imageUrl ? "image" : "text",
-        attachment, location,
+        attachment, location, effect, senderAlias: state.actor.profile.alias,
         replyToId: asString(payload?.replyToId, 80) || undefined
       });
-      const delivered = { ...message, status: "delivered" as const };
-      socket.emit(EVENTS.chatMessage, delivered);
-      emitToActor(otherActorId(room), EVENTS.chatMessage, delivered);
+      const delivered = { ...message, status: "delivered" as const, effect, senderAlias: state.actor.profile.alias };
+      emitRoom(room, EVENTS.chatMessage, delivered);
       observeMessage(room, delivered);
+      if (room.group) room.group.lastActivity = Date.now();
+      if (effect && effect !== "ink") emitRoom(room, EVENTS.funBurst, { roomId: room.id, effect, fromActorId: actor.id });
+      if (room.vanishing) {
+        const mid = delivered.id;
+        setTimeout(() => { emitRoom(room, EVENTS.chatDeleted, { messageId: mid, roomId: room.id, scope: "everyone", deletedAt: new Date().toISOString() }); }, 60000).unref?.();
+      }
+      if (room.kind === "group" && room.group && text) {
+        const bots = [...room.group.bots.values()];
+        if (bots.length && Math.random() < 0.85) {
+          const { persona, memory } = bots[Math.floor(Math.random() * bots.length)];
+          const reply = botReply(persona, text, memory, {});
+          botTimer(room, botTypingDelayMs(reply.texts[0] ?? ""), () => {
+            if (!rooms.has(room.id)) return;
+            void (async () => {
+              for (const t2 of reply.texts.slice(0, 2)) {
+                const m = await store.addMessage({ conversationId: room.conversationId, roomId: room.id,
+                  senderActorId: botActorId(persona.id), text: t2, imageUrl: null, type: "text", senderAlias: persona.alias });
+                const d = { ...m, status: "delivered" as const, senderAlias: persona.alias };
+                emitRoom(room, EVENTS.chatMessage, d); observeMessage(room, d);
+              }
+            })();
+          });
+          botFunChance(room, text);
+        }
+      }
       if (room.botPersona) {
-        if (text) scheduleBotReply(room, text);
+        if (text) { scheduleBotReply(room, text); botFunChance(room, text); }
         else if (attachment || imageUrl) {
           botSay(room, ["I can't view photos or files — AI companion limits. Describe it to me though, I'm a great listener."]);
           armBotIdle(room);
@@ -588,17 +851,17 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       }
     });
 
-    on(EVENTS.chatTyping, 180, 60000, (payload: { roomId?: string; typing?: boolean }) => {
+    on(EVENTS.chatTyping, 180, 60000, (payload: { roomId?: string; typing?: boolean; preview?: string }) => {
       const room = payload?.roomId ? rooms.get(payload.roomId) : currentRoom();
       if (!room || !room.actorIds.includes(actor.id)) return;
-      emitToActor(otherActorId(room), EVENTS.chatTypingRelay, { roomId: room.id, typing: Boolean(payload?.typing) });
+      emitRoom(room, EVENTS.chatTypingRelay, { roomId: room.id, typing: Boolean(payload?.typing), actorId: actor.id, alias: state.actor.profile.alias, preview: asString(payload?.preview, 120) || undefined }, actor.id);
     });
 
     on(EVENTS.chatRead, 180, 60000, async (payload: { roomId?: string }) => {
       const room = payload?.roomId ? rooms.get(payload.roomId) : currentRoom();
       if (!room || !room.actorIds.includes(actor.id)) return;
       await store.markRead(room.conversationId, actor.id);
-      emitToActor(otherActorId(room), EVENTS.chatReadRelay, { roomId: room.id, readerActorId: actor.id });
+      emitRoom(room, EVENTS.chatReadRelay, { roomId: room.id, readerActorId: actor.id }, actor.id);
     });
 
     on(EVENTS.friendRequest, 20, 600000, async (payload: { targetActorId?: string }) => {
@@ -725,7 +988,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       if (!edited) { socket.emit(EVENTS.chatError, { message: "That message can no longer be edited." }); return; }
       const out = { ...edited, roomId: found.room.id };
       socket.emit(EVENTS.chatEdited, out);
-      emitToActor(otherActorId(found.room), EVENTS.chatEdited, out);
+      emitRoom(found.room, EVENTS.chatEdited, out, actor.id);
     });
 
     on(EVENTS.chatDelete, 30, 60000, async (payload: { messageId?: string; scope?: string }) => {
@@ -738,7 +1001,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       if (!deleted) { socket.emit(EVENTS.chatError, { message: "That message cannot be deleted." }); return; }
       const out = { messageId, roomId: found.room.id, scope, deletedAt: deleted.deletedAt ?? null };
       socket.emit(EVENTS.chatDeleted, out);
-      if (scope === "everyone") emitToActor(otherActorId(found.room), EVENTS.chatDeleted, out);
+      if (scope === "everyone") emitRoom(found.room, EVENTS.chatDeleted, out, actor.id);
     });
 
     on(EVENTS.chatReact, 60, 60000, async (payload: { messageId?: string; emoji?: string }) => {
@@ -751,7 +1014,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       if (!reactions) return;
       const out = { messageId, roomId: found.room.id, reactions };
       socket.emit(EVENTS.chatReaction, out);
-      emitToActor(otherActorId(found.room), EVENTS.chatReaction, out);
+      emitRoom(found.room, EVENTS.chatReaction, out, actor.id);
     });
 
     on(EVENTS.chatStar, 60, 60000, async (payload: { messageId?: string }) => {
@@ -852,6 +1115,10 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     on(EVENTS.callInvite, 20, 60000, (payload: { roomId?: string; mediaType?: string }) => {
       const room = payload?.roomId ? rooms.get(payload.roomId) : currentRoom();
       if (!room || !room.actorIds.includes(actor.id)) return;
+      if (room.kind === "group") {
+        socket.emit(EVENTS.chatError, { message: "Video calls are 1-on-1 — break out with a friend first." });
+        return;
+      }
       if (room.botPersona && room.botMemory) {
         socket.emit(EVENTS.callDeclined, { roomId: room.id, fromActorId: botActorId(room.botPersona.id) });
         botSay(room, [botCallDecline(room.botPersona, room.botMemory)]);
@@ -871,6 +1138,311 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     socket.on(EVENTS.webrtcAnswer, relayCall(EVENTS.webrtcAnswer));
     socket.on(EVENTS.webrtcIce, relayCall(EVENTS.webrtcIce));
 
+    // ---------- Fun pack handlers ----------
+    const funRoom = (roomId?: string) => {
+      const room = roomId ? rooms.get(roomId) : currentRoom();
+      return room && room.actorIds.includes(actor.id) ? room : null;
+    };
+    const botReactToFun = (room: Room, kind: string) => {
+      const personas = room.group ? [...room.group.bots.values()] :
+        room.botPersona && room.botMemory ? [{ persona: room.botPersona, memory: room.botMemory }] : [];
+      if (!personas.length) return;
+      const { persona } = personas[Math.floor(Math.random() * personas.length)];
+      if (Math.random() < 0.6) {
+        botTimer(room, 1200 + Math.random() * 1800, () => {
+          if (!rooms.has(room.id)) return;
+          const lines = kind === "sticker"
+            ? ["HA, that sticker is perfect 😂", "Okay that one got me", "Saving that energy for later"]
+            : kind === "gif" ? ["That GIF is exactly my mood", "lol accurate", "You have elite GIF taste"]
+            : kind === "sound" ? ["I felt that sound in my soul", "Again. Louder. 😂"]
+            : ["Love this energy", "Okay, now we're talking"];
+          void (async () => {
+            const m = await store.addMessage({ conversationId: room.conversationId, roomId: room.id,
+              senderActorId: botActorId(persona.id), text: lines[Math.floor(Math.random() * lines.length)],
+              imageUrl: null, type: "text", senderAlias: persona.alias });
+            const d = { ...m, status: "delivered" as const, senderAlias: persona.alias };
+            emitRoom(room, EVENTS.chatMessage, d); observeMessage(room, d);
+          })();
+        });
+      }
+    };
+
+    on(EVENTS.funSend, 60, 60000, async (payload: { roomId?: string; kind?: string; data?: Record<string, unknown> }) => {
+      const room = funRoom(payload?.roomId);
+      if (!room) { socket.emit(EVENTS.chatError, { message: "No active chat." }); return; }
+      const kind = asString(payload?.kind, 20);
+      const data = isRecord(payload?.data) ? payload.data : {};
+      if (room.kind === "group" && room.group && Date.now() - (room.group.memberSince.get(actor.id) ?? 0) < 30000 &&
+          !["sticker", "gif", "sound", "poll", "game"].includes(kind)) {
+        socket.emit(EVENTS.chatError, { message: "New here — that unlocks after 30 seconds." }); return;
+      }
+      if (kind === "theme") {
+        const theme = asString(data.theme, 24);
+        if (!["classic","sunset","ocean","mint","grape","midnight"].includes(theme)) return;
+        room.theme = theme;
+        emitRoom(room, EVENTS.funUpdate, { roomId: room.id, theme });
+        await sendSystemLine(room, `🎨 ${state.actor.profile.alias} set the chat theme`);
+        return;
+      }
+      if (kind === "vanishing") {
+        room.vanishing = Boolean(data.on);
+        emitRoom(room, EVENTS.funUpdate, { roomId: room.id, vanishing: room.vanishing });
+        await sendSystemLine(room, room.vanishing ? "👻 Vanishing mode on — messages disappear after 60s" : "Vanishing mode off");
+        return;
+      }
+      if (kind === "sticker" || kind === "gif" || kind === "sound") {
+        const clean: Record<string, unknown> = { kind };
+        for (const k of ["stickerId","pack","emoji","label","anim","bg","gifId","title","scene","gradient","soundId"]) {
+          if (typeof data[k] === "string") clean[k] = (data[k] as string).slice(0, 300);
+        }
+        await sendFunMessage(room, actor.id, state.actor.profile.alias, kind as MessageType, clean);
+        botReactToFun(room, kind);
+        return;
+      }
+      if (kind === "poll") {
+        const question = asString(data.question, 160).trim();
+        const options = Array.isArray(data.options) ? data.options.map((o) => asString(o, 60).trim()).filter(Boolean).slice(0, 4) : [];
+        if (!question || options.length < 2) { socket.emit(EVENTS.chatError, { message: "Poll needs a question and 2+ options." }); return; }
+        const pollId = newId("poll");
+        const msg = await sendFunMessage(room, actor.id, state.actor.profile.alias, "poll",
+          { kind: "poll", pollId, question, options, votes: {} }, question);
+        // Bots vote shortly after.
+        const personas = room.group ? [...room.group.bots.values()] :
+          room.botPersona ? [{ persona: room.botPersona, memory: room.botMemory! }] : [];
+        personas.forEach(({ persona }, i) => {
+          botTimer(room, 1500 + i * 1200, () => {
+            const cur = room.funMessages?.get(msg.id); if (!cur || !rooms.has(room.id)) return;
+            const votes = { ...((cur.payload?.votes as Record<string, string[]>) ?? {}) };
+            const idx = String(Math.floor(Math.random() * options.length));
+            votes[idx] = [...new Set([...(votes[idx] ?? []), botActorId(persona.id)])];
+            cur.payload = { ...cur.payload, votes };
+            emitRoom(room, EVENTS.funUpdate, { roomId: room.id, message: cur });
+          });
+        });
+        return;
+      }
+      if (kind === "rps") {
+        const gameId = newId("rps");
+        const players: Record<string, { alias: string; pick?: string }> = { [actor.id]: { alias: state.actor.profile.alias } };
+        await sendFunMessage(room, actor.id, state.actor.profile.alias, "game",
+          { kind: "game", gameId, game: "rps", state: "invited", players, score: {} }, "Rock Paper Scissors challenge");
+        const personas = room.group ? [...room.group.bots.values()] :
+          room.botPersona ? [{ persona: room.botPersona, memory: room.botMemory! }] : [];
+        if (personas.length) {
+          const { persona } = personas[0];
+          botTimer(room, 1600, () => {
+            const cur = [...(room.funMessages?.values() ?? [])].find((m) => m.payload?.gameId === gameId);
+            if (!cur || !rooms.has(room.id)) return;
+            const pl = { ...((cur.payload?.players as Record<string, { alias: string; pick?: string }>) ?? {}) };
+            pl[botActorId(persona.id)] = { alias: persona.alias, pick: ["rock","paper","scissors"][Math.floor(Math.random() * 3)] };
+            cur.payload = { ...cur.payload, players: pl, state: "playing" };
+            emitRoom(room, EVENTS.funUpdate, { roomId: room.id, message: cur });
+          });
+        }
+        return;
+      }
+      if (kind === "thisorthat") {
+        const tot = THIS_OR_THAT[Math.floor(Math.random() * THIS_OR_THAT.length)];
+        if (!tot) return;
+        const pollId = newId("poll");
+        await sendFunMessage(room, actor.id, state.actor.profile.alias, "poll",
+          { kind: "poll", pollId, question: "This or that?", options: [tot.a, tot.b], votes: {} }, "This or that?");
+        return;
+      }
+    });
+
+    on(EVENTS.funPollVote, 60, 60000, (payload: { roomId?: string; messageId?: string; optionIndex?: number }) => {
+      const room = funRoom(payload?.roomId); if (!room) return;
+      const msg = room.funMessages?.get(asString(payload?.messageId, 80)); if (!msg || msg.type !== "poll") return;
+      const options = (msg.payload?.options as string[]) ?? [];
+      const idx = Number(payload?.optionIndex);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= options.length) return;
+      const votes: Record<string, string[]> = { ...((msg.payload?.votes as Record<string, string[]>) ?? {}) };
+      for (const k of Object.keys(votes)) votes[k] = votes[k].filter((id) => id !== actor.id);
+      votes[String(idx)] = [...(votes[String(idx)] ?? []), actor.id];
+      msg.payload = { ...msg.payload, votes };
+      emitRoom(room, EVENTS.funUpdate, { roomId: room.id, message: msg });
+    });
+
+    on(EVENTS.funRpsPick, 60, 60000, (payload: { roomId?: string; messageId?: string; pick?: string }) => {
+      const room = funRoom(payload?.roomId); if (!room) return;
+      const msg = room.funMessages?.get(asString(payload?.messageId, 80)); if (!msg || msg.type !== "game") return;
+      const pick = asString(payload?.pick, 12);
+      if (!["rock","paper","scissors"].includes(pick)) return;
+      const players: Record<string, { alias: string; pick?: string }> = { ...((msg.payload?.players as Record<string, { alias: string; pick?: string }>) ?? {}) };
+      if (!players[actor.id]) {
+        if (Object.keys(players).length >= 2) return;
+        players[actor.id] = { alias: state.actor.profile.alias };
+      }
+      players[actor.id] = { ...players[actor.id], pick };
+      const entries = Object.entries(players);
+      let state2 = "playing"; let winner: string | null | undefined;
+      const score: Record<string, number> = { ...((msg.payload?.score as Record<string, number>) ?? {}) };
+      if (entries.length >= 2 && entries.every(([, v]) => v.pick)) {
+        const [[idA, a], [idB, b]] = entries;
+        const beats: Record<string, string> = { rock: "scissors", paper: "rock", scissors: "paper" };
+        winner = a.pick === b.pick ? null : beats[a.pick!] === b.pick ? idA : idB;
+        if (winner) score[winner] = (score[winner] ?? 0) + 1;
+        state2 = "done";
+      }
+      msg.payload = { ...msg.payload, players, state: state2, winner, score };
+      emitRoom(room, EVENTS.funUpdate, { roomId: room.id, message: msg });
+      if (state2 === "done") {
+        emitRoom(room, EVENTS.funBurst, { roomId: room.id, effect: winner ? "confetti" : "hearts", fromActorId: actor.id });
+      }
+    });
+
+    on(EVENTS.funPromptNew, 30, 60000, async (payload: { roomId?: string }) => {
+      const room = funRoom(payload?.roomId); if (!room) return;
+      await dropIcebreaker(room);
+    });
+
+    on(EVENTS.funEffect, 60, 60000, (payload: { roomId?: string; effect?: string }) => {
+      const room = funRoom(payload?.roomId); if (!room) return;
+      const effect = ["confetti","hearts","fire","shake","ink"].includes(payload?.effect ?? "") ? payload!.effect! : "hearts";
+      emitRoom(room, EVENTS.funBurst, { roomId: room.id, effect, fromActorId: actor.id });
+    });
+
+    // ---------- Group handlers ----------
+    on(EVENTS.groupCreate, 10, 60000, async (payload: { name?: string; topic?: string; open?: boolean; profile?: Partial<Profile> }) => {
+      if (payload?.profile) { const pr = sanitizeProfile(payload.profile, state.actor.profile.alias); await store.updateProfile(actor.id, pr); state.actor.profile = pr; }
+      const prev = currentRoom();
+      if (prev?.kind === "group") leaveGroup(prev, actor.id);
+      else if (prev) endRoom(prev, [otherActorId(prev)], "ended");
+      removeFromQueue(actor.id);
+      const room = await createGroupRoom(state.actor, asString(payload?.name, 48), asString(payload?.topic, 80), payload?.open !== false, 3);
+      await joinGroup(room, state.actor, false);
+      await sendSystemLine(room, "✦ AI companions are in this room to keep it alive — real people can drop in anytime.");
+      void dropIcebreaker(room);
+    });
+
+    on(EVENTS.groupPullRandom, 20, 60000, async (payload: { roomId?: string }) => {
+      const room = funRoom(payload?.roomId);
+      if (!room?.group) return;
+      if (room.actorIds.length >= GROUP_CAP) { socket.emit(EVENTS.chatError, { message: "Room is full (6)." }); return; }
+      room.group.open = true;
+      const seeker = queue.find((e) => e.actorId !== actor.id && !room.actorIds.includes(e.actorId) &&
+        !room.actorIds.some((id) => e.blockedActorIds.has(id)));
+      if (seeker) {
+        const guest = await store.getActor(seeker.actorId);
+        if (guest) { removeFromQueue(seeker.actorId); await joinGroup(room, guest); return; }
+      }
+      const config = await botConfig();
+      if (config.enabled) {
+        const blocked = await store.listBlockedIds(actor.id);
+        const persona = pickBot({ minAge: 18, maxAge: 99, gender: "ANY", country: "", city: "", smartWiden: true },
+          new Set([...blocked, ...room.actorIds]), []);
+        if (persona) {
+          const bot = await store.ensureActor(botActorId(persona.id), botProfile(persona));
+          room.actorIds.push(bot.id);
+          room.group.bots.set(bot.id, { persona, memory: newBotMemory() });
+          room.group.memberActors.set(bot.id, bot);
+          room.group.memberSince.set(bot.id, Date.now() - 60000);
+          emitRoom(room, EVENTS.groupState, { roomId: room.id, group: groupInfo(room) });
+          await sendSystemLine(room, `${persona.alias} ✦ AI companion dropped in 👋`);
+          return;
+        }
+      }
+      socket.emit(EVENTS.chatError, { message: "Door is open — next random will drop in." });
+      emitRoom(room, EVENTS.groupState, { roomId: room.id, group: groupInfo(room) });
+    });
+
+    on(EVENTS.groupToggleOpen, 30, 60000, (payload: { roomId?: string; open?: boolean }) => {
+      const room = funRoom(payload?.roomId); if (!room?.group) return;
+      room.group.open = Boolean(payload?.open);
+      emitRoom(room, EVENTS.groupState, { roomId: room.id, group: groupInfo(room) });
+    });
+
+    on(EVENTS.groupVoteKick, 30, 60000, (payload: { roomId?: string; targetActorId?: string }) => {
+      const room = funRoom(payload?.roomId); if (!room?.group) return;
+      const target = asString(payload?.targetActorId, 80);
+      if (!target || target === actor.id || !room.actorIds.includes(target)) return;
+      if (!room.group.kickVotes.has(target)) room.group.kickVotes.set(target, new Set());
+      room.group.kickVotes.get(target)!.add(actor.id);
+      const humans = room.actorIds.filter((id) => !isBotActorId(id));
+      const needed = Math.max(1, Math.ceil((humans.length - 1) / 2));
+      const votes = room.group.kickVotes.get(target)!.size;
+      if (votes >= needed) {
+        room.group.kickVotes.delete(target);
+        if (isBotActorId(target)) {
+          room.actorIds = room.actorIds.filter((id) => id !== target);
+          room.group.bots.delete(target); room.group.memberActors.delete(target);
+          emitRoom(room, EVENTS.groupState, { roomId: room.id, group: groupInfo(room) });
+          void sendSystemLine(room, "Someone got tossed out the window 🪟");
+        } else {
+          emitToActor(target, EVENTS.matchEnded, { roomId: room.id, reason: "ended", message: "Chat ended" });
+          leaveGroup(room, target, "kicked");
+        }
+      } else {
+        void sendSystemLine(room, `Vote to kick: ${votes}/${needed}`);
+      }
+    });
+
+    on(EVENTS.groupSave, 10, 60000, async (payload: { roomId?: string }) => {
+      const room = funRoom(payload?.roomId); if (!room?.group) return;
+      room.group.saved = true; room.group.open = false;
+      // Persist as friendships between human members so the squad can reform.
+      const humans = room.actorIds.filter((id) => !isBotActorId(id));
+      for (const other of humans) if (other !== actor.id) await store.addFriendship(actor.id, other).catch(() => undefined);
+      emitRoom(room, EVENTS.groupState, { roomId: room.id, group: groupInfo(room) });
+      await sendSystemLine(room, "Squad saved 💾 — you're friends now, door closed to randoms.");
+      await pushFriendsState(actor.id);
+    });
+
+
+    on(EVENTS.skipReason, 30, 60000, async (payload: { targetActorId?: string; reason?: string }) => {
+      const target = asString(payload?.targetActorId, 80);
+      const reason = asString(payload?.reason, 24);
+      if (!target || !["vibe-off","boring","bot-spam","creep"].includes(reason)) return;
+      await store.addReport(actor.id, target, `skip-reason:${reason}`).catch(() => undefined);
+      if ((reason === "creep" || reason === "bot-spam") && !isBotActorId(target)) {
+        const t = await store.getActor(target);
+        if (t) await applyRisk(t, 5, 1, `skip-${reason}`);
+        karmaByActor.set(target, (karmaByActor.get(target) ?? 0) - 1);
+      }
+    });
+
+    on(EVENTS.vibeTag, 30, 60000, (payload: { targetActorId?: string; tag?: string }) => {
+      const target = asString(payload?.targetActorId, 80);
+      const tag = asString(payload?.tag, 24);
+      if (!target || !["funny","good-listener","chaos","kind"].includes(tag)) return;
+      const tags = vibeTagsByActor.get(target) ?? {};
+      tags[tag] = (tags[tag] ?? 0) + 1;
+      vibeTagsByActor.set(target, tags);
+      karmaByActor.set(target, (karmaByActor.get(target) ?? 0) + 1);
+      emitToActor(target, EVENTS.funUpdate, { karma: karmaByActor.get(target), vibeTags: tags });
+    });
+
+    on(EVENTS.undoNext, 5, 60000, async () => {
+      if (undoUsedByActor.has(actor.id)) { socket.emit(EVENTS.chatError, { message: "Undo Next already used this session." }); return; }
+      const last = lastPairByActor.get(actor.id);
+      if (!last || Date.now() - last.at > 120000) { socket.emit(EVENTS.chatError, { message: "No recent chat to undo." }); return; }
+      const partnerId = last.partnerId;
+      const partnerBusy = [...rooms.values()].some((r) => r.actorIds.includes(partnerId) && !isBotActorId(partnerId));
+      const partnerOnline = isBotActorId(partnerId) || (socketsByActor.get(partnerId)?.size ?? 0) > 0;
+      if (partnerBusy || !partnerOnline) { socket.emit(EVENTS.chatError, { message: "They've already matched with someone else." }); return; }
+      undoUsedByActor.add(actor.id);
+      removeFromQueue(actor.id); removeFromQueue(partnerId);
+      const [me, partner] = await Promise.all([store.getActor(actor.id), store.getActor(partnerId)]);
+      if (!me || !partner) return;
+      const persona = personaForActorId(partnerId);
+      const conversationId = await store.getOrCreateConversation("EPHEMERAL", me.id, partner.id);
+      const room: Room = { id: newId("room"), kind: "stranger", conversationId, actorIds: [me.id, partner.id],
+        ...(persona ? { botPersona: persona, botMemory: newBotMemory(), botTimers: new Set<ReturnType<typeof setTimeout>>() } : {}) };
+      rooms.set(room.id, room); matchesTotal++;
+      registerRoom(room, [me.profile.alias, partner.profile.alias]);
+      for (const [self, other] of [[me, partner], [partner, me]] as const) {
+        for (const socketId of socketsByActor.get(self.id) ?? []) {
+          const st = stateBySocket.get(socketId); if (st) st.roomId = room.id;
+          io.sockets.sockets.get(socketId)?.join(room.id);
+        }
+        if (!isBotActorId(self.id)) emitToActor(self.id, EVENTS.matchFound, { roomId: room.id, conversationId,
+          kind: "stranger", partner: partnerView(other), iceServers: getIceServers(self.id), history: [] });
+      }
+      await sendSystemLine(room, "↩️ Undo Next — you're back together!");
+      if (persona && room.botMemory) botSay(room, ["You came back! Okay, I'm flattered. Where were we?"]);
+    });
+
     on(EVENTS.reportSubmit, 10, 600000, async (payload: { targetActorId?: string; reason?: string }) => {
       const room = currentRoom();
       const targetActorId = payload?.targetActorId || (room ? otherActorId(room) : "");
@@ -881,7 +1453,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
         const target = await store.getActor(targetActorId);
         if (target) await applyRisk(target, 10, 1, "user-report");
       }
-      if (room) endRoom(room, room.actorIds, "ended");
+      if (room?.kind === "group") leaveGroup(room, actor.id);
+      else if (room) endRoom(room, room.actorIds, "ended");
       socket.emit(EVENTS.matchEnded, { roomId: room?.id ?? null, reason: "ended", message: "Chat ended" });
     });
 
@@ -891,7 +1464,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       if (!targetActorId) return;
       await store.addBlock(actor.id, targetActorId);
       removeFromQueue(targetActorId);
-      if (room) endRoom(room, room.actorIds, "ended");
+      if (room?.kind === "group") leaveGroup(room, actor.id);
+      else if (room) endRoom(room, room.actorIds, "ended");
       socket.emit(EVENTS.matchEnded, { roomId: room?.id ?? null, reason: "ended", message: "Chat ended" });
     });
 
@@ -903,7 +1477,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       socketsByActor.delete(actor.id);
       removeFromQueue(actor.id);
       const room = currentRoom();
-      if (room) endRoom(room, [otherActorId(room)], "ended");
+      if (room?.kind === "group") leaveGroup(room, actor.id);
+      else if (room) endRoom(room, [otherActorId(room)], "ended");
       void store.listFriends(actor.id).then((friends) => {
         for (const friend of friends) {
           emitToActor(friend.actorId, EVENTS.presence, { actorId: actor.id, online: false, lastSeenAt: new Date().toISOString() });

@@ -1,6 +1,8 @@
 export type Gender = "MALE" | "FEMALE" | "NON_BINARY" | "ANY";
 export type Tier = "FREE" | "PRO";
-export type MatchKind = "stranger" | "friend";
+export type MatchKind = "stranger" | "friend" | "group";
+export type QueueMode = "any" | "solo" | "rooms";
+export interface GroupInfo { id:string; name:string; topic:string; open:boolean; hostActorId:string; members: PublicPartner[]; saved?: boolean; }
 
 export interface Profile {
   alias: string;
@@ -8,6 +10,8 @@ export interface Profile {
   gender: Gender;
   country: string;
   city: string;
+  mood?: string;
+  entrance?: string;
 }
 
 export interface Filters {
@@ -30,9 +34,11 @@ export interface PublicPartner {
   online: boolean;
   /** True for disclosed AI companions — UI must show the AI badge. */
   isBot?: boolean;
+  mood?: string;
+  karma?: number;
 }
 
-export type MessageType = "text" | "image" | "voice" | "file" | "location" | "system";
+export type MessageType = "text" | "image" | "voice" | "file" | "location" | "system" | "sticker" | "gif" | "poll" | "game" | "sound" | "prompt";
 
 export interface Attachment {
   id: string;
@@ -69,6 +75,9 @@ export interface ChatMessage {
   attachment?: Attachment | null;
   location?: { lat: number; lng: number; label?: string } | null;
   replyTo?: ReplyQuote | null;
+  payload?: Record<string, unknown> | null;
+  effect?: string | null;
+  senderAlias?: string;
   forwarded?: boolean;
   editedAt?: string | null;
   deletedAt?: string | null;
@@ -135,7 +144,9 @@ export function sanitizeProfile(input: Partial<Profile> | undefined | null, fall
     age: clampAge(p.age ?? 21),
     gender: genders.includes(p.gender as Gender) ? (p.gender as Gender) : "ANY",
     country: String(p.country ?? "").trim().slice(0, 64),
-    city: String(p.city ?? "").trim().slice(0, 64)
+    city: String(p.city ?? "").trim().slice(0, 64),
+    mood: String(p.mood ?? "").trim().slice(0, 40) || undefined,
+    entrance: ["confetti","door","ninja","none"].includes(String(p.entrance)) ? String(p.entrance) : undefined
   };
 }
 

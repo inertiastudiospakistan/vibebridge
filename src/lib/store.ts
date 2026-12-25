@@ -33,6 +33,9 @@ export interface AddMessageInput {
   location?: { lat: number; lng: number; label?: string } | null;
   replyToId?: string;
   forwarded?: boolean;
+  payload?: Record<string, unknown> | null;
+  effect?: string | null;
+  senderAlias?: string;
 }
 
 export interface AdminRecord {
@@ -332,6 +335,9 @@ export class MemoryStore implements Store {
           }
         : null,
       forwarded: Boolean(input.forwarded),
+      payload: input.payload ?? null,
+      effect: input.effect ?? null,
+      senderAlias: input.senderAlias,
       editedAt: null,
       deletedAt: null,
       reactions: [],
@@ -713,14 +719,23 @@ export class PrismaStore implements Store {
     }
     const reply = row.replyTo as { id: string; senderActorId: string; text: string | null; type: string; deletedAt: Date | null } | null | undefined;
     const deleted = Boolean(row.deletedAt);
+    let funType: string | null = null; let funPayload: Record<string, unknown> | null = null;
+    let funEffect: string | null = null; let funText: string | null = (row.text as string | null) ?? null;
+    let funAlias: string | undefined;
+    if (typeof row.text === "string" && row.text.startsWith("VB_FUN:")) {
+      try { const parsed = JSON.parse(row.text.slice(7)); funType = parsed.type; funPayload = parsed.payload; funEffect = parsed.effect; funText = parsed.text; funAlias = parsed.senderAlias ?? undefined; } catch { /* keep raw */ }
+    }
     return {
       id: String(row.id),
       clientMsgId: (row.clientMsgId as string | null) ?? undefined,
       roomId,
       conversationId: String(row.conversationId),
       senderActorId: String(row.senderActorId),
-      type: String(row.type ?? "TEXT").toLowerCase() as MessageType,
-      text: deleted ? null : (row.text as string | null),
+      type: (funType ?? String(row.type ?? "TEXT").toLowerCase()) as MessageType,
+      text: deleted ? null : funText,
+      payload: deleted ? null : funPayload,
+      effect: funEffect,
+      senderAlias: funAlias,
       imageUrl: deleted ? null : (row.imageUrl as string | null),
       attachment: deleted || !row.attachmentUrl ? null : {
         id: String(row.attachmentId ?? row.id),
@@ -751,7 +766,12 @@ export class PrismaStore implements Store {
   } as const;
   async addMessage(input: AddMessageInput): Promise<ChatMessage> {
     // Single-query write path: no getActor, no conversation touch.
-    const type = (input.type ?? (input.attachment ? input.attachment.kind : input.location ? "location" : input.imageUrl ? "image" : "text")).toUpperCase() as "TEXT" | "IMAGE" | "VOICE" | "FILE" | "LOCATION" | "SYSTEM";
+    const rawType = input.type ?? (input.attachment ? input.attachment.kind : input.location ? "location" : input.imageUrl ? "image" : "text");
+    const funKinds = ["sticker","gif","poll","game","sound","prompt"];
+    const type = (funKinds.includes(rawType) ? "SYSTEM" : rawType.toUpperCase()) as "TEXT" | "IMAGE" | "VOICE" | "FILE" | "LOCATION" | "SYSTEM";
+    const storedText = funKinds.includes(rawType) || input.payload || input.effect
+      ? "VB_FUN:" + JSON.stringify({ type: rawType, text: input.text, payload: input.payload ?? null, effect: input.effect ?? null, senderAlias: input.senderAlias ?? null })
+      : input.text;
     try {
       const row = await this.db.message.create({
         data: {
@@ -759,7 +779,7 @@ export class PrismaStore implements Store {
           senderActorId: input.senderActorId,
           clientMsgId: input.clientMsgId ?? null,
           type,
-          text: input.text,
+          text: storedText,
           imageUrl: input.imageUrl,
           attachmentId: input.attachment && !input.attachment.id.startsWith("att_") ? input.attachment.id : null,
           attachmentKind: input.attachment?.kind ?? null,

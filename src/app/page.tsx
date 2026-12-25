@@ -5,6 +5,7 @@ import { io, type Socket } from "socket.io-client";
 import Header, { LogoMark } from "@/components/Header";
 import Sidebar, { type ChatStatus } from "@/components/Sidebar";
 import ChatStage from "@/components/ChatStage";
+import InstallPrompt from "@/components/InstallPrompt";
 import { AccountModal, AgeGateModal, FiltersModal, FriendsDrawer, ProModal } from "@/components/Modals";
 import { PK_CITIES, STRINGS, type Lang } from "@/components/i18n";
 import { useWebRTC } from "@/components/useWebRTC";
@@ -13,7 +14,7 @@ import { validateUpload } from "@/lib/uploads";
 import {
   COUNTRIES, DEFAULT_FILTERS, DEFAULT_PROFILE,
   type ChatMessage, type Filters, type FriendRequestSummary, type FriendSummary,
-  type Gender, type Profile, type PublicPartner, type Tier
+  type Gender, type GroupInfo, type Profile, type PublicPartner, type QueueMode, type Tier
 } from "@/lib/types";
 
 interface SessionResponse {
@@ -38,8 +39,22 @@ export default function HomePage() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [status, setStatus] = useState<ChatStatus>("idle");
   const [roomId, setRoomId] = useState<string | null>(null);
-  const [matchKind, setMatchKind] = useState<"stranger" | "friend" | null>(null);
+  const [matchKind, setMatchKind] = useState<"stranger" | "friend" | "group" | null>(null);
+  const [queueMode, setQueueMode] = useState<QueueMode>("any");
+  const queueModeRef = useRef<QueueMode>("any"); queueModeRef.current = queueMode;
+  const [group, setGroup] = useState<GroupInfo | null>(null);
+  const [burst, setBurst] = useState<{ effect: string; key: number } | null>(null);
+  const [chatTheme, setChatTheme] = useState("classic");
+  const [vanishing, setVanishing] = useState(false);
+  const [typingPreview, setTypingPreview] = useState("");
+  const [lastPartner, setLastPartner] = useState<PublicPartner | null>(null);
+  const [showSkipSheet, setShowSkipSheet] = useState(false);
+  const [passport, setPassport] = useState<string[]>([]);
+  const [quest, setQuest] = useState({ chats: 0, minutes: 0 });
+  const matchStartRef = useRef(0);
+  const partnerRef = useRef<PublicPartner | null>(null);
   const [partner, setPartner] = useState<PublicPartner | null>(null);
+  partnerRef.current = partner;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [typing, setTyping] = useState(false);
   const [queuePosition, setQueuePosition] = useState(0);
@@ -85,6 +100,13 @@ export default function HomePage() {
     const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
     setDataSaver(window.localStorage.getItem("vibebridge_data_saver") === "1" || Boolean(nav.connection?.saveData) || nav.connection?.effectiveType === "2g" || nav.connection?.effectiveType === "slow-2g");
     window.localStorage.removeItem("vibebridge_token");
+    const modeParam = new URLSearchParams(window.location.search).get("mode");
+    if (modeParam === "solo" || modeParam === "rooms" || modeParam === "any") setQueueMode(modeParam);
+    try {
+      setPassport(JSON.parse(window.localStorage.getItem("vibebridge_passport") ?? "[]"));
+      const q = JSON.parse(window.localStorage.getItem("vibebridge_quest") ?? "{}");
+      if (q.day === new Date().toDateString()) setQuest({ chats: q.chats ?? 0, minutes: q.minutes ?? 0 });
+    } catch { /* ignore */ }
   }, []);
 
   useEffect(() => {
@@ -125,11 +147,12 @@ export default function HomePage() {
         setWidenStage(payload.widenStage);
       });
       nextSocket.on(EVENTS.matchFound, (payload: {
-        roomId: string; kind: "stranger" | "friend"; partner: PublicPartner;
-        history: ChatMessage[]; iceServers?: typeof iceServers;
+        roomId: string; kind: "stranger" | "friend" | "group"; partner: PublicPartner;
+        history: ChatMessage[]; iceServers?: typeof iceServers; group?: GroupInfo;
       }) => {
         setRoomId(payload.roomId);
         setMatchKind(payload.kind);
+        setGroup(payload.group ?? null);
         setPartner(payload.partner);
         setMessages(payload.history ?? []);
         setStatus("matched");
@@ -138,12 +161,38 @@ export default function HomePage() {
         if (payload.iceServers?.length) setIceServers(payload.iceServers);
         setModal(null);
         setSidebarOpen(false);
+        setShowSkipSheet(false);
+        matchStartRef.current = Date.now();
+        setQuest((prev) => {
+          const next = { chats: prev.chats + 1, minutes: prev.minutes };
+          window.localStorage.setItem("vibebridge_quest", JSON.stringify({ ...next, day: new Date().toDateString() }));
+          return next;
+        });
+        const entrance = profileRef.current.entrance;
+        if (entrance && entrance !== "none") setBurst({ effect: entrance === "ninja" ? "stars" : "confetti", key: Date.now() });
       });
       nextSocket.on(EVENTS.matchEnded, (payload: { roomId: string | null; reason: string }) => {
         if (payload.roomId && roomRef.current && payload.roomId !== roomRef.current) return;
+        const mins = matchStartRef.current ? (Date.now() - matchStartRef.current) / 60000 : 0;
+        const country = partnerRef.current?.country;
+        if (mins >= 2 && country) {
+          setPassport((prev) => {
+            if (prev.includes(country)) return prev;
+            const next = [...prev, country];
+            window.localStorage.setItem("vibebridge_passport", JSON.stringify(next));
+            return next;
+          });
+          flashNotice(`Passport stamp: ${country}`);
+        }
+        if (mins >= 1) setQuest((prev) => {
+          const next = { chats: prev.chats, minutes: prev.minutes + Math.round(mins) };
+          window.localStorage.setItem("vibebridge_quest", JSON.stringify({ ...next, day: new Date().toDateString() }));
+          return next;
+        });
         setPartner(null);
         setRoomId(null);
         setMatchKind(null);
+        setGroup(null);
         setMessages([]);
         setTyping(false);
         setRecording(false);
@@ -184,11 +233,20 @@ export default function HomePage() {
         if (typeof payload.muted === "boolean") setChatMuted(payload.muted);
         if (payload.cleared) setMessages([]);
       });
-      nextSocket.on(EVENTS.chatTypingRelay, (payload: { typing: boolean }) => setTyping(payload.typing));
+      nextSocket.on(EVENTS.chatTypingRelay, (payload: { typing: boolean; preview?: string }) => { setTyping(payload.typing); setTypingPreview(payload.preview ?? ""); });
       nextSocket.on(EVENTS.chatReadRelay, () => {
         setMessages((prev) => prev.map((m) => (m.senderActorId === session.actorId ? { ...m, status: "read" as const } : m)));
       });
       nextSocket.on(EVENTS.chatError, (payload: { message: string }) => flashNotice(payload.message));
+      nextSocket.on(EVENTS.funUpdate, (payload: { message?: ChatMessage; theme?: string; vanishing?: boolean }) => {
+        if (payload.theme) setChatTheme(payload.theme);
+        if (typeof payload.vanishing === "boolean") setVanishing(payload.vanishing);
+        if (payload.message) setMessages((prev) => prev.map((m) => m.id === payload.message!.id ? { ...m, payload: payload.message!.payload, text: payload.message!.text } : m));
+      });
+      nextSocket.on(EVENTS.funBurst, (payload: { effect: string }) => {
+        setBurst({ effect: payload.effect, key: Date.now() + Math.random() });
+      });
+      nextSocket.on(EVENTS.groupState, (payload: { group: GroupInfo }) => setGroup(payload.group));
       nextSocket.on(EVENTS.friendsState, (payload: { friends: FriendSummary[]; requests: FriendRequestSummary[] }) => {
         setFriends(payload.friends);
         setRequests(payload.requests);
@@ -218,15 +276,16 @@ export default function HomePage() {
     if (!ageVerified) { flashNotice(t.ageGateBody); return; }
     setMessages([]);
     setStatus("waiting");
-    socket.emit(EVENTS.queueJoin, { profile: profileRef.current, filters: filtersRef.current });
+    socket.emit(EVENTS.queueJoin, { profile: profileRef.current, filters: filtersRef.current, mode: queueModeRef.current });
   }, [socket, ageVerified, flashNotice, t]);
 
   const skip = useCallback(() => {
     if (!socket) return;
+    if (partnerRef.current) { setLastPartner(partnerRef.current); setShowSkipSheet(true); }
     webrtc.cleanupCall();
     setStatus("waiting");
     setMessages([]);
-    socket.emit(EVENTS.matchSkip, { profile: profileRef.current, filters: filtersRef.current });
+    socket.emit(EVENTS.matchSkip, { profile: profileRef.current, filters: filtersRef.current, mode: queueModeRef.current });
   }, [socket, webrtc]);
 
   const stopSearching = useCallback(() => {
@@ -234,7 +293,7 @@ export default function HomePage() {
     setStatus("idle");
   }, [socket]);
 
-  const sendText = useCallback((text: string, replyToMessageId?: string) => {
+  const sendText = useCallback((text: string, replyToMessageId?: string, effect?: string) => {
     if (!socket || !roomRef.current) return;
     const clientMsgId = `c_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
     const replied = replyToMessageId ? messages.find((m) => m.id === replyToMessageId) : undefined;
@@ -244,13 +303,23 @@ export default function HomePage() {
       replyTo: replied ? { messageId: replied.id, senderActorId: replied.senderActorId, snippet: replied.text ?? "…", deleted: Boolean(replied.deletedAt) } : null,
       createdAt: new Date().toISOString(), status: "sending"
     }]);
-    socket.emit(EVENTS.chatSend, { roomId: roomRef.current, text, type: "text", clientMsgId, replyToMessageId });
+    socket.emit(EVENTS.chatSend, { roomId: roomRef.current, text, type: "text", clientMsgId, replyToMessageId, effect });
   }, [socket, actorId, messages]);
 
   const sendTyping = useCallback((isTyping: boolean) => {
     if (!socket || !roomRef.current) return;
     socket.emit(EVENTS.chatTyping, { roomId: roomRef.current, typing: isTyping });
   }, [socket]);
+
+  const funSend = useCallback((kind: string, data: Record<string, unknown>) => {
+    socket?.emit(EVENTS.funSend, { roomId: roomRef.current, kind, data });
+  }, [socket]);
+  const createGroup = useCallback(() => {
+    if (!socket) return;
+    if (!ageVerified) { flashNotice(t.ageGateBody); return; }
+    setMessages([]); setStatus("waiting");
+    socket.emit(EVENTS.groupCreate, { name: "Random room", topic: "Drop in, say hi, be kind", open: true, profile: profileRef.current });
+  }, [socket, ageVerified, flashNotice, t]);
 
   const uploadAndSend = useCallback(async (file: File, kind: "image" | "voice" | "file", durationMs?: number) => {
     if (kind === "image") {
@@ -560,6 +629,19 @@ export default function HomePage() {
           onClearChat={clearChat}
           onExportChat={exportChat}
           uploading={uploading}
+          group={group}
+          burst={burst}
+          onFunSend={funSend}
+          onPollVote={(messageId, optionIndex) => socket?.emit(EVENTS.funPollVote, { roomId: roomRef.current, messageId, optionIndex })}
+          onRpsPick={(messageId, pick) => socket?.emit(EVENTS.funRpsPick, { roomId: roomRef.current, messageId, pick })}
+          onPromptNew={() => socket?.emit(EVENTS.funPromptNew, { roomId: roomRef.current })}
+          onEffect={(effect) => socket?.emit(EVENTS.funEffect, { roomId: roomRef.current, effect })}
+          onGroupPullRandom={() => socket?.emit(EVENTS.groupPullRandom, { roomId: roomRef.current })}
+          onGroupToggleOpen={(open) => socket?.emit(EVENTS.groupToggleOpen, { roomId: roomRef.current, open })}
+          onGroupVoteKick={(targetActorId) => socket?.emit(EVENTS.groupVoteKick, { roomId: roomRef.current, targetActorId })}
+          onGroupSave={() => socket?.emit(EVENTS.groupSave, { roomId: roomRef.current })}
+          chatTheme={chatTheme} vanishing={vanishing} typingPreview={typingPreview}
+          onTypingPreview={(preview) => socket?.emit(EVENTS.chatTyping, { roomId: roomRef.current, typing: true, preview })}
         />
           </>
         ) : status === "waiting" ? (
@@ -582,6 +664,25 @@ export default function HomePage() {
                   ? " — filters widened so you match faster."
                   : " — hang tight, this usually takes a few seconds."}
               </p>
+              {showSkipSheet && lastPartner && (
+                <div className="mx-auto mt-6 max-w-sm rounded-3xl border border-[#E9E4F8] bg-white p-4 text-start shadow-[0_16px_44px_rgba(20,18,43,0.08)]">
+                  <p className="text-sm font-extrabold text-[#14122B]">That was {lastPartner.alias}. Quick tag?</p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {[["funny","Funny"],["good-listener","Good listener"],["chaos","Chaos"],["kind","Kind"]].map(([tag,label]) => (
+                      <button key={tag} onClick={() => { socket?.emit(EVENTS.vibeTag, { targetActorId: lastPartner.actorId, tag }); setShowSkipSheet(false); }}
+                        className="min-h-10 rounded-full border border-[#E9E4F8] px-3 text-xs font-bold text-[#14122B]">{label}</button>
+                    ))}
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {[["vibe-off","Vibe off"],["boring","Boring"],["bot-spam","Bot/Spam"],["creep","Creep"]].map(([reason,label]) => (
+                      <button key={reason} onClick={() => { socket?.emit(EVENTS.skipReason, { targetActorId: lastPartner.actorId, reason }); setShowSkipSheet(false); }}
+                        className="min-h-10 rounded-full bg-[#FBFAFF] px-3 text-xs font-semibold text-[#5B5878] ring-1 ring-[#E9E4F8]">{label}</button>
+                    ))}
+                  </div>
+                  <button onClick={() => { setShowSkipSheet(false); socket?.emit(EVENTS.undoNext, {}); }}
+                    className="mt-3 min-h-11 w-full rounded-full bg-[#14122B] text-sm font-bold text-white">Undo Next — bring them back</button>
+                </div>
+              )}
               <button onClick={stopSearching}
                 className="mt-7 min-h-[52px] rounded-full border border-[#E3DEF5] bg-white px-8 font-bold text-[#14122B] shadow-sm hover:border-[#C9BFF2]">
                 {t.stop}
@@ -635,6 +736,20 @@ export default function HomePage() {
                     ))}
                   </div>
 
+                  <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Your mood">
+                    {["", "Bored", "Gaming", "Late night", "Chai mode", "Bold", "Deep talk"].map((mood) => (
+                      <button key={mood || "none"} onClick={() => setProfile({ ...profile, mood: mood || undefined })} aria-pressed={(profile.mood ?? "") === mood}
+                        className={`min-h-9 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold ${(profile.mood ?? "") === mood ? "bg-[#EFEBFF] text-[#5A38E0] ring-1 ring-[#C9BFF2]" : "border border-[#E9E4F8] text-[#5B5878]"}`}>
+                        {mood || "No mood"}
+                      </button>
+                    ))}
+                  </div>
+                  {(passport.length > 0 || quest.chats > 0) && (
+                    <p className="mt-3 text-xs font-semibold text-[#5B5878]">
+                      {passport.length > 0 && <>{passport.length} passport stamp{passport.length === 1 ? "" : "s"} · </>}
+                      Today: {quest.chats} chats · {quest.minutes} min{quest.chats >= 5 ? " · Daily quest done" : " · 5 chats = daily quest"}
+                    </p>
+                  )}
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <div>
                       <label className="sr-only" htmlFor="hero-country">Country</label>
@@ -655,9 +770,24 @@ export default function HomePage() {
                     </div>
                   </div>
 
+                  <div className="mt-4 grid grid-cols-3 gap-1 rounded-full border border-[#E3DEF5] bg-[#FBFAFF] p-1" role="group" aria-label="Match mode">
+                    {([["any", "🎲 Any"], ["solo", "💬 1-on-1"], ["rooms", "👥 Rooms"]] as Array<[QueueMode, string]>).map(([value, label]) => (
+                      <button key={value} onClick={() => setQueueMode(value)} aria-pressed={queueMode === value}
+                        className={`min-h-11 whitespace-nowrap rounded-full px-2 text-sm font-bold ${queueMode === value ? "bg-[#14122B] text-white shadow" : "text-[#5B5878] hover:bg-white"}`}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-center text-xs font-medium text-[#8A87A6]">
+                    {queueMode === "any" ? "Next can land a stranger or a live group room" : queueMode === "solo" ? "Classic one-on-one random chat" : "Fall into a group room with people already talking"}
+                  </p>
                   <button onClick={startChat}
-                    className="mt-4 min-h-[60px] w-full rounded-full bg-[linear-gradient(135deg,#5A38E0,#8B6CFF)] text-[17px] font-extrabold text-white shadow-[0_12px_30px_rgba(109,74,255,0.42)] hover:brightness-110">
-                    {t.startChat}
+                    className="mt-3 min-h-[60px] w-full rounded-full bg-[linear-gradient(135deg,#5A38E0,#8B6CFF)] text-[17px] font-extrabold text-white shadow-[0_12px_30px_rgba(109,74,255,0.42)] hover:brightness-110">
+                    {queueMode === "rooms" ? "Find a room" : t.startChat}
+                  </button>
+                  <button onClick={createGroup}
+                    className="mt-2 min-h-[52px] w-full rounded-full border-2 border-[#E3DEF5] bg-white text-[15px] font-extrabold text-[#14122B] hover:border-[#C9BFF2]">
+                    👥 Create a group room
                   </button>
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <button onClick={() => setModal("filters")}
@@ -743,6 +873,7 @@ export default function HomePage() {
         </nav>
       )}
 
+      {!partner && !group && <InstallPrompt />}
       <div aria-live="polite" className="fixed bottom-20 lg:bottom-6 start-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none px-3 w-full max-w-md">
         {toasts.map((toast) => (
           <p key={toast.id} role="status" className="vb-toast rounded-full bg-[#14122B] px-4 py-2.5 text-center text-sm font-medium text-white shadow-2xl">

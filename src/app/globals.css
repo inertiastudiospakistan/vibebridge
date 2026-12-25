@@ -118,3 +118,187 @@ video { background: #14122B; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   RESPONSIVE SYSTEM (PWA / auto screen-size) — opt-in, vb- prefixed.
+   Nothing below applies until a class is added, so existing screens are
+   untouched. Parent: apply per the class guide in the handoff report.
+   Breakpoints: 480 / 640 / 768 / 1024 / 1280 / 1920 (ultrawide),
+   landscape-phone = (orientation: landscape) and (max-height: 500px).
+   ========================================================================== */
+
+/* --- Fluid type: scales with viewport, clamped at both ends ------------- */
+.vb-fluid-display { font-size: clamp(2rem, 1.4rem + 3.2vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; }
+.vb-fluid-h1 { font-size: clamp(1.6rem, 1.25rem + 1.8vw, 2.5rem); line-height: 1.12; letter-spacing: -0.015em; }
+.vb-fluid-h2 { font-size: clamp(1.25rem, 1.1rem + 0.9vw, 1.75rem); line-height: 1.2; }
+.vb-fluid-body { font-size: clamp(0.95rem, 0.92rem + 0.2vw, 1.05rem); line-height: 1.55; }
+.vb-fluid-small { font-size: clamp(0.8rem, 0.78rem + 0.15vw, 0.875rem); line-height: 1.45; }
+
+/* --- Safe areas (notch / home indicator; needs viewport-fit=cover) ------ */
+.vb-safe-top { padding-top: max(0px, env(safe-area-inset-top)); }
+.vb-safe-bottom { padding-bottom: max(0px, env(safe-area-inset-bottom)); }
+.vb-safe-x {
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
+}
+.vb-safe-all {
+  padding-top: max(0px, env(safe-area-inset-top));
+  padding-bottom: max(0px, env(safe-area-inset-bottom));
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
+}
+/* Add a floor so content never touches the edge on non-notched screens:
+   e.g. composer: padding-bottom = max(12px, safe-area). */
+.vb-safe-bottom-3 { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+.vb-safe-top-3 { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+
+/* --- Dynamic viewport height: no jump when mobile URL bar shows/hides --- */
+.vb-app-height { height: 100vh; height: 100svh; height: 100dvh; }
+.vb-min-app-height { min-height: 100vh; min-height: 100svh; min-height: 100dvh; }
+.vb-max-app-height { max-height: 100vh; max-height: 100dvh; }
+
+/* --- No horizontal scroll (apply to page root wrapper) ------------------- */
+/* overflow-x: clip (not hidden) so position: sticky children keep working. */
+.vb-no-x-scroll { overflow-x: clip; max-width: 100vw; }
+.vb-wrap-anywhere { overflow-wrap: anywhere; word-break: break-word; }
+.vb-media-fluid { max-width: 100%; height: auto; }
+
+/* --- Content widths ------------------------------------------------------- */
+/* Marketing / landing column. */
+.vb-content { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+/* Ultrawide: cap line length, grow gutters instead of stretching content. */
+.vb-content-wide { width: min(100% - 2rem, 90rem); margin-inline: auto; }
+@media (min-width: 1920px) {
+  .vb-content-wide { width: min(100% - 8rem, 100rem); }
+  .vb-content { width: min(100% - 4rem, 76rem); }
+}
+
+/* --- Chat column + container queries -------------------------------------- */
+/* Wrap the chat pane in .vb-cq, put .vb-chat-column inside it: the column
+   then responds to the PANE width (sidebar open/closed, split screen),
+   not just the viewport. Falls back to viewport media queries below. */
+.vb-cq { container-type: inline-size; container-name: vb-pane; }
+.vb-chat-column {
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  padding-inline: clamp(0.75rem, 3cqw, 1.5rem);
+}
+.vb-bubble { max-width: 82%; }
+@container vb-pane (min-width: 560px) {
+  .vb-bubble { max-width: 72%; }
+}
+@container vb-pane (min-width: 900px) {
+  .vb-bubble { max-width: 62%; }
+  .vb-chat-column { width: min(100%, 52rem); }
+}
+@container vb-pane (max-width: 380px) {
+  .vb-bubble { max-width: 90%; }
+  .vb-chat-column { padding-inline: 0.5rem; }
+}
+/* Viewport fallback where container queries are unavailable. */
+@media (min-width: 768px) { .vb-bubble { max-width: 72%; } }
+@media (min-width: 1280px) { .vb-bubble { max-width: 62%; } }
+
+/* --- Sheets & popovers ----------------------------------------------------- */
+/* .vb-sheet: bottom sheet on phones, centred dialog from 640px up.
+   Put on the panel; wrap in a fixed inset-0 flex backdrop. */
+.vb-sheet {
+  width: 100%;
+  max-height: min(92dvh, 44rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1.25rem 1.25rem 0 0;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+@media (min-width: 640px) {
+  .vb-sheet {
+    width: min(92vw, 30rem);
+    border-radius: 1.25rem;
+    padding-bottom: 1rem;
+  }
+}
+/* .vb-popover: full-width sheet on small screens, anchored card above. */
+.vb-popover {
+  width: min(100vw - 1.5rem, 22rem);
+  max-height: min(80dvh, 36rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 479px) {
+  .vb-popover { width: calc(100vw - 1rem); max-height: 70dvh; }
+}
+
+/* --- Touch & inputs -------------------------------------------------------- */
+.vb-touch-target { min-width: 44px; min-height: 44px; }
+/* 16px input text stops iOS Safari auto-zooming on focus. */
+.vb-no-zoom-input { font-size: 16px; }
+@media (min-width: 768px) { .vb-no-zoom-input { font-size: inherit; } }
+.vb-scroll-region {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+
+/* --- Visibility helpers ----------------------------------------------------- */
+@media (max-width: 767px) { .vb-hide-mobile { display: none !important; } }
+@media (min-width: 768px) { .vb-hide-desktop { display: none !important; } }
+@media (max-width: 479px) { .vb-hide-small { display: none !important; } }
+
+/* --- Auto grid (rooms / cards): columns appear as space allows ------------- */
+.vb-grid-auto {
+  display: grid;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.vb-grid-auto-sm {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+}
+
+/* --- Landscape phones: short viewport, reclaim vertical space ------------ */
+@media (orientation: landscape) and (max-height: 500px) {
+  .vb-compact-header { padding-top: 0.375rem; padding-bottom: 0.375rem; min-height: 0; }
+  .vb-compact-composer { padding-top: 0.375rem; padding-bottom: max(0.375rem, env(safe-area-inset-bottom)); }
+  .vb-hide-landscape { display: none !important; }
+  .vb-sheet { max-height: 96dvh; }
+  .vb-fluid-display { font-size: clamp(1.6rem, 6vh, 2.4rem); }
+  .vb-fluid-h1 { font-size: clamp(1.3rem, 5vh, 1.9rem); }
+}
+
+/* --- Foldables / dual-screen (Surface Duo, Galaxy Fold unfolded) ---------- */
+/* .vb-fold-split: two panes pinned to each screen segment, hinge gap kept
+   clear. No-op on normal screens (single column). */
+.vb-fold-split { display: grid; grid-template-columns: 1fr; }
+@media (horizontal-viewport-segments: 2) {
+  .vb-fold-split {
+    grid-template-columns:
+      env(viewport-segment-width 0 0)
+      env(viewport-segment-width 1 0);
+    column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+  }
+}
+@media (vertical-viewport-segments: 2) {
+  .vb-fold-stack {
+    display: grid;
+    grid-template-rows:
+      env(viewport-segment-height 0 0)
+      env(viewport-segment-height 0 1);
+    row-gap: calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0));
+  }
+}
+
+/* --- Installed-app (standalone) tweaks ------------------------------------- */
+@media (display-mode: standalone) {
+  /* No browser chrome: keep clear of status bar / home indicator. */
+  .vb-standalone-safe-top { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+  .vb-hide-standalone { display: none !important; }
+}
+
+/* small-phone fixes from screenshot QA */
+@media (max-width: 380px) {
+  header .vb-hide-xs { display: none !important; }
+}
+
+html, body { overflow-x: clip; }

@@ -65,7 +65,7 @@ export default function Header(props: HeaderProps) {
           <option value="ur">اردو</option>
         </select>
         <button onClick={props.onFriends} aria-label={`${t.friends}${props.friendBadge ? `, ${props.friendBadge} pending` : ""}`}
-          className="relative min-h-11 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold text-[#14122B] hover:bg-[#F1EFFA]">
+          className="vb-hide-xs relative min-h-11 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold text-[#14122B] hover:bg-[#F1EFFA]">
           {t.friends}
           {props.friendBadge > 0 && (
             <span aria-hidden className="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FF6B6B] px-1 text-[11px] font-bold text-white">{props.friendBadge}</span>

@@ -1,4 +1,4 @@
-import type { Filters, Profile, Tier } from "./types";
+import type { Filters, Profile, QueueMode, Tier } from "./types";
 
 export interface QueueEntry {
   actorId: string;
@@ -8,6 +8,7 @@ export interface QueueEntry {
   tier: Tier;
   joinedAt: number;
   blockedActorIds: Set<string>;
+  mode?: QueueMode;
 }
 
 /**

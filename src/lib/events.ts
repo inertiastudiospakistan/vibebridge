@@ -31,6 +31,19 @@ export const EVENTS = {
   chatRecording: "chat:recording",
   conversationMute: "conversation:mute",
   conversationClear: "conversation:clear",
+  funSend: "fun:send",
+  funPollVote: "fun:poll-vote",
+  funRpsPick: "fun:rps-pick",
+  funPromptNew: "fun:prompt-new",
+  funEffect: "fun:effect",
+  groupCreate: "group:create",
+  groupPullRandom: "group:pull-random",
+  groupToggleOpen: "group:toggle-open",
+  groupVoteKick: "group:vote-kick",
+  groupSave: "group:save",
+  skipReason: "match:skip-reason",
+  vibeTag: "match:vibe-tag",
+  undoNext: "match:undo-next",
   // server -> client
   sessionReady: "session:ready",
   queueWaiting: "queue:waiting",
@@ -57,7 +70,10 @@ export const EVENTS = {
   conversationUpdated: "conversation:updated",
   adminMetrics: "admin:metrics",
   adminRooms: "admin:rooms",
-  adminObserveMessage: "admin:observe-message"
+  adminObserveMessage: "admin:observe-message",
+  funUpdate: "fun:update",
+  funBurst: "fun:burst",
+  groupState: "group:state"
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
