@@ -106,7 +106,14 @@ npm run verify:live   # with the server running: 16 end-to-end checks (session, 
    `webrtc:ice-candidate` relayed over Socket.IO; mute, camera toggle, switch camera, end call.
 7. **Pro** — `POST /api/billing/checkout` returns a Stripe Checkout URL when configured,
    otherwise demo-upgrades instantly. `POST /api/billing/webhook` verifies Stripe signatures
-   and drives the entitlement.
+   and drives the entitlement. Passes $4.99/7d, $9.99/30d, $19.99/90d, non-renewing.
+   Pro: Stealth, unlimited gender/location filters (Free: 1 filtered match/day each),
+   **Boost** (15 min matched-first + Spotlight; Pro 3/day, Free 1/week; bots never
+   boosted, Stealth cannot spotlight, admin kill-switch + daily limit in Admin > System),
+   **Reconnect** (people met in last 24h; Pro initiates, other accepts free — mutual
+   consent; Free sees the real count only; blocked/stealth-hidden never listed, bots
+   labelled AI). Boost/Reconnect/trial/stealth state is server-memory (resets on
+   restart) until Prisma columns land — same documented parity gap.
 8. **Safety (silent)** — `src/lib/riskEngine.ts` normalizes text (spaced digits, number words,
    leetspeak, `14yo`, `u18`) and scores underage self-disclosure, age-asking and solicitation
    patterns server-side. Medium risk silently blocks media/friend escalations; severe signals
@@ -126,7 +133,9 @@ npm run verify:live   # with the server running: 16 end-to-end checks (session, 
 - [ ] Friends drawer lists the friend with online dot; Open chat loads saved history
 - [ ] Next / Skip ends the chat for the partner ("Chat ended") and re-queues you
 - [ ] Report and Block both end the chat; blocked user never re-matches with you
-- [ ] Go Pro modal shows Free vs Pro; Go Pro enables Pro badge + 15MB uploads (demo locally)
+- [ ] Go Pro modal shows Free vs Pro incl. Boost/Reconnect; Go Pro enables Pro badge + 15MB uploads (demo locally)
+- [ ] Boost me → countdown shows, Spotlight lists you for other windows; Stealth on → Boost refused with reason
+- [ ] After a chat, "People you met today" count is real; Pro Chat again → other side Accept/Pass → rematch
 - [ ] Sign In / Account: create account, sign in, and demo account all work; friends persist
 - [ ] Narrow filters with Smart Widen on: queue note shows filters widened after ~8–30s
 - [ ] Disconnect one window mid-chat: partner sees "Chat ended", no stuck room

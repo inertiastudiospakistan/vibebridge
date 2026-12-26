@@ -346,6 +346,9 @@ export interface SystemConfig {
   botsFillDelayMs: number;
   /** Read-only: number of AI companion personas available. */
   botCount: number;
+  /** Visibility Boost kill-switch + Pro daily allowance. */
+  boostEnabled: boolean;
+  boostProDaily: number;
 }
 
 const globalSystem = globalThis as unknown as { nextrandoSystemConfig?: SystemConfig };
@@ -355,7 +358,7 @@ export async function getSystemConfig(): Promise<SystemConfig> {
     const botEnv = envBotConfig();
     globalSystem.nextrandoSystemConfig = {
       maintenanceMode: false, queuePaused: false, announcement: "", bannedWords: [],
-      botsEnabled: botEnv.enabled, botsFillDelayMs: botEnv.fillDelayMs, botCount: BOT_PERSONAS.length
+      botsEnabled: botEnv.enabled, botsFillDelayMs: botEnv.fillDelayMs, botCount: BOT_PERSONAS.length, boostEnabled: true, boostProDaily: 3
     };
   }
   try {
@@ -367,6 +370,8 @@ export async function getSystemConfig(): Promise<SystemConfig> {
     }
   } catch { /* memory config stands */ }
   globalSystem.nextrandoSystemConfig.botCount = BOT_PERSONAS.length;
+  if (typeof globalSystem.nextrandoSystemConfig.boostEnabled !== "boolean") globalSystem.nextrandoSystemConfig.boostEnabled = true;
+  if (typeof globalSystem.nextrandoSystemConfig.boostProDaily !== "number") globalSystem.nextrandoSystemConfig.boostProDaily = 3;
   return globalSystem.nextrandoSystemConfig;
 }
 
@@ -382,7 +387,10 @@ export async function setSystemConfig(update: Partial<SystemConfig>): Promise<Sy
     botsEnabled: typeof update.botsEnabled === "boolean" ? update.botsEnabled : current.botsEnabled,
     botsFillDelayMs: typeof update.botsFillDelayMs === "number" && Number.isFinite(update.botsFillDelayMs)
       ? Math.max(0, Math.min(120000, Math.round(update.botsFillDelayMs))) : current.botsFillDelayMs,
-    botCount: BOT_PERSONAS.length
+    botCount: BOT_PERSONAS.length,
+    boostEnabled: typeof update.boostEnabled === "boolean" ? update.boostEnabled : current.boostEnabled ?? true,
+    boostProDaily: typeof update.boostProDaily === "number" && Number.isFinite(update.boostProDaily)
+      ? Math.max(0, Math.min(20, Math.round(update.boostProDaily))) : current.boostProDaily ?? 3
   };
   globalSystem.nextrandoSystemConfig = next;
   try {

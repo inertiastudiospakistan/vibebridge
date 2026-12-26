@@ -13,7 +13,7 @@ import {
   type Attachment, type ChatMessage, type Filters, type GroupInfo, type MatchKind, type MessageType, type Profile, type PublicPartner, type QueueMode
 } from "../lib/types";
 import { ICEBREAKERS, STICKER_PACKS, GIF_TILES, THIS_OR_THAT } from "../lib/funData";
-import { applyFilterEntitlements, effectiveStealth, hidesRead, hidesTyping, isQuietEntrance, stealthFriendView, stealthPartnerView } from "../lib/entitlements";
+import { applyFilterEntitlements, boostAllowance, BOOST_DURATION_MS, canInitiateReconnect, effectiveStealth, hidesRead, hidesTyping, isQuietEntrance, stealthFriendView, stealthPartnerView, visibleReconnect } from "../lib/entitlements";
 import { socketRateLimit } from "../lib/rateLimit";
 import { logger } from "../lib/logger";
 import {
@@ -150,6 +150,78 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
   const stealthByActor = new Map<string, StealthSettings>();
   const genderTrialByActor = new Map<string, { day: string; used: number }>();
   const locationTrialByActor = new Map<string, { day: string; used: number }>();
+  // Boost + Reconnect state (server-memory, same parity gap as stealth/trials:
+  // resets on restart until Prisma columns land — documented in README).
+  const boostByActor = new Map<string, { expiresAt: number }>();
+  const boostUsageByActor = new Map<string, { day: string; used: number; lastFreeAt: number | null }>();
+  const metByActor = new Map<string, Map<string, number>>(); // actor -> partner -> metAt
+  const reconnectInvites = new Map<string, { from: string; at: number; kind: string }>(); // `${from}->${to}`
+  function boostActive(actorId: string): boolean {
+    if (isBotActorId(actorId)) return false; // bots never boosted
+    const b = boostByActor.get(actorId);
+    if (!b) return false;
+    if (b.expiresAt <= Date.now()) { boostByActor.delete(actorId); return false; }
+    const st = stealthOf(actorId);
+    if (st.hideOnline || st.ghostBrowse) return false; // stealth cannot be spotlighted
+    return true;
+  }
+  function recordMet(a: string, b: string) {
+    const now = Date.now();
+    for (const [x, y] of [[a, b], [b, a]] as const) {
+      if (isBotActorId(x)) continue;
+      if (!metByActor.has(x)) metByActor.set(x, new Map());
+      metByActor.get(x)!.set(y, now);
+    }
+  }
+  async function boostConfig() {
+    const stored = await store.getSystemConfig("system").catch(() => null) as
+      { boostEnabled?: unknown; boostProDaily?: unknown } | null;
+    return { enabled: stored?.boostEnabled !== false,
+      proDaily: Math.max(0, Math.min(20, Number(stored?.boostProDaily ?? 3) || 3)) };
+  }
+  async function boostStateFor(actor: Actor) {
+    const cfg = await boostConfig();
+    const usage = boostUsageByActor.get(actor.id);
+    const usedToday = usage && usage.day === todayKey() ? usage.used : 0;
+    const allow = boostAllowance(actor.tier, usedToday, usage?.lastFreeAt ?? null, Date.now(), cfg.proDaily, cfg.enabled);
+    const b = boostByActor.get(actor.id);
+    return { active: boostActive(actor.id), expiresAt: b && b.expiresAt > Date.now() ? b.expiresAt : null,
+      remainingToday: allow.remainingToday, canBoost: allow.canBoost, reason: allow.reason, tier: actor.tier };
+  }
+  async function spotlightFor(viewerId: string) {
+    const blocked = await store.listBlockedIds(viewerId);
+    const out: PublicPartner[] = [];
+    for (const id of boostByActor.keys()) {
+      if (id === viewerId || blocked.has(id) || !boostActive(id)) continue;
+      if ((socketsByActor.get(id)?.size ?? 0) === 0) continue;
+      const theirBlocked = await store.listBlockedIds(id).catch(() => new Set<string>());
+      if (theirBlocked.has(viewerId)) continue;
+      const a = await store.getActor(id);
+      if (a) out.push({ ...partnerView(a), boosted: true });
+      if (out.length >= 12) break;
+    }
+    return out;
+  }
+  async function reconnectStateFor(actor: Actor) {
+    const blocked = await store.listBlockedIds(actor.id);
+    const met = metByActor.get(actor.id) ?? new Map<string, number>();
+    const raw = [...met.entries()].map(([id, metAt]) => ({
+      actorId: id, metAt, isBot: isBotActorId(id),
+      stealthHidden: !isBotActorId(id) && (stealthOf(id).hideOnline || stealthOf(id).ghostBrowse),
+      blocked: blocked.has(id)
+    }));
+    const visible = visibleReconnect(raw);
+    if (actor.tier !== "PRO") {
+      // Honest teaser: real count only, no names/faces.
+      return { tier: actor.tier, count: visible.length, people: [] as PublicPartner[] };
+    }
+    const people: PublicPartner[] = [];
+    for (const e of visible.slice(0, 20)) {
+      const a = await store.getActor(e.actorId);
+      if (a) people.push({ ...partnerView(a), boosted: boostActive(e.actorId) });
+    }
+    return { tier: actor.tier, count: visible.length, people };
+  }
   const todayKey = () => new Date().toISOString().slice(0, 10);
   function stealthOf(actorId: string): StealthSettings {
     return stealthByActor.get(actorId) ?? DEFAULT_STEALTH;
@@ -210,7 +282,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       city: actor.profile.city,
       tier: actor.tier,
       online: isBot || (socketsByActor.get(actor.id)?.size ?? 0) > 0,
-      isBot, mood: actor.profile.mood, karma: karmaByActor.get(actor.id) ?? 0
+      isBot, mood: actor.profile.mood, karma: karmaByActor.get(actor.id) ?? 0,
+      boosted: boostActive(actor.id)
     };
     return isBot ? base : stealthPartnerView(base, stealthOf(actor.id));
   }
@@ -392,6 +465,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       if (state) state.roomId = room.id;
       io.sockets.sockets.get(socketId)?.join(room.id);
     }
+    recordMet(human.id, bot.id);
     emitToActor(human.id, EVENTS.matchFound, {
       roomId: room.id, conversationId, kind: room.kind,
       partner: partnerView(bot), iceServers: getIceServers(human.id), history: []
@@ -622,6 +696,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       const room: Room = { id: newId("room"), kind: "stranger", conversationId, actorIds: [actorA.id, actorB.id] };
       rooms.set(room.id, room);
       matchesTotal++;
+      recordMet(actorA.id, actorB.id);
       registerRoom(room, [actorA.profile.alias, actorB.profile.alias]);
       for (const [self, other] of [[actorA, actorB], [actorB, actorA]] as const) {
         for (const socketId of socketsByActor.get(self.id) ?? []) {
@@ -704,6 +779,11 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       iceServers: getIceServers(actor.id)
     });
     void pushFriendsState(actor.id);
+    void (async () => {
+      socket.emit(EVENTS.boostState, await boostStateFor(actor));
+      socket.emit(EVENTS.spotlightState, { people: await spotlightFor(actor.id) });
+      socket.emit(EVENTS.reconnectState, await reconnectStateFor(actor));
+    })().catch(() => undefined);
     void store.listFriends(actor.id).then((friends) => {
       if (stealthOf(actor.id).hideOnline) return;
       for (const friend of friends) {
@@ -754,7 +834,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
         actorId: actor.id, socketId: socket.id, profile, filters,
         tier: state.actor.tier, joinedAt: Date.now(), blockedActorIds,
         mode: payload?.mode === "solo" || payload?.mode === "rooms" ? payload.mode : "any",
-        genderTrial: ent.genderTrial, locationTrial: ent.locationTrial
+        genderTrial: ent.genderTrial, locationTrial: ent.locationTrial, boosted: boostActive(actor.id)
       });
       void kv.sadd(queueKey, actor.id).catch(() => undefined);
       socket.emit(EVENTS.queueWaiting, { position: queue.length, widenStage: 0,
@@ -793,7 +873,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
           tier: state.actor.tier, joinedAt: Date.now(),
           blockedActorIds: await store.listBlockedIds(actor.id),
           mode: payload?.mode === "solo" || payload?.mode === "rooms" ? payload.mode : "any",
-          genderTrial: ent.genderTrial, locationTrial: ent.locationTrial
+          genderTrial: ent.genderTrial, locationTrial: ent.locationTrial, boosted: boostActive(actor.id)
         });
         void kv.sadd(queueKey, actor.id).catch(() => undefined);
         socket.emit(EVENTS.queueWaiting, { position: queue.length, widenStage: 0,
@@ -1561,6 +1641,147 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
           await pushFriendsState(friend.actorId);
         }
       }).catch(() => undefined);
+    });
+
+
+    on(EVENTS.boostActivate, 10, 60000, async (payload: { profile?: Partial<Profile> }) => {
+      const fresh = await store.getActor(actor.id);
+      if (fresh) state.actor = fresh;
+      if (payload?.profile) {
+        const profile = sanitizeProfile(payload.profile, state.actor.profile.alias);
+        registerStealth(state.actor, profile);
+        await store.updateProfile(actor.id, profile);
+        state.actor.profile = profile;
+      }
+      const st = stealthOf(actor.id);
+      if (st.hideOnline || st.ghostBrowse) {
+        socket.emit(EVENTS.chatError, { message: "Stealth is on — turn off hide-online/ghost browse to use Boost. You can't be invisible and spotlighted at once." });
+        socket.emit(EVENTS.boostState, await boostStateFor(state.actor));
+        return;
+      }
+      if (boostActive(actor.id)) { socket.emit(EVENTS.boostState, await boostStateFor(state.actor)); return; }
+      const cfg = await boostConfig();
+      const usage = boostUsageByActor.get(actor.id) ?? { day: todayKey(), used: 0, lastFreeAt: null as number | null };
+      if (usage.day !== todayKey()) { usage.day = todayKey(); usage.used = 0; }
+      const allow = boostAllowance(state.actor.tier, usage.used, usage.lastFreeAt, Date.now(), cfg.proDaily, cfg.enabled);
+      if (!allow.canBoost) {
+        socket.emit(EVENTS.chatError, { message: allow.reason });
+        socket.emit(EVENTS.boostState, await boostStateFor(state.actor));
+        return;
+      }
+      if (state.actor.tier === "PRO") usage.used += 1; else usage.lastFreeAt = Date.now();
+      boostUsageByActor.set(actor.id, usage);
+      boostByActor.set(actor.id, { expiresAt: Date.now() + BOOST_DURATION_MS });
+      // If already queued, upgrade that entry in place.
+      const queued = queue.find((e) => e.actorId === actor.id);
+      if (queued) queued.boosted = true;
+      socket.emit(EVENTS.boostState, await boostStateFor(state.actor));
+      socket.emit(EVENTS.spotlightState, { people: await spotlightFor(actor.id) });
+      await tryMatch();
+    });
+
+    on(EVENTS.spotlightList, 30, 60000, async () => {
+      socket.emit(EVENTS.spotlightState, { people: await spotlightFor(actor.id) });
+      socket.emit(EVENTS.boostState, await boostStateFor(state.actor));
+    });
+
+    async function startInviteRoom(from: Actor, to: Actor) {
+      removeFromQueue(from.id); removeFromQueue(to.id);
+      recordMet(from.id, to.id);
+      const persona = personaForActorId(to.id);
+      const conversationId = await store.getOrCreateConversation("EPHEMERAL", from.id, to.id);
+      const room: Room = { id: newId("room"), kind: "stranger", conversationId, actorIds: [from.id, to.id],
+        ...(persona ? { botPersona: persona, botMemory: newBotMemory(), botTimers: new Set<ReturnType<typeof setTimeout>>() } : {}) };
+      rooms.set(room.id, room); matchesTotal++;
+      registerRoom(room, [from.profile.alias, to.profile.alias]);
+      for (const [self, other] of [[from, to], [to, from]] as const) {
+        for (const socketId of socketsByActor.get(self.id) ?? []) {
+          const st2 = stateBySocket.get(socketId); if (st2) st2.roomId = room.id;
+          io.sockets.sockets.get(socketId)?.join(room.id);
+        }
+        if (!isBotActorId(self.id)) emitToActor(self.id, EVENTS.matchFound, { roomId: room.id, conversationId,
+          kind: "stranger", partner: partnerView(other), iceServers: getIceServers(self.id), history: [] });
+      }
+      if (persona && room.botMemory) {
+        await sendBotMessage(room, disclosureLine(persona), "system");
+        botSay(room, ["You asked for me again — I'm flattered. Where were we?"]);
+        armBotIdle(room);
+      }
+    }
+
+    async function inviteTarget(targetId: string, kind: "reconnect" | "spotlight") {
+      const fresh = await store.getActor(actor.id);
+      if (fresh) state.actor = fresh;
+      if (!targetId || targetId === actor.id) return;
+      if (kind === "reconnect" && !canInitiateReconnect(state.actor.tier)) {
+        socket.emit(EVENTS.chatError, { message: "Reconnect is a Pro feature — chat again with people you met today, if they accept." });
+        socket.emit(EVENTS.reconnectState, await reconnectStateFor(state.actor));
+        return;
+      }
+      const blocked = await store.listBlockedIds(actor.id);
+      if (blocked.has(targetId)) { socket.emit(EVENTS.chatError, { message: "That person isn't available." }); return; }
+      const target = await store.getActor(targetId);
+      if (!target) return;
+      const theirBlocked = await store.listBlockedIds(targetId).catch(() => new Set<string>());
+      if (theirBlocked.has(actor.id)) { socket.emit(EVENTS.chatError, { message: "That person isn't available." }); return; }
+      if (kind === "reconnect") {
+        const metAt = metByActor.get(actor.id)?.get(targetId);
+        if (!metAt || Date.now() - metAt >= 24 * 60 * 60 * 1000) {
+          socket.emit(EVENTS.chatError, { message: "Reconnect only works for people you met in the last 24 hours." }); return;
+        }
+        if (!isBotActorId(targetId) && (stealthOf(targetId).hideOnline || stealthOf(targetId).ghostBrowse)) {
+          socket.emit(EVENTS.chatError, { message: "That person isn't available." }); return;
+        }
+      }
+      if (kind === "spotlight" && !boostActive(targetId)) {
+        socket.emit(EVENTS.chatError, { message: "Their Boost has ended — hit Next to meet someone new." });
+        socket.emit(EVENTS.spotlightState, { people: await spotlightFor(actor.id) });
+        return;
+      }
+      // Bots auto-accept (labelled AI, disclosed in-room).
+      if (isBotActorId(targetId)) { await startInviteRoom(state.actor, target); return; }
+      if ((socketsByActor.get(targetId)?.size ?? 0) === 0) {
+        socket.emit(EVENTS.chatError, { message: "They're offline right now. Try again when they're back." }); return;
+      }
+      const busy = [...rooms.values()].some((r) => r.actorIds.includes(targetId));
+      if (busy) { socket.emit(EVENTS.chatError, { message: "They're in a chat right now." }); return; }
+      reconnectInvites.set(`${actor.id}->${targetId}`, { from: actor.id, at: Date.now(), kind });
+      emitToActor(targetId, EVENTS.reconnectInvite, { fromActorId: actor.id,
+        fromAlias: state.actor.profile.alias, kind });
+      socket.emit(EVENTS.chatError, { message: kind === "spotlight"
+        ? "Invite sent — if they accept, you'll be matched."
+        : "Reconnect request sent — they choose whether to accept." });
+    }
+
+    on(EVENTS.reconnectList, 30, 60000, async () => {
+      const fresh = await store.getActor(actor.id);
+      if (fresh) state.actor = fresh;
+      socket.emit(EVENTS.reconnectState, await reconnectStateFor(state.actor));
+    });
+    on(EVENTS.reconnectRequest, 20, 60000, async (payload: { targetActorId?: string }) => {
+      await inviteTarget(asString(payload?.targetActorId, 80), "reconnect");
+    });
+    on(EVENTS.spotlightInvite, 20, 60000, async (payload: { targetActorId?: string }) => {
+      await inviteTarget(asString(payload?.targetActorId, 80), "spotlight");
+    });
+    on(EVENTS.reconnectRespond, 20, 60000, async (payload: { fromActorId?: string; accept?: boolean }) => {
+      const fromId = asString(payload?.fromActorId, 80);
+      const key = `${fromId}->${actor.id}`;
+      const invite = reconnectInvites.get(key);
+      reconnectInvites.delete(key);
+      if (!invite || Date.now() - invite.at > 5 * 60 * 1000) return;
+      if (!payload?.accept) {
+        emitToActor(fromId, EVENTS.chatError, { message: "They passed this time. Hit Next to meet someone new." });
+        return;
+      }
+      const blocked = await store.listBlockedIds(actor.id);
+      if (blocked.has(fromId)) return;
+      const [from, me] = await Promise.all([store.getActor(fromId), store.getActor(actor.id)]);
+      if (!from || !me) return;
+      const room = currentRoom();
+      if (room?.kind === "group") leaveGroup(room, actor.id);
+      else if (room) endRoom(room, [otherActorId(room)], "ended");
+      await startInviteRoom(from, me);
     });
 
     socket.on("disconnect", () => {

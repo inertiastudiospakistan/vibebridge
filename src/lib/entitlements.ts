@@ -18,6 +18,50 @@ import { DEFAULT_STEALTH, sanitizeStealth } from "./types";
 export const FREE_GENDER_MATCHES_PER_DAY = 1;
 export const FREE_LOCATION_MATCHES_PER_DAY = 1;
 
+// --- Visibility Boost + Reconnect (26 Dec 2026) ---
+// Boost: 15 minutes matched-first + Spotlight. Pro pass includes 3/day;
+// free gets 1 trial boost per rolling 7 days (taste, not farmable daily).
+// Bots are never boosted. Stealth users cannot be spotlighted (the two
+// promises contradict); boost never overrides blocks/filters/safety.
+// Reconnect: people met in the last 24h. Pro initiates, the other person
+// must accept (mutual consent; accepting is free). Free sees a real count
+// only — no fake faces/names. Blocked/stealth-hidden never listed; bots
+// labelled AI.
+export const BOOST_DURATION_MS = 15 * 60 * 1000;
+export const PRO_BOOSTS_PER_DAY = 3;
+export const FREE_BOOST_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+export const RECONNECT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+export interface BoostAllowance { canBoost: boolean; remainingToday: number; reason: string; }
+export function boostAllowance(
+  tier: Tier, usedToday: number, lastFreeBoostAt: number | null,
+  now = Date.now(), proDailyLimit = PRO_BOOSTS_PER_DAY, enabled = true
+): BoostAllowance {
+  if (!enabled) return { canBoost: false, remainingToday: 0, reason: "Boost is paused right now." };
+  if (tier === "PRO") {
+    const remainingToday = Math.max(0, proDailyLimit - usedToday);
+    return { canBoost: remainingToday > 0, remainingToday,
+      reason: remainingToday > 0 ? `${remainingToday} Boost${remainingToday === 1 ? "" : "s"} left today with Pro.`
+        : "Daily Boosts used — they refill tomorrow. Pro includes 3 a day." };
+  }
+  const cooled = lastFreeBoostAt === null || now - lastFreeBoostAt >= FREE_BOOST_COOLDOWN_MS;
+  return { canBoost: cooled, remainingToday: cooled ? 1 : 0,
+    reason: cooled ? "Your free weekly Boost is ready — 15 minutes matched first."
+      : "Free Boost used this week. Pro includes 3 Boosts every day." };
+}
+
+export interface ReconnectEntry {
+  actorId: string; metAt: number; isBot: boolean;
+  stealthHidden: boolean; blocked: boolean;
+}
+/** Visible reconnect entries: inside 24h, not blocked, not stealth-hidden. */
+export function visibleReconnect<T extends ReconnectEntry>(entries: T[], now = Date.now()): T[] {
+  return entries
+    .filter((e) => now - e.metAt < RECONNECT_WINDOW_MS && !e.blocked && !e.stealthHidden)
+    .sort((a, b) => b.metAt - a.metAt);
+}
+export function canInitiateReconnect(tier: Tier): boolean { return tier === "PRO"; }
+
 export function effectiveStealth(profile: Profile | undefined, tier: Tier): StealthSettings {
   if (tier !== "PRO") return { ...DEFAULT_STEALTH };
   return sanitizeStealth(profile?.stealth);

@@ -63,6 +63,8 @@ export interface PublicPartner {
   karma?: number;
   /** "recently" when the partner hides online status (Stealth). */
   presenceLabel?: string;
+  /** Visibility Boost active (humans only, never bots/stealth). */
+  boosted?: boolean;
 }
 
 export type MessageType = "text" | "image" | "voice" | "file" | "location" | "system" | "sticker" | "gif" | "poll" | "game" | "sound" | "prompt";

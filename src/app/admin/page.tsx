@@ -395,6 +395,23 @@ export default function AdminPage() {
                     onChange={(e) => setSystem({ ...system, botsFillDelayMs: Math.max(0, Math.min(120, Number(e.target.value) || 0)) * 1000 })} />
                 </div>
               </div>
+              <div className="rounded-lg border border-[#2A1E52] p-3 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold">⚡ Visibility Boost</p>
+                    <p className="text-xs text-[#B3A8D9]">15 min matched-first + Spotlight. Pro includes daily Boosts; free 1/week. Bots never boosted; Stealth cannot spotlight.</p>
+                  </div>
+                  <input type="checkbox" aria-label="Boost enabled" className="w-5 h-5 accent-[#5A32F4]"
+                    checked={system.boostEnabled !== false}
+                    onChange={(e) => setSystem({ ...system, boostEnabled: e.target.checked })} />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#B3A8D9] mb-1">Pro Boosts per day</label>
+                  <input type="number" min={0} max={20} className={`${inputCls} w-32`}
+                    value={Number(system.boostProDaily ?? 3)}
+                    onChange={(e) => setSystem({ ...system, boostProDaily: Math.max(0, Math.min(20, Number(e.target.value) || 0)) })} />
+                </div>
+              </div>
               <div>
                 <label className="block text-xs text-[#B3A8D9] mb-1">Announcement (English)</label>
                 <input className={`${inputCls} w-full`} value={String(system.announcement ?? "")}

@@ -12,6 +12,8 @@ export interface QueueEntry {
   /** Free-tier gender-filter trial entry; consumed on actual match. */
   genderTrial?: boolean;
   locationTrial?: boolean;
+  /** Visibility Boost active at queue time (server-set, never client-claimed). */
+  boosted?: boolean;
 }
 
 /**
@@ -55,6 +57,7 @@ export function isCompatible(a: QueueEntry, b: QueueEntry, now = Date.now()): bo
 /** Higher is better. Pro priority + filter precision + wait time. */
 export function matchScore(seeker: QueueEntry, candidate: QueueEntry, now = Date.now()): number {
   let score = 0;
+  if (candidate.boosted) score += 60; // Boost: matched first, still filter/block-bound
   if (candidate.tier === "PRO") score += 25;
   if (seeker.tier === "PRO") score += 10;
   if (seeker.filters.country && candidate.profile.country.toLowerCase() === seeker.filters.country.toLowerCase()) score += 20;
@@ -83,9 +86,11 @@ export function findMatch(queue: QueueEntry[], seeker: QueueEntry, now = Date.no
   return best;
 }
 
-/** Order seekers so Pro users get matched first, then longest-waiting. */
+/** Order seekers: Boosted first, then Pro, then longest-waiting. */
 export function orderSeekers(queue: QueueEntry[]): QueueEntry[] {
   return [...queue].sort((a, b) => {
+    const boostDiff = (b.boosted ? 1 : 0) - (a.boosted ? 1 : 0);
+    if (boostDiff !== 0) return boostDiff;
     const tierDiff = (b.tier === "PRO" ? 1 : 0) - (a.tier === "PRO" ? 1 : 0);
     if (tierDiff !== 0) return tierDiff;
     return a.joinedAt - b.joinedAt;

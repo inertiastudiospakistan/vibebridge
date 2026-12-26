@@ -146,15 +146,23 @@ export function FriendsDrawer({ friends, requests, myActorId, onOpen, onRespond,
 
 export function ProModal({ tier, busy, onUpgrade, onDowngrade, onClose }: {
   tier: "FREE" | "PRO"; busy: boolean;
-  onUpgrade: () => void; onDowngrade: () => void; onClose: () => void;
+  onUpgrade: (planId: string) => void; onDowngrade: () => void; onClose: () => void;
 }) {
+  const [plan, setPlan] = useState("usd_30day");
+  const plans = [
+    { id: "usd_7day", label: "7 days", price: "$4.99", per: "$0.71/day", note: "One busy week" },
+    { id: "usd_30day", label: "30 days", price: "$9.99", per: "$0.33/day", note: "The full month" },
+    { id: "usd_90day", label: "90 days", price: "$19.99", per: "$0.22/day", note: "Best per day" }
+  ];
   const rows: Array<[string, string, string]> = [
     ["Instant chat + Skip", "✓", "✓"],
     ["Age filter", "✓ Free", "✓"],
     ["Location filter (country/city)", "1 free match/day", "Unlimited"],
     ["Gender filter", "1 free match/day", "Unlimited"],
-    ["🫥 Invisibility (Stealth)", "—", "Hide online/typing/reads/location"],
-    ["Matching speed", "Standard queue", "Priority boost"],
+    ["🫥 Invisibility (Stealth)", "—", "Hide online + typing"],
+    ["⚡ Boost (15 min first + Spotlight)", "1 free/week", "3 every day"],
+    ["↩ Reconnect (met today, 24h)", "See the count", "Ask to chat again"],
+    ["Matching speed", "Standard queue", "Priority"],
     ["Photo uploads", "5MB", "15MB + HD badge"],
     ["Friend history", "Session + account", "Saved history perks"],
     ["1:1 video calls", "✓", "✓"]
@@ -175,19 +183,33 @@ export function ProModal({ tier, busy, onUpgrade, onDowngrade, onClose }: {
       </div>
       {tier === "PRO" ? (
         <div className="space-y-2">
-          <p className="rounded-2xl bg-[#EAF7DC] p-3 text-sm font-semibold text-[#067647]">You are on Pro. Priority matching and 15MB photos are active.</p>
+          <p className="rounded-2xl bg-[#EAF7DC] p-3 text-sm font-semibold text-[#067647]">You are on Pro. Boost, Reconnect, Stealth and unlimited filters are active.</p>
           <button onClick={onDowngrade} disabled={busy}
             className="min-h-12 w-full rounded-full border border-[#E4DCCB] bg-white font-semibold text-[#1B1235] disabled:opacity-50">
             Switch back to Free (demo)
           </button>
         </div>
       ) : (
-        <button onClick={onUpgrade} disabled={busy}
-          className="min-h-[52px] w-full rounded-full bg-[#FDBA2D] font-extrabold text-[#1B1235] shadow-[0_10px_26px_rgba(255,184,77,0.45)] disabled:opacity-50">
-          {busy ? "Working…" : "Go Pro"}
-        </button>
+        <div className="space-y-2">
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Choose a pass">
+            {plans.map((pl) => (
+              <button key={pl.id} onClick={() => setPlan(pl.id)} aria-pressed={plan === pl.id}
+                className={`rounded-2xl border-2 p-2.5 text-start ${plan === pl.id ? "border-[#5A32F4] bg-[#EDE8FF]" : "border-[#E4DCCB] bg-white"}`}>
+                <span className="block text-xs font-bold text-[#57506E]">{pl.label}</span>
+                <span className="block text-lg font-extrabold text-[#1B1235]">{pl.price}</span>
+                <span className="block text-[11px] font-semibold text-[#4520C8]">{pl.per}</span>
+                <span className="block text-[11px] text-[#6E6785]">{pl.note}</span>
+              </button>
+            ))}
+          </div>
+          <button onClick={() => onUpgrade(plan)} disabled={busy}
+            className="min-h-[52px] w-full rounded-full bg-[#FDBA2D] font-extrabold text-[#1B1235] shadow-[0_10px_26px_rgba(255,184,77,0.45)] disabled:opacity-50">
+            {busy ? "Working…" : `Go Pro — ${plans.find((pl) => pl.id === plan)?.price}`}
+          </button>
+          <p className="text-center text-xs font-semibold text-[#57506E]">Less than a coffee for a month of being seen first.</p>
+        </div>
       )}
-      <p className="mt-2 text-xs text-[#57506E]">Pro is a $9.99 30-day pass in USD, no auto-renewal. Safety features are free on every plan.</p>
+      <p className="mt-2 text-xs text-[#57506E]">Stop chatting on hard mode. Passes: $4.99/7 days · $9.99/30 days · $19.99/90 days. One payment, no auto-renew. Safety tools are free for everyone.</p>
     </Shell>
   );
 }

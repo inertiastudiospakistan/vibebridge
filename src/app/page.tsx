@@ -58,6 +58,11 @@ export default function HomePage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [typing, setTyping] = useState(false);
   const [queuePosition, setQueuePosition] = useState(0);
+  const [boost, setBoost] = useState<{ active: boolean; expiresAt: number | null; remainingToday: number; canBoost: boolean; reason: string }>({ active: false, expiresAt: null, remainingToday: 1, canBoost: true, reason: "" });
+  const [boostNow, setBoostNow] = useState(Date.now());
+  const [spotlight, setSpotlight] = useState<PublicPartner[]>([]);
+  const [reconnect, setReconnect] = useState<{ count: number; people: PublicPartner[] }>({ count: 0, people: [] });
+  const [invite, setInvite] = useState<{ fromActorId: string; fromAlias: string; kind: string } | null>(null);
   const [genderTrialRemaining, setGenderTrialRemaining] = useState(1);
   const [locationTrialRemaining, setLocationTrialRemaining] = useState(1);
   const [widenStage, setWidenStage] = useState(0);
@@ -149,6 +154,10 @@ export default function HomePage() {
         if (typeof payload.genderTrialRemaining === "number") setGenderTrialRemaining(payload.genderTrialRemaining);
         if (typeof payload.locationTrialRemaining === "number") setLocationTrialRemaining(payload.locationTrialRemaining);
       });
+      nextSocket.on(EVENTS.boostState, (payload: typeof boost) => setBoost(payload));
+      nextSocket.on(EVENTS.spotlightState, (payload: { people: PublicPartner[] }) => setSpotlight(payload.people ?? []));
+      nextSocket.on(EVENTS.reconnectState, (payload: { count: number; people: PublicPartner[] }) => setReconnect({ count: payload.count ?? 0, people: payload.people ?? [] }));
+      nextSocket.on(EVENTS.reconnectInvite, (payload: { fromActorId: string; fromAlias: string; kind: string }) => setInvite(payload));
       nextSocket.on(EVENTS.matchFound, (payload: {
         roomId: string; kind: "stranger" | "friend" | "group"; partner: PublicPartner;
         history: ChatMessage[]; iceServers?: typeof iceServers; group?: GroupInfo;
@@ -202,7 +211,8 @@ export default function HomePage() {
         setChatMuted(false);
         setFriendState("none");
         setStatus((current) => (payload.reason === "skip" ? "waiting" : current === "waiting" ? "waiting" : "idle"));
-        if (payload.reason !== "skip") flashNotice("Chat ended");
+        if (payload.reason !== "skip") flashNotice(mins >= 1 ? "Good one. They're in People you met today for 24 hours." : "Chat ended");
+        nextSocket.emit(EVENTS.reconnectList);
       });
       nextSocket.on(EVENTS.chatMessage, (message: ChatMessage) => {
         setMessages((prev) => {
@@ -273,6 +283,13 @@ export default function HomePage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!boost.active) return;
+    const id = window.setInterval(() => setBoostNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [boost.active]);
+  const boostMinsLeft = boost.expiresAt ? Math.max(0, Math.ceil((boost.expiresAt - boostNow) / 60000)) : 0;
 
   const startChat = useCallback(() => {
     if (!socket) return;
@@ -498,10 +515,10 @@ export default function HomePage() {
     }
   }, [applySession]);
 
-  const upgradePro = useCallback(async () => {
+  const upgradePro = useCallback(async (planId = "usd_30day") => {
     setBusy(true);
     try {
-      const response = await fetch("/api/billing/checkout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId: "usd_30day" }) });
+      const response = await fetch("/api/billing/checkout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Checkout failed");
       if (data.checkoutUrl) {
@@ -509,7 +526,7 @@ export default function HomePage() {
         return;
       }
       setTier("PRO");
-      flashNotice("Pro enabled — Invisibility, unlimited gender filter, priority matching active.");
+      flashNotice("Pro is on — Boost, Reconnect, Stealth and unlimited filters. Go be seen."); socket?.emit(EVENTS.reconnectList); socket?.emit(EVENTS.spotlightList);
     } catch (error) {
       flashNotice(error instanceof Error ? error.message : "Checkout failed");
     } finally {
@@ -557,6 +574,16 @@ export default function HomePage() {
         onPro={() => setModal("pro")}
         onAccount={() => setModal("account")}
       />
+      {invite && status !== "matched" && (
+        <div className="mx-auto mt-3 flex w-[calc(100%-2rem)] max-w-xl items-center gap-3 rounded-3xl border border-[#EDE3D0] bg-white p-3.5 shadow-[0_16px_44px_rgba(27,18,53,0.12)]" role="alert">
+          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EDE8FF] font-extrabold text-[#4520C8]">{invite.fromAlias.slice(0, 1).toUpperCase()}</span>
+          <p className="min-w-0 flex-1 text-sm text-[#1B1235]"><strong>{invite.fromAlias}</strong> {invite.kind === "spotlight" ? "saw your Boost and wants to chat." : "wants to chat again."} Your choice.</p>
+          <button onClick={() => { socket?.emit(EVENTS.reconnectRespond, { fromActorId: invite.fromActorId, accept: true }); setInvite(null); }}
+            className="min-h-11 shrink-0 rounded-full bg-[#5A32F4] px-4 text-sm font-bold text-white">Accept</button>
+          <button onClick={() => { socket?.emit(EVENTS.reconnectRespond, { fromActorId: invite.fromActorId, accept: false }); setInvite(null); }}
+            className="min-h-11 shrink-0 rounded-full border border-[#E4DCCB] px-3 text-sm font-bold text-[#57506E]">Pass</button>
+        </div>
+      )}
       <div className="relative flex min-h-0 flex-1">
         {sidebarOpen && (
           <div className="fixed inset-0 z-40 lg:hidden">
@@ -689,6 +716,15 @@ export default function HomePage() {
                     className="mt-3 min-h-11 w-full rounded-full bg-[#1B1235] text-sm font-bold text-white">Undo Next — bring them back</button>
                 </div>
               )}
+              {!boost.active && (
+                <div className="mx-auto mt-6 max-w-sm rounded-3xl border border-[#EDE3D0] bg-white p-4 text-start shadow-sm">
+                  <p className="text-sm font-extrabold text-[#1B1235]">Still in line?</p>
+                  <p className="mt-1 text-sm text-[#57506E]">Boost jumps you to the front for 15 minutes and puts your card in Spotlight. Waiting is free. Being first is Pro.</p>
+                  <button onClick={() => boost.canBoost ? socket?.emit(EVENTS.boostActivate, { profile: profileRef.current }) : setModal("pro")}
+                    className="mt-2.5 min-h-11 rounded-full bg-[#1B1235] px-5 text-sm font-extrabold text-white">{boost.canBoost ? "Boost me" : "Get Pro and boost"}</button>
+                </div>
+              )}
+              {boost.active && <p className="mx-auto mt-6 w-fit rounded-full bg-[#EAF7DC] px-3 py-1.5 text-sm font-bold text-[#067647]">Boost on · {boostMinsLeft} min left · matched first</p>}
               <button onClick={stopSearching}
                 className="mt-7 min-h-[52px] rounded-full border border-[#E4DCCB] bg-white px-8 font-bold text-[#1B1235] shadow-sm hover:border-[#B7A6FF]">
                 {t.stop}
@@ -816,6 +852,77 @@ export default function HomePage() {
                   <li className="flex items-center gap-1.5"><span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EAF7DC] text-[11px] text-[#067647]">✓</span>Skip anytime</li>
                 </ul>
                 <p className="mt-3 text-xs leading-relaxed text-[#6E6785]">{t.adultNotice}</p>
+
+                <div className="mt-6 space-y-3">
+                  <section aria-label="Visibility Boost" className="rounded-3xl border border-[#EDE3D0] bg-white p-4 shadow-[0_2px_10px_rgba(27,18,53,0.06)]">
+                    <div className="flex items-start gap-3">
+                      <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#C8F04B] text-lg font-extrabold text-[#1B1235]">»</span>
+                      <div className="min-w-0 flex-1">
+                        <h2 className="font-extrabold text-[#1B1235]">Boost — everyone else waits. You go first.</h2>
+                        <p className="mt-0.5 text-sm leading-relaxed text-[#57506E]">15 minutes at the front of the line, face-up in Spotlight where people pick you. {tier === "PRO" ? "" : "Your free weekly Boost is sitting there unused."} {tier === "PRO" ? "Pro: 3 Boosts a day." : "Pro gets 3 a day."}</p>
+                        {boost.active ? (
+                          <p className="mt-2 inline-flex rounded-full bg-[#EAF7DC] px-3 py-1.5 text-sm font-bold text-[#067647]" aria-live="polite">Boost on · {boostMinsLeft} min left</p>
+                        ) : (
+                          <button onClick={() => boost.canBoost ? socket?.emit(EVENTS.boostActivate, { profile: profileRef.current }) : setModal("pro")}
+                            className="mt-2.5 min-h-11 rounded-full bg-[#1B1235] px-5 text-sm font-extrabold text-white">
+                            {boost.canBoost ? "Boost me" : "Boost with Pro"}
+                          </button>
+                        )}
+                        {boost.reason && !boost.active && <p className="mt-1.5 text-xs font-medium text-[#6E6785]">{boost.reason}</p>}
+                      </div>
+                    </div>
+                    {spotlight.length > 0 && (
+                      <div className="mt-3 border-t border-[#F5EDD8] pt-3">
+                        <p className="text-xs font-extrabold uppercase tracking-wide text-[#4520C8]">Spotlight — boosted now</p>
+                        <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+                          {spotlight.map((person) => (
+                            <div key={person.actorId} className="w-36 shrink-0 rounded-2xl border border-[#EDE3D0] bg-[#FFFCF4] p-3">
+                              <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#4520C8,#5A32F4)] font-extrabold text-white">{person.alias.slice(0, 1).toUpperCase()}</span>
+                              <p className="mt-1.5 truncate text-sm font-bold text-[#1B1235]">{person.alias}</p>
+                              <p className="truncate text-xs text-[#6E6785]">{[person.city, person.country].filter(Boolean).join(", ") || "Somewhere"}</p>
+                              <button onClick={() => socket?.emit(EVENTS.spotlightInvite, { targetActorId: person.actorId })}
+                                className="mt-2 min-h-10 w-full rounded-full bg-[#5A32F4] text-sm font-bold text-white">Say hi</button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </section>
+
+                  <section aria-label="People you met today" className="rounded-3xl border border-[#EDE3D0] bg-white p-4 shadow-[0_2px_10px_rgba(27,18,53,0.06)]">
+                    <div className="flex items-start gap-3">
+                      <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDE8FF] text-lg font-extrabold text-[#4520C8]">↩</span>
+                      <div className="min-w-0 flex-1">
+                        <h2 className="font-extrabold text-[#1B1235]">That chat doesn't have to be over</h2>
+                        {reconnect.count === 0 ? (
+                          <p className="mt-0.5 text-sm leading-relaxed text-[#57506E]">People you met in the last 24 hours land here. One tap asks them back — before they forget you.</p>
+                        ) : tier !== "PRO" ? (
+                          <>
+                            <p className="mt-0.5 text-sm leading-relaxed text-[#57506E]"><strong className="text-[#1B1235]">{reconnect.count} {reconnect.count === 1 ? "person" : "people"}</strong> from today. The window closes in 24 hours — Pro asks them back, they say yes or pass.</p>
+                            <button onClick={() => setModal("pro")} className="mt-2.5 min-h-11 rounded-full bg-[#FDBA2D] px-5 text-sm font-extrabold text-[#1B1235]">Reconnect with Pro</button>
+                          </>
+                        ) : (
+                          <div className="mt-2 space-y-2">
+                            {reconnect.people.map((person) => (
+                              <div key={person.actorId} className="flex items-center gap-2.5 rounded-2xl border border-[#EDE3D0] bg-[#FFFCF4] p-2.5">
+                                <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#4520C8,#5A32F4)] text-sm font-extrabold text-white">{person.alias.slice(0, 1).toUpperCase()}</span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="flex items-center gap-1.5 truncate text-sm font-bold text-[#1B1235]">{person.alias}
+                                    {person.isBot && <span className="shrink-0 rounded-full bg-[#EDE8FF] px-1.5 py-0.5 text-[9px] font-bold text-[#4520C8] ring-1 ring-[#D9CFFF]">✦ AI companion</span>}
+                                  </span>
+                                  <span className="block truncate text-xs text-[#6E6785]">{person.online ? "Online now" : "Offline"} · {[person.city, person.country].filter(Boolean).join(", ") || "Somewhere"}</span>
+                                </span>
+                                <button onClick={() => socket?.emit(EVENTS.reconnectRequest, { targetActorId: person.actorId })}
+                                  className="min-h-10 shrink-0 rounded-full bg-[#5A32F4] px-3.5 text-sm font-bold text-white">Chat again</button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        <button onClick={() => socket?.emit(EVENTS.reconnectList)} className="mt-2 min-h-9 text-xs font-bold text-[#4520C8]">Refresh list</button>
+                      </div>
+                    </div>
+                  </section>
+                </div>
               </section>
 
               <section aria-hidden className="vb-rise vb-rise-2 relative mx-auto w-full max-w-[440px] lg:max-w-none">
@@ -871,6 +978,15 @@ export default function HomePage() {
           ) : (
             <>
               <span className="flex-1 text-center text-sm font-semibold text-[#57506E]" aria-live="polite">{t.finding}</span>
+              {!boost.active && (
+                <div className="mx-auto mt-6 max-w-sm rounded-3xl border border-[#EDE3D0] bg-white p-4 text-start shadow-sm">
+                  <p className="text-sm font-extrabold text-[#1B1235]">Still in line?</p>
+                  <p className="mt-1 text-sm text-[#57506E]">Boost jumps you to the front for 15 minutes and puts your card in Spotlight. Waiting is free. Being first is Pro.</p>
+                  <button onClick={() => boost.canBoost ? socket?.emit(EVENTS.boostActivate, { profile: profileRef.current }) : setModal("pro")}
+                    className="mt-2.5 min-h-11 rounded-full bg-[#1B1235] px-5 text-sm font-extrabold text-white">{boost.canBoost ? "Boost me" : "Get Pro and boost"}</button>
+                </div>
+              )}
+              {boost.active && <p className="mx-auto mt-6 w-fit rounded-full bg-[#EAF7DC] px-3 py-1.5 text-sm font-bold text-[#067647]">Boost on · {boostMinsLeft} min left · matched first</p>}
               <button onClick={stopSearching} className="min-h-12 rounded-full border border-[#E4DCCB] bg-white px-5 text-sm font-bold text-[#1B1235]">{t.stop}</button>
             </>
           )}

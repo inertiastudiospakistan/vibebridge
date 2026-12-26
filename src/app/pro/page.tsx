@@ -8,14 +8,16 @@ export const dynamic = "force-static";
 export default function Page() {
   return (
     <MarketingShell
-      h1="NextRando Pro — Invisibility, gender & location filters, priority matching"
-      intro="Free NextRando is the whole product. Pro is for people who chat often: jump the queue, filter precisely, send full-size photos, and keep more history. Passes in USD worldwide — $4.99 for 7 days, $9.99 for 30 days, $19.99 for 90 days. No auto-renewal."
+      h1="NextRando Pro — Stop chatting on hard mode."
+      intro="Chatting is free, and Pro adds tools for when you want more control over who you meet and when: Boost to be seen first, Reconnect with people you met today, Stealth, and unlimited gender and location filters. Passes in USD — $4.99 for 7 days, $9.99 for 30 days, $19.99 for 90 days. One payment, no auto-renew."
       sections={[
       {
             "heading": "What Pro adds",
             "body": [],
             "bullets": [
-                  "Priority matching boost \u2014 served first in the queue",
+                  "Boost \u2014 go first in line for 15 minutes, with a spotlight on your card. Pro includes 3 Boosts a day (Free: 1 a week). Boost gives priority; it cannot promise a chat",
+                  "Reconnect \u2014 see people you met today and ask to chat again within 24 hours. Both people choose; no one is added back without saying yes (Free: see the real count)",
+                  "Priority matching \u2014 served first in the queue",
                   "🫥 Invisibility (Stealth Mode) — hide online status, typing, read receipts, city/country and mood; invisible entrance and ghost browse in group rooms",
                   "Unlimited gender filtering (Free: 1 gender-filtered match/day)",
                   "Unlimited location filtering by country or city (Free: 1 location-filtered match/day, separate allowance)",
@@ -45,7 +47,11 @@ export default function Page() {
       },
       {
             "question": "Does Pro auto-renew?",
-            "answer": "Yes, monthly and yearly plans renew until you cancel. Cancellation is one tap, stops future charges, and Pro stays active until the paid period ends."
+            "answer": "No. Every pass is one payment and simply ends when the time is up. Nothing renews and nothing is charged again."
+      },
+      {
+            "question": "Does Boost guarantee a chat?",
+            "answer": "No. Boost puts you first in line for 15 minutes and shows you in Spotlight. Who you meet still depends on who is online and your filters — blocks and safety rules always apply."
       },
       {
             "question": "Can I get a refund?",

@@ -45,6 +45,12 @@ export const EVENTS = {
   vibeTag: "match:vibe-tag",
   undoNext: "match:undo-next",
   stealthUpdate: "stealth:update",
+  boostActivate: "boost:activate",
+  spotlightList: "spotlight:list",
+  spotlightInvite: "spotlight:invite",
+  reconnectList: "reconnect:list",
+  reconnectRequest: "reconnect:request",
+  reconnectRespond: "reconnect:respond",
   // server -> client
   sessionReady: "session:ready",
   queueWaiting: "queue:waiting",
@@ -75,7 +81,11 @@ export const EVENTS = {
   funUpdate: "fun:update",
   funBurst: "fun:burst",
   groupState: "group:state",
-  stealthState: "stealth:state"
+  stealthState: "stealth:state",
+  boostState: "boost:state",
+  spotlightState: "spotlight:state",
+  reconnectState: "reconnect:state",
+  reconnectInvite: "reconnect:invite"
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];

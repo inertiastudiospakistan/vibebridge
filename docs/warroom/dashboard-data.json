@@ -35,6 +35,21 @@
       "name": "Frontend Intl",
       "doc": "code",
       "headline": "Pakistan side removed, SEO code solid, tests 65/65"
+    },
+    {
+      "name": "Psychology & Offer",
+      "doc": "07-psychology-offer.md",
+      "headline": "Agency inside randomness: endowment tastes, peak-end paywalls, $0.22/day anchor"
+    },
+    {
+      "name": "Writers",
+      "doc": "08-writers-copy-bank.md",
+      "headline": "Everyone else waits. You go first. / That chat doesn't have to be over."
+    },
+    {
+      "name": "Selling System",
+      "doc": "09-selling-system.md",
+      "headline": "Funnel: taste -> sting -> peak paywall -> pass picker -> habit -> win-back"
     }
   ],
   "discussion": [
@@ -121,6 +136,41 @@
       "role": "Decision",
       "message": "Sell invisibility, gender and location filtering — bundled in Pro, separate 1/day free trials each.",
       "decision": "Implemented server-enforced; finance dissent on protective stealth recorded in 03-finance-pricing.md §10"
+    },
+    {
+      "round": "Premium triggers",
+      "speaker": "Owner",
+      "role": "Decision",
+      "message": "Build visibility Boost + Reconnect history — the two triggers Azar/Yubo/Monkey prove.",
+      "decision": "Built: Boost 15min Pro 3/day free 1/week + Spotlight; Reconnect 24h mutual consent, free real count"
+    },
+    {
+      "round": "Psychology",
+      "speaker": "Behavioral science",
+      "role": "Trigger map",
+      "message": "Sell agency inside randomness. Endowment tastes, near-miss count, peak-end after good chat, impatience in queue.",
+      "decision": "Paywall moments ranked; caps 1 sheet/session; never before activation"
+    },
+    {
+      "round": "Offer",
+      "speaker": "Pricing",
+      "role": "Architecture",
+      "message": "Keep $4.99/$9.99/$19.99. Per-day anchor $0.71/$0.33/$0.22, 30d preselected, stack desire-first.",
+      "decision": "Pass picker shipped in Pro modal; prices unchanged in code"
+    },
+    {
+      "round": "Writers",
+      "speaker": "Editor",
+      "role": "Copy",
+      "message": "Kill hype. Ship: Everyone else waits. You go first. / That chat doesn't have to be over. / Stop chatting on hard mode.",
+      "decision": "Copy bank 08; best lines applied to home, waiting, modal, /pro"
+    },
+    {
+      "round": "Selling",
+      "speaker": "Growth",
+      "role": "Funnel",
+      "message": "Taste -> sting -> peak paywall -> habit (3 Boosts/day, quest) -> expiry win-back -> referral.",
+      "decision": "Selling system 09; 8 experiments ranked; checkout rails pending approval"
     }
   ],
   "pricingMatrix": {
@@ -283,11 +333,11 @@
     }
   ],
   "nextActions": [
-    "Owner: keep NextRando Chat vs rename",
-    "Owner: buy .com variant ~$11.17 Cloudflare",
-    "Parent: commit/push/deploy intl build",
-    "Assistant: Search Console/Bing + sitemap after domain",
-    "Assistant: analytics events + activation fix"
+    "Owner: buy nextrando.chat + claim handles same day",
+    "Owner: rotate admin password in Render",
+    "Safepay written category approval, then Verotel fallback",
+    "Instrument funnel metrics (paywall view->buy by moment)",
+    "Run experiment 1: waiting-card 15s vs 30s"
   ],
   "formerly": "VibeBridge (renamed 26 Dec 2026; nextrando.chat locked, not yet bought; live at vibebridge.onrender.com)"
 }
