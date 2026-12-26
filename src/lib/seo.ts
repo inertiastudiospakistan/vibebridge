@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 // meta (SafeSearch would filter every page), no fake counters, 18+ stated
 // plainly in copy and enforced by the age gate in the app.
 
-export const SITE_NAME = "VibeBridge";
+export const SITE_NAME = "NextRando";
 
 export function siteUrl(): string {
   // Canonical origin: env-ready for a future custom domain; until one is
@@ -37,7 +37,7 @@ export const ROUTES: RouteEntry[] = [
     path: "/",
     title: "Talk to Strangers Online — Free Random Chat, No Sign-Up",
     description:
-      "VibeBridge is free random chat for adults: instant text, photo and video chat with age, gender and location filters. No sign-up, moderated, 18+ only.",
+      "Hit Next. Meet someone new. NextRando is free random chat for adults: instant text, photo and video chat with filters. No sign-up, moderated, 18+ only.",
     priority: 1,
     changeFrequency: "weekly"
   },
@@ -45,7 +45,7 @@ export const ROUTES: RouteEntry[] = [
     path: "/omegle-alternative",
     title: "Best Omegle Alternative in 2026 — Safer, No Sign-Up",
     description:
-      "Omegle shut down in 2023. VibeBridge is a moderated Omegle alternative with no sign-up, working filters, text-first chat and friends you can keep. 18+.",
+      "Omegle shut down in 2023. NextRando is a moderated Omegle alternative with no sign-up, working filters, text-first chat and friends you can keep. 18+.",
     priority: 0.9,
     changeFrequency: "weekly"
   },
@@ -69,7 +69,7 @@ export const ROUTES: RouteEntry[] = [
     path: "/make-friends-online",
     title: "Make Friends Online — From Random Chat to Real Friends",
     description:
-      "Most random chat is disposable. On VibeBridge a good conversation becomes a friend thread you keep. Free, no sign-up to start, adults 18+.",
+      "Most random chat is disposable. On NextRando a good conversation becomes a friend thread you keep. Free, no sign-up to start, adults 18+.",
     priority: 0.8,
     changeFrequency: "weekly"
   },
@@ -99,15 +99,15 @@ export const ROUTES: RouteEntry[] = [
   },
   {
     path: "/safety",
-    title: "Safety on VibeBridge — Moderated Random Chat for Adults",
+    title: "Safety on NextRando — Moderated Random Chat for Adults",
     description:
-      "How VibeBridge keeps random chat safer: 18+ age gate, silent risk scoring, blurred photos, one-tap block/report and human moderation. Read before you chat.",
+      "How NextRando keeps random chat safer: 18+ age gate, silent risk scoring, blurred photos, one-tap block/report and human moderation. Read before you chat.",
     priority: 0.8,
     changeFrequency: "monthly"
   },
   {
     path: "/pro",
-    title: "VibeBridge Pro — Priority Matching and Bigger Photo Uploads",
+    title: "NextRando Pro — Priority Matching and Bigger Photo Uploads",
     description:
       "Pro adds priority matching, exact filters, 15MB photos and saved history for a $4.99 7-day, $9.99 30-day or $19.99 90-day pass in USD. Safety is always free.",
     priority: 0.7,
@@ -117,7 +117,7 @@ export const ROUTES: RouteEntry[] = [
     path: "/guides",
     title: "Guides — Safer, Better Random Chat",
     description:
-      "Honest guides on random chat safety, Omegle alternatives, talking to strangers and making friends online — written by the VibeBridge team.",
+      "Honest guides on random chat safety, Omegle alternatives, talking to strangers and making friends online — written by the NextRando team.",
     priority: 0.6,
     changeFrequency: "weekly"
   },
@@ -125,7 +125,7 @@ export const ROUTES: RouteEntry[] = [
     path: "/privacy",
     title: "Privacy Policy",
     description:
-      "What VibeBridge collects, what it never collects, how long chats and photos are kept, and how to export or delete your data.",
+      "What NextRando collects, what it never collects, how long chats and photos are kept, and how to export or delete your data.",
     priority: 0.3,
     changeFrequency: "monthly"
   },
@@ -133,7 +133,7 @@ export const ROUTES: RouteEntry[] = [
     path: "/terms",
     title: "Terms of Service",
     description:
-      "The rules for using VibeBridge: adults 18+ only, respectful behaviour, moderation, Pro passes, refunds and account responsibilities.",
+      "The rules for using NextRando: adults 18+ only, respectful behaviour, moderation, Pro passes, refunds and account responsibilities.",
     priority: 0.3,
     changeFrequency: "monthly"
   }
@@ -175,13 +175,13 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
       description,
       url: canonical,
       locale: input.locale ?? "en_US",
-      images: [{ url: absoluteUrl("/opengraph-image"), width: 1200, height: 630, alt: `${SITE_NAME} — talk to strangers online, no sign-up, moderated, 18+` }]
+      images: [{ url: absoluteUrl("/brand/og-image.png"), width: 1200, height: 630, alt: `${SITE_NAME} — talk to strangers online, no sign-up, moderated, 18+` }]
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | ${SITE_NAME}`,
       description,
-      images: [absoluteUrl("/opengraph-image")]
+      images: [absoluteUrl("/brand/og-image.png")]
     },
     robots: input.noindex
       ? { index: false, follow: false }
@@ -192,11 +192,11 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
 export const defaultMetadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "Talk to Strangers Online — Free Random Chat, No Sign-Up | VibeBridge",
-    template: "%s | VibeBridge"
+    default: "Talk to Strangers Online — Free Random Chat, No Sign-Up | NextRando",
+    template: "%s | NextRando"
   },
   description:
-    "VibeBridge is free random chat for adults: instant text, photo and video chat with age, gender and location filters. No sign-up, moderated, 18+ only.",
+    "NextRando is free random chat for adults: instant text, photo and video chat with age, gender and location filters. No sign-up, moderated, 18+ only.",
   applicationName: SITE_NAME,
   alternates: {
     canonical: absoluteUrl("/"),
@@ -205,19 +205,19 @@ export const defaultMetadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: "Talk to Strangers Online — Free Random Chat, No Sign-Up | VibeBridge",
+    title: "Talk to Strangers Online — Free Random Chat, No Sign-Up | NextRando",
     description:
       "Instant random chat with filters, photo sharing and 1:1 video. No sign-up, moderated, adults 18+ only.",
     url: absoluteUrl("/"),
     locale: "en_US",
-    images: [{ url: absoluteUrl("/opengraph-image"), width: 1200, height: 630, alt: "VibeBridge — talk to strangers online, no sign-up, moderated, 18+" }]
+    images: [{ url: absoluteUrl("/brand/og-image.png"), width: 1200, height: 630, alt: "NextRando — talk to strangers online, no sign-up, moderated, 18+" }]
   },
   twitter: {
     card: "summary_large_image",
-    title: "Talk to Strangers Online — Free Random Chat, No Sign-Up | VibeBridge",
+    title: "Talk to Strangers Online — Free Random Chat, No Sign-Up | NextRando",
     description:
       "Instant random chat with filters, photo sharing and 1:1 video. No sign-up, moderated, adults 18+ only.",
-    images: [absoluteUrl("/opengraph-image")]
+    images: [absoluteUrl("/brand/og-image.png")]
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   verification: {
@@ -238,8 +238,8 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: SITE_NAME,
     url: absoluteUrl("/"),
-    logo: absoluteUrl("/opengraph-image"),
-    description: "Moderated random chat for adults — no sign-up, text-first, keep the friends you make."
+    logo: absoluteUrl("/brand/logo.png"),
+    description: "Hit Next. Meet someone new. Moderated random chat for adults — no sign-up, text-first, keep the friends you make."
   };
 }
 
@@ -321,7 +321,7 @@ export function articleJsonLd(input: {
     mainEntityOfPage: absoluteUrl(input.path),
     datePublished: input.datePublished,
     dateModified: input.dateModified,
-    author: { "@type": "Organization", name: input.authorName ?? "VibeBridge Team" },
+    author: { "@type": "Organization", name: input.authorName ?? "NextRando Team" },
     publisher: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") }
   };
 }

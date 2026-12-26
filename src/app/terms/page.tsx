@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <MarketingShell
       h1="Terms of Service"
-      intro="Last updated 24 December 2026. By using VibeBridge you agree to these terms. VibeBridge is a moderated social chat service for adults aged 18 and over only."
+      intro="Last updated 24 December 2026. By using NextRando you agree to these terms. NextRando is a moderated social chat service for adults aged 18 and over only."
       sections={[
       {
             "heading": "Eligibility and behaviour",
@@ -32,7 +32,7 @@ export default function Page() {
       {
             "heading": "Service and liability",
             "body": [
-                  "VibeBridge is provided as-is; we work hard on uptime and safety but cannot guarantee uninterrupted service or the behaviour of other users. To the extent permitted by law, our liability is limited to amounts you paid us in the prior 12 months. Consumer rights in your country still apply."
+                  "NextRando is provided as-is; we work hard on uptime and safety but cannot guarantee uninterrupted service or the behaviour of other users. To the extent permitted by law, our liability is limited to amounts you paid us in the prior 12 months. Consumer rights in your country still apply."
             ]
       }
 ]}

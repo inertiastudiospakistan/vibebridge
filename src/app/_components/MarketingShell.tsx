@@ -3,7 +3,7 @@ import { faqPageJsonLd, jsonLdProps, type FaqItem } from "@/lib/seo";
 
 // Shared server-rendered shell for every indexable marketing/legal page:
 // landmarks, one h1 (passed in), internal-linking footer, FAQ with schema
-// that matches the visible copy exactly. Dusk Bridge tokens only.
+// that matches the visible copy exactly. NextRando tokens only.
 const FOOTER_LINKS: Array<{ href: string; label: string }> = [
   { href: "/", label: "Start Chat" },
   { href: "/omegle-alternative", label: "Omegle Alternative" },
@@ -11,7 +11,7 @@ const FOOTER_LINKS: Array<{ href: string; label: string }> = [
   { href: "/text-chat", label: "Text Chat" },
   { href: "/make-friends-online", label: "Make Friends Online" },
   { href: "/safety", label: "Safety" },
-  { href: "/pro", label: "VibeBridge Pro" },
+  { href: "/pro", label: "NextRando Pro" },
   { href: "/random-video-chat", label: "Random Video Chat" },
   { href: "/talk-to-strangers", label: "Talk to Strangers" },
   { href: "/chat-rooms", label: "Chat Rooms" },
@@ -43,9 +43,10 @@ export default function MarketingShell({
     <div className="min-h-dvh bg-canvas text-ink">
       <header className="border-b border-hairline bg-panel">
         <nav aria-label="Main" className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
-          <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
-            <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-success" />
-            VibeBridge
+          <Link href="/" className="flex items-center gap-2 font-bold tracking-tight" aria-label="NextRando home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-mark.svg" alt="" aria-hidden width={30} height={30} className="shrink-0" />
+            <span className="font-display text-[19px] font-extrabold">Next<span className="text-brand">Rando</span></span>
           </Link>
           <span className="hidden rounded-full bg-surface px-2 py-1 text-xs text-muted sm:inline">18+ · Moderated</span>
           <div className="flex-1" />
@@ -121,7 +122,8 @@ export default function MarketingShell({
             ))}
           </ul>
           <p className="mt-5 text-xs leading-relaxed text-muted">
-            VibeBridge is a moderated social chat service for adults aged 18 and over. It is not
+            Moderated, adults-only, and honest about who&rsquo;s human. NextRando is a moderated
+            social chat service for adults aged 18 and over. It is not
             affiliated with Omegle or any other chat service named on this site for comparison.
           </p>
         </nav>

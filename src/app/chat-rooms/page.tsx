@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <MarketingShell
       h1="Group chat rooms — drop in, say hi, meet the room"
-      intro="One-on-one random chat is a coin flip; a group room is a party already in progress. VibeBridge chat rooms hold up to six adults talking at once — drop into a live room, or create your own and let strangers fall in. No sign-up to join, moderated, 18+ only."
+      intro="One-on-one random chat is a coin flip; a group room is a party already in progress. NextRando chat rooms hold up to six adults talking at once — drop into a live room, or create your own and let strangers fall in. No sign-up to join, moderated, 18+ only."
       sections={[
         {
           heading: "How chat rooms work",
@@ -48,7 +48,7 @@ export default function Page() {
       ]}
       faqs={[
         {
-          question: "Are VibeBridge chat rooms free?",
+          question: "Are NextRando chat rooms free?",
           answer:
             "Yes. Joining and creating group rooms is free with no account. Pro is an optional upgrade for priority matching and bigger uploads."
         },

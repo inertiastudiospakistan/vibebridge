@@ -16,51 +16,44 @@ interface HeaderProps {
 }
 
 export function LogoMark({ size = 34 }: { size?: number }) {
+  // Brand mark: "The Next Bubble" (public/brand/logo-mark.svg).
   return (
-    <span
-      aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,#5A38E0,#8B6CFF)] shadow-[0_6px_16px_rgba(109,74,255,0.35)]"
-      style={{ width: size, height: size }}
-    >
-      <svg width={size * 0.68} height={size * 0.68} viewBox="0 0 24 24" fill="none" aria-hidden>
-        <path d="M3 17c3.2-5.4 6.2-8 9-8s5.8 2.6 9 8" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M3 17h18" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity="0.55" />
-        <circle cx="12" cy="6.4" r="2" fill="#FF6B6B" />
-      </svg>
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/brand/logo-mark.svg" alt="" aria-hidden width={size} height={size}
+      className="shrink-0" style={{ width: size, height: size }} />
   );
 }
 
 export default function Header(props: HeaderProps) {
   const t = STRINGS[props.lang];
   return (
-    <header className="shrink-0 bg-white/85 backdrop-blur border-b border-[#E9E4F8]">
+    <header className="shrink-0 bg-white/85 backdrop-blur border-b border-[#EDE3D0]">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4 sm:px-6">
-        <a href="/" className="flex min-w-0 items-center gap-2.5" aria-label="VibeBridge home">
+        <a href="/" className="flex min-w-0 items-center gap-2.5" aria-label="NextRando home">
           <LogoMark />
-          <span className="truncate text-[19px] font-extrabold tracking-tight text-[#14122B]">VibeBridge</span>
+          <span className="font-display truncate text-[20px] font-extrabold tracking-tight text-[#1B1235]">Next<span className="text-[#5A32F4]">Rando</span></span>
         </a>
-        <span className={`ml-1 hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium md:inline-flex ${props.signedIn ? "bg-[#E4F7F0] text-[#067A5B]" : "bg-[#F1EFFA] text-[#5B5878]"}`}>
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#0FBF8F]" />
+        <span className={`ml-1 hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium md:inline-flex ${props.signedIn ? "bg-[#EAF7DC] text-[#067647]" : "bg-[#F5EDD8] text-[#57506E]"}`}>
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#067647]" />
           {props.signedIn ? t.signedIn : t.instantSession}
         </span>
         {props.tier === "PRO" && (
-          <span className="rounded-full bg-[#FFB84D] px-2.5 py-1 text-xs font-bold text-[#2A1A02]">PRO</span>
+          <span className="rounded-full bg-[#FDBA2D] px-2.5 py-1 text-xs font-bold text-[#1B1235]">PRO</span>
         )}
 
         <div className="flex-1" />
 
-        <a href="/safety" className="hidden min-h-11 items-center px-2 text-sm font-medium text-[#5B5878] hover:text-[#14122B] lg:inline-flex">Safety</a>
-        <label className="hidden cursor-pointer items-center gap-1.5 px-1 text-xs font-medium text-[#5B5878] min-h-11 xl:flex">
+        <a href="/safety" className="hidden min-h-11 items-center px-2 text-sm font-medium text-[#57506E] hover:text-[#1B1235] lg:inline-flex">Safety</a>
+        <label className="hidden cursor-pointer items-center gap-1.5 px-1 text-xs font-medium text-[#57506E] min-h-11 xl:flex">
           <input type="checkbox" checked={props.dataSaver} onChange={(e) => props.onDataSaverChange(e.target.checked)}
-            className="h-4 w-4 accent-[#0FBF8F]" aria-label={t.dataSaver} />
+            className="h-4 w-4 accent-[#067647]" aria-label={t.dataSaver} />
           {t.dataSaver}
         </label>
         <button onClick={props.onFriends} aria-label={`${t.friends}${props.friendBadge ? `, ${props.friendBadge} pending` : ""}`}
-          className="vb-hide-xs relative min-h-11 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold text-[#14122B] hover:bg-[#F1EFFA]">
+          className="vb-hide-xs relative min-h-11 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold text-[#1B1235] hover:bg-[#F5EDD8]">
           {t.friends}
           {props.friendBadge > 0 && (
-            <span aria-hidden className="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FF6B6B] px-1 text-[11px] font-bold text-white">{props.friendBadge}</span>
+            <span aria-hidden className="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C81E1E] px-1 text-[11px] font-bold text-white">{props.friendBadge}</span>
           )}
         </button>
         <button onClick={props.onPro}
@@ -68,7 +61,7 @@ export default function Header(props: HeaderProps) {
           {t.goPro}
         </button>
         <button onClick={props.onAccount}
-          className={`min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-semibold ${props.signedIn ? "bg-[#E4F7F0] text-[#067A5B]" : "bg-[#14122B] text-white hover:bg-[#26224A]"}`}>
+          className={`min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-semibold ${props.signedIn ? "bg-[#EAF7DC] text-[#067647]" : "bg-[#1B1235] text-white hover:bg-[#2A1E52]"}`}>
           {props.signedIn ? t.account : "Sign in"}
         </button>
       </div>

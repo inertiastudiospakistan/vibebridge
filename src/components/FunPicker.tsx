@@ -212,11 +212,11 @@ export default function FunPicker({
         type="button"
         aria-label="Close picker"
         onClick={onClose}
-        className="absolute inset-0 h-full w-full cursor-default bg-[#14122B]/25 sm:bg-transparent"
+        className="absolute inset-0 h-full w-full cursor-default bg-[#1B1235]/25 sm:bg-transparent"
       />
-      <div className="vb-sheet-in absolute inset-x-0 bottom-0 flex max-h-[72dvh] flex-col overflow-hidden rounded-t-3xl bg-white text-[#14122B] shadow-[0_12px_40px_rgba(20,18,43,0.22)] sm:inset-x-auto sm:right-4 sm:bottom-24 sm:max-h-[560px] sm:w-[430px] sm:rounded-3xl sm:border sm:border-[#E3DEF5]">
+      <div className="vb-sheet-in absolute inset-x-0 bottom-0 flex max-h-[72dvh] flex-col overflow-hidden rounded-t-3xl bg-white text-[#1B1235] shadow-[0_12px_40px_rgba(27,18,53,0.22)] sm:inset-x-auto sm:right-4 sm:bottom-24 sm:max-h-[560px] sm:w-[430px] sm:rounded-3xl sm:border sm:border-[#E4DCCB]">
         {/* Header: tabs + close */}
-        <div className="flex items-center gap-1 border-b border-[#E3DEF5] px-3 pt-3 pb-2">
+        <div className="flex items-center gap-1 border-b border-[#E4DCCB] px-3 pt-3 pb-2">
           <div role="tablist" aria-label="Picker sections" className="flex flex-1 gap-1">
             {TABS.map((t) => (
               <button
@@ -230,8 +230,8 @@ export default function FunPicker({
                 }}
                 className={`min-h-[40px] flex-1 rounded-full px-2 text-sm font-semibold transition-colors ${
                   tab === t.id
-                    ? "bg-[#6D4AFF] text-white shadow-[0_6px_18px_rgba(109,74,255,0.35)]"
-                    : "bg-[#F6F5FB] text-[#5B5878] hover:bg-[#EFEBFF]"
+                    ? "bg-[#5A32F4] text-white shadow-[0_6px_18px_rgba(90,50,244,0.35)]"
+                    : "bg-[#FFF8EC] text-[#57506E] hover:bg-[#EDE8FF]"
                 }`}
               >
                 <span aria-hidden="true">{t.icon}</span> {t.label}
@@ -242,7 +242,7 @@ export default function FunPicker({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F6F5FB] text-lg text-[#5B5878] hover:bg-[#EFEBFF]"
+            className="ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFF8EC] text-lg text-[#57506E] hover:bg-[#EDE8FF]"
           >
             ✕
           </button>
@@ -257,7 +257,7 @@ export default function FunPicker({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              className="h-11 w-full rounded-2xl border border-[#E3DEF5] bg-[#F6F5FB] px-4 text-sm text-[#14122B] outline-none placeholder:text-[#8A87A6] focus:border-[#6D4AFF] focus:bg-white"
+              className="h-11 w-full rounded-2xl border border-[#E4DCCB] bg-[#FFF8EC] px-4 text-sm text-[#1B1235] outline-none placeholder:text-[#6E6785] focus:border-[#5A32F4] focus:bg-white"
             />
           </div>
         )}
@@ -278,7 +278,7 @@ export default function FunPicker({
                       setQuery("");
                     }}
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg ${
-                      categoryId === "recent" && !query ? "bg-[#EFEBFF] ring-2 ring-[#6D4AFF]" : "hover:bg-[#F6F5FB]"
+                      categoryId === "recent" && !query ? "bg-[#EDE8FF] ring-2 ring-[#5A32F4]" : "hover:bg-[#FFF8EC]"
                     }`}
                   >
                     🕘
@@ -297,7 +297,7 @@ export default function FunPicker({
                       setQuery("");
                     }}
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg ${
-                      categoryId === cat.id && !query ? "bg-[#EFEBFF] ring-2 ring-[#6D4AFF]" : "hover:bg-[#F6F5FB]"
+                      categoryId === cat.id && !query ? "bg-[#EDE8FF] ring-2 ring-[#5A32F4]" : "hover:bg-[#FFF8EC]"
                     }`}
                   >
                     {cat.icon}
@@ -313,7 +313,7 @@ export default function FunPicker({
                       title={tone.label}
                       onClick={() => chooseSkinTone(tone.id)}
                       className={`flex h-9 w-9 items-center justify-center rounded-full text-base ${
-                        skinTone === tone.id ? "bg-[#EFEBFF] ring-2 ring-[#6D4AFF]" : "hover:bg-[#F6F5FB]"
+                        skinTone === tone.id ? "bg-[#EDE8FF] ring-2 ring-[#5A32F4]" : "hover:bg-[#FFF8EC]"
                       }`}
                     >
                       {tone.swatch}
@@ -323,7 +323,7 @@ export default function FunPicker({
               </div>
 
               {visibleEmojis.length === 0 ? (
-                <p className="py-10 text-center text-sm text-[#5B5878]">
+                <p className="py-10 text-center text-sm text-[#57506E]">
                   No emoji matches “{query}”. Try “heart”, “fire” or “cat”.
                 </p>
               ) : (
@@ -334,7 +334,7 @@ export default function FunPicker({
                       type="button"
                       aria-label={`Send emoji ${emoji}`}
                       onClick={() => pickEmoji(emoji)}
-                      className="flex h-11 min-w-[40px] items-center justify-center rounded-xl text-[22px] leading-none transition-transform hover:scale-125 hover:bg-[#F6F5FB] active:scale-110"
+                      className="flex h-11 min-w-[40px] items-center justify-center rounded-xl text-[22px] leading-none transition-transform hover:scale-125 hover:bg-[#FFF8EC] active:scale-110"
                     >
                       {emoji}
                     </button>
@@ -356,8 +356,8 @@ export default function FunPicker({
                     onClick={() => setPackId(pack.id)}
                     className={`min-h-[40px] flex-1 rounded-full px-2 text-sm font-semibold ${
                       packId === pack.id
-                        ? "bg-[#FF6B6B] text-white"
-                        : "bg-[#F6F5FB] text-[#5B5878] hover:bg-[#EFEBFF]"
+                        ? "bg-[#5A32F4] text-white"
+                        : "bg-[#FFF8EC] text-[#57506E] hover:bg-[#EDE8FF]"
                     }`}
                   >
                     <span aria-hidden="true">{pack.icon}</span> {pack.label}
@@ -367,7 +367,7 @@ export default function FunPicker({
 
               {recentStickers.length > 0 && (
                 <>
-                  <p className="mb-1.5 text-xs font-semibold tracking-wide text-[#8A87A6] uppercase">Recent</p>
+                  <p className="mb-1.5 text-xs font-semibold tracking-wide text-[#6E6785] uppercase">Recent</p>
                   <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
                     {recentStickers.map((sticker) => (
                       <button
@@ -399,7 +399,7 @@ export default function FunPicker({
                     <span className={`vb-anim-${sticker.anim} text-4xl leading-none`} aria-hidden="true">
                       {sticker.emoji}
                     </span>
-                    <span className="w-full truncate text-center text-[11px] font-medium text-[#14122B]/70">
+                    <span className="w-full truncate text-center text-[11px] font-medium text-[#1B1235]/70">
                       {sticker.label}
                     </span>
                   </button>
@@ -419,8 +419,8 @@ export default function FunPicker({
                     onClick={() => setGifCategory(cat.id)}
                     className={`min-h-[36px] shrink-0 rounded-full px-3.5 text-sm font-semibold ${
                       gifCategory === cat.id
-                        ? "bg-[#0FBF8F] text-white"
-                        : "bg-[#F6F5FB] text-[#5B5878] hover:bg-[#EFEBFF]"
+                        ? "bg-[#067647] text-white"
+                        : "bg-[#FFF8EC] text-[#57506E] hover:bg-[#EDE8FF]"
                     }`}
                   >
                     {cat.label}
@@ -428,7 +428,7 @@ export default function FunPicker({
                 ))}
               </div>
               {visibleGifs.length === 0 ? (
-                <p className="py-10 text-center text-sm text-[#5B5878]">
+                <p className="py-10 text-center text-sm text-[#57506E]">
                   No GIF matches “{query}”. Try “laugh” or “coffee”.
                 </p>
               ) : (
@@ -462,11 +462,11 @@ export default function FunPicker({
           <div className="overflow-y-auto px-4 pb-4" role="tabpanel" aria-label="More">
             {["Play", "Send", "Chat"].map((group) => (
               <div key={group} className="mt-3">
-                <p className="text-xs font-extrabold uppercase tracking-wide text-[#8A87A6]">{group}</p>
+                <p className="text-xs font-extrabold uppercase tracking-wide text-[#6E6785]">{group}</p>
                 <div className="mt-2 grid grid-cols-4 gap-2">
                   {(moreItems ?? []).filter((i) => i.group === group).map((item) => (
                     <button key={item.label} onClick={() => { item.onClick(); onClose(); }}
-                      className="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl border border-[#E9E4F8] bg-[#FBFAFF] px-1 text-center text-xs font-bold text-[#14122B] hover:border-[#C9BFF2]">
+                      className="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-2xl border border-[#EDE3D0] bg-[#FFFCF4] px-1 text-center text-xs font-bold text-[#1B1235] hover:border-[#B7A6FF]">
                       <span className="text-xl" aria-hidden>{item.icon}</span>{item.label}
                     </button>
                   ))}
@@ -477,7 +477,7 @@ export default function FunPicker({
         )}
         {tab === "sounds" && (
             <>
-              <p className="mb-3 text-sm text-[#5B5878]">
+              <p className="mb-3 text-sm text-[#57506E]">
                 Tap one to send it — it plays for both of you. 🔊
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -487,11 +487,11 @@ export default function FunPicker({
                     type="button"
                     aria-label={`Send sound ${sound.label}: ${sound.desc}`}
                     onClick={() => pickSound(sound)}
-                    className="flex min-h-[96px] flex-col items-start justify-center gap-1 rounded-3xl border border-[#E3DEF5] bg-[#F6F5FB] p-3.5 text-left transition-colors hover:border-[#6D4AFF] hover:bg-[#EFEBFF] active:scale-[0.98]"
+                    className="flex min-h-[96px] flex-col items-start justify-center gap-1 rounded-3xl border border-[#E4DCCB] bg-[#FFF8EC] p-3.5 text-left transition-colors hover:border-[#5A32F4] hover:bg-[#EDE8FF] active:scale-[0.98]"
                   >
                     <span className="text-3xl leading-none" aria-hidden="true">{sound.emoji}</span>
-                    <span className="text-sm font-bold text-[#14122B]">{sound.label}</span>
-                    <span className="text-xs text-[#5B5878]">{sound.desc}</span>
+                    <span className="text-sm font-bold text-[#1B1235]">{sound.label}</span>
+                    <span className="text-xs text-[#57506E]">{sound.desc}</span>
                   </button>
                 ))}
               </div>

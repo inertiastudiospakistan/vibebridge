@@ -18,7 +18,7 @@ export const GUIDES: Guide[] = [
     datePublished: "2026-12-24",
     dateModified: "2026-12-24",
     intro:
-      "Omegle closed on 8 November 2023 after 14 years, citing the cost of moderating a service used by tens of millions of people. The demand did not disappear — it scattered across video-roulette apps, account-based chat sites, and a long tail of Omegle-named clones. This guide explains the landscape honestly, including where VibeBridge fits and where it does not.",
+      "Omegle closed on 8 November 2023 after 14 years, citing the cost of moderating a service used by tens of millions of people. The demand did not disappear — it scattered across video-roulette apps, account-based chat sites, and a long tail of Omegle-named clones. This guide explains the landscape honestly, including where NextRando fits and where it does not.",
     sections: [
       {
         heading: "Why Omegle really shut down",
@@ -47,9 +47,9 @@ export const GUIDES: Guide[] = [
         ]
       },
       {
-        heading: "Where VibeBridge fits",
+        heading: "Where NextRando fits",
         body: [
-          "VibeBridge was built for the gap between those buckets: no sign-up to start, text-first, filters with Smart Widen, blurred photos until you tap, silent risk scoring, human moderation, and friend persistence so a good stranger can become a real friend. It is adults-only and deliberately non-sexual in positioning — social chat, moderated properly. If you want the biggest possible crowd at any cost, a roulette app will beat us; if you want a conversation you can actually keep, that is the product."
+          "NextRando was built for the gap between those buckets: no sign-up to start, text-first, filters with Smart Widen, blurred photos until you tap, silent risk scoring, human moderation, and friend persistence so a good stranger can become a real friend. It is adults-only and deliberately non-sexual in positioning — social chat, moderated properly. If you want the biggest possible crowd at any cost, a roulette app will beat us; if you want a conversation you can actually keep, that is the product."
         ]
       }
     ],
@@ -62,7 +62,7 @@ export const GUIDES: Guide[] = [
       {
         question: "What is the closest Omegle alternative with no sign-up?",
         answer:
-          "VibeBridge lets you start text chat instantly with no account, then add filters, photos, voice notes and video when you choose. Adults 18+ only."
+          "NextRando lets you start text chat instantly with no account, then add filters, photos, voice notes and video when you choose. Adults 18+ only."
       }
     ]
   },
@@ -102,7 +102,7 @@ export const GUIDES: Guide[] = [
         heading: "How moderation actually works",
         body: [
           "Good moderation is layered: an age gate at the door, automated risk scoring that quietly restricts abusive sessions, image checks before photos are delivered, human reviewers working a flagged queue, and bans that stick. No system is perfect — anyone claiming zero bad behaviour on stranger chat is lying — but the difference between layered moderation and none is the difference between a bad minute and a bad night.",
-          "On VibeBridge those layers are the product: 18+ gate, text-first matching, blurred non-friend photos, silent risk scoring, one-tap block/report, and moderators who can end rooms and ban accounts. Safety features are never paywalled."
+          "On NextRando those layers are the product: 18+ gate, text-first matching, blurred non-friend photos, silent risk scoring, one-tap block/report, and moderators who can end rooms and ban accounts. Safety features are never paywalled."
         ]
       }
     ],
@@ -110,7 +110,7 @@ export const GUIDES: Guide[] = [
       {
         question: "Can strangers find my location from random chat?",
         answer:
-          "On VibeBridge partners see only the city and country you choose to show — never your exact address or IP. Video calls use relay servers for stranger matches so your IP is not exposed to the other person."
+          "On NextRando partners see only the city and country you choose to show — never your exact address or IP. Video calls use relay servers for stranger matches so your IP is not exposed to the other person."
       },
       {
         question: "Is text chat safer than video chat with strangers?",
@@ -157,10 +157,10 @@ export const GUIDES: Guide[] = [
       {
         question: "Can you actually make real friends on random chat?",
         answer:
-          "Yes, if the platform lets conversations persist. VibeBridge friend threads keep history and presence, so a good random match can become an ongoing friendship instead of disappearing on skip."
+          "Yes, if the platform lets conversations persist. NextRando friend threads keep history and presence, so a good random match can become an ongoing friendship instead of disappearing on skip."
       },
       {
-        question: "Do I need an account to make friends on VibeBridge?",
+        question: "Do I need an account to make friends on NextRando?",
         answer:
           "You can start and add friends as a guest. Creating a free account afterwards keeps your friends and history safe across browser resets."
       }
@@ -205,7 +205,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "When a stranger stops being one",
         body: [
-          "Occasionally a random chat clicks. That is the moment to add the person as a friend inside VibeBridge, so the thread survives the session — no phone number handed to a stranger, no social account exposed. Consistency across days turns a good chat into an actual friendship."
+          "Occasionally a random chat clicks. That is the moment to add the person as a friend inside NextRando, so the thread survives the session — no phone number handed to a stranger, no social account exposed. Consistency across days turns a good chat into an actual friendship."
         ]
       }
     ],

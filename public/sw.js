@@ -1,4 +1,4 @@
-/* VibeBridge service worker.
+/* NextRando service worker.
  * Strategy:
  *  - App shell (/, offline page, manifest, icons): precached on install.
  *  - Navigations: network-first, fall back to cached "/" then /offline.html.
@@ -8,10 +8,10 @@
  * Updates: bump VERSION to invalidate. A waiting worker activates when the
  * page posts { type: "SKIP_WAITING" } (ServiceWorkerRegister does this).
  */
-const VERSION = "v1";
-const SHELL_CACHE = `vibebridge-shell-${VERSION}`;
-const STATIC_CACHE = `vibebridge-static-${VERSION}`;
-const RUNTIME_CACHE = `vibebridge-runtime-${VERSION}`;
+const VERSION = "v2"; // v2 = NextRando rebrand (new shell/icons)
+const SHELL_CACHE = `nextrando-shell-${VERSION}`;
+const STATIC_CACHE = `nextrando-static-${VERSION}`;
+const RUNTIME_CACHE = `nextrando-runtime-${VERSION}`;
 const CURRENT_CACHES = [SHELL_CACHE, STATIC_CACHE, RUNTIME_CACHE];
 
 const PRECACHE_URLS = [
@@ -22,7 +22,9 @@ const PRECACHE_URLS = [
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
   "/icons/apple-touch-icon.png",
-  "/icons/icon-96.png"
+  "/icons/icon-96.png",
+  "/brand/logo-mark.svg",
+  "/brand/favicon.svg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -43,7 +45,7 @@ self.addEventListener("activate", (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key.startsWith("vibebridge-") && !CURRENT_CACHES.includes(key))
+          .filter((key) => key.startsWith("nextrando-") && !CURRENT_CACHES.includes(key))
           .map((key) => caches.delete(key))
       );
       await self.clients.claim();

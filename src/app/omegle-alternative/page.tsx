@@ -9,12 +9,12 @@ export default function Page() {
   return (
     <MarketingShell
       h1="The Omegle alternative that keeps the good conversations"
-      intro="Omegle shut down in November 2023. VibeBridge is what random chat should have become: instant matching with no sign-up, text-first conversation, filters that bind, real moderation — and friend threads, so a great stranger does not vanish when the chat ends. Adults 18+ only."
+      intro="Omegle shut down in November 2023. NextRando is what random chat should have become: instant matching with no sign-up, text-first conversation, filters that bind, real moderation — and friend threads, so a great stranger does not vanish when the chat ends. Adults 18+ only."
       sections={[
       {
             "heading": "Why people left the clones",
             "body": [
-                  "Most Omegle replacements copied the roulette and skipped the hard part: moderation. The result is bots, explicit video with no warning, and filters that exist only as decoration. VibeBridge was built the other way round \u2014 safety and conversation quality first, then speed."
+                  "Most Omegle replacements copied the roulette and skipped the hard part: moderation. The result is bots, explicit video with no warning, and filters that exist only as decoration. NextRando was built the other way round \u2014 safety and conversation quality first, then speed."
             ],
             "bullets": [
                   "18+ age gate before you ever enter the queue",
@@ -27,7 +27,7 @@ export default function Page() {
       {
             "heading": "Stranger today, friend tomorrow",
             "body": [
-                  "On Omegle every conversation was disposable by design. On VibeBridge, when a chat clicks you send a friend request and keep a persistent thread with history, voice notes, photos and calls. Guests can start instantly; a free account later keeps your friends safe across browser resets."
+                  "On Omegle every conversation was disposable by design. On NextRando, when a chat clicks you send a friend request and keep a persistent thread with history, voice notes, photos and calls. Guests can start instantly; a free account later keeps your friends safe across browser resets."
             ]
       },
       {
@@ -39,15 +39,15 @@ export default function Page() {
 ]}
       faqs={[
       {
-            "question": "Is VibeBridge affiliated with Omegle?",
-            "answer": "No. Omegle shut down in 2023; VibeBridge is an independent service. We mention Omegle only so people searching for a replacement can find a safer option."
+            "question": "Is NextRando affiliated with Omegle?",
+            "answer": "No. Omegle shut down in 2023; NextRando is an independent service. We mention Omegle only so people searching for a replacement can find a safer option."
       },
       {
             "question": "Do I need an account like on Emerald Chat?",
             "answer": "No. Start chatting as a guest in seconds. An optional free account only saves your friends and history."
       },
       {
-            "question": "Is VibeBridge free?",
+            "question": "Is NextRando free?",
             "answer": "Yes \u2014 instant chat, filters, friends, photos and video calls are free. Pro adds priority matching, bigger uploads and saved-history perks."
       }
 ]}

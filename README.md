@@ -1,7 +1,21 @@
-# VibeBridge v2 — production rebuild
+# NextRando — Hit Next. Meet someone new.
+
+Formerly VibeBridge (renamed 26 Dec 2026). Brand system: `docs/nextrando-brand.md`,
+tokens in `docs/nextrando-tokens.css`/`.json`, assets in `public/brand/`.
+
+**Canonical / domain switch:** the live URL is still https://vibebridge.onrender.com
+(Render service + GitHub repo keep the old name so deploys don't break). Canonicals,
+OG URLs, sitemap and JSON-LD all derive from `NEXT_PUBLIC_APP_URL`
+(`src/lib/seo.ts` `siteUrl()`), which falls back to the onrender URL. The locked
+domain `nextrando.chat` is **not bought yet** — never point canonicals at it before
+purchase. When it is bought: point DNS at Render, add the custom domain in Render,
+set `NEXT_PUBLIC_APP_URL=https://nextrando.chat`, redeploy, and 301 the onrender
+host to the domain.
+
+# NextRando v2 — production rebuild
 
 Full engineering-team rebuild (docs/01–14: product, architecture, security, UX,
-QA/SRE, DB scale, WhatsApp chat, Dusk Bridge design system, security audit,
+QA/SRE, DB scale, WhatsApp chat, NextRando design system, security audit,
 payments, Pakistan, admin panel, international payouts, SEO).
 CEO report: docs/00-ceo-report.md.
 
@@ -15,7 +29,7 @@ Tests: `npm test` · Load smoke: `node scripts/load-smoke.mjs http://localhost:3
 
 ---
 
-# VibeBridge
+# NextRando
 
 No-signup instant random-to-friend chat: anonymous session on load, age/gender/location
 filters with Smart Widen, skip & re-queue, friend requests with persistent threads,
@@ -100,7 +114,7 @@ npm run verify:live   # with the server running: 16 end-to-end checks (session, 
 
 ## Manual verification checklist
 
-- [ ] Open `/` — header shows VibeBridge + "Instant Session", no signup wall
+- [ ] Open `/` — header shows NextRando + "Instant Session", no signup wall
 - [ ] Two windows → Start Chat in both → matched, partner alias/region/online dot shown
 - [ ] Filters button opens modal; sidebar age/gender/country/city + Smart Widen toggle work
 - [ ] Send text both ways; typing indicator + timestamps + read status update

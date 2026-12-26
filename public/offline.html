@@ -3,49 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#6D4AFF">
-<title>You're offline — VibeBridge</title>
+<meta name="theme-color" content="#5A32F4">
+<title>You're offline — NextRando</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
     font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: #F6F5FB; color: #14122B;
+    background: #FFF8EC; color: #1B1235;
     display: flex; align-items: center; justify-content: center;
     padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
              max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
     text-align: center;
   }
   .card { max-width: 380px; width: 100%; }
-  .mark {
-    width: 84px; height: 84px; margin: 0 auto 20px; border-radius: 22px;
-    background: linear-gradient(135deg, #5A38E0, #8B6CFF);
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 12px 32px rgba(109, 74, 255, .35);
-  }
+  .mark { width: 84px; height: 84px; margin: 0 auto 20px; display: block; }
   h1 { font-size: clamp(1.4rem, 6vw, 1.8rem); margin: 0 0 8px; letter-spacing: -.02em; }
-  p { color: #5B5878; line-height: 1.55; margin: 0 0 24px; }
+  p { color: #57506E; line-height: 1.55; margin: 0 0 24px; }
   button {
     appearance: none; border: 0; cursor: pointer; width: 100%;
-    background: #6D4AFF; color: #fff; font: inherit; font-weight: 700;
+    background: #5A32F4; color: #fff; font: inherit; font-weight: 700;
     padding: 14px 20px; border-radius: 14px; min-height: 48px;
   }
   button:active { transform: scale(.98); }
-  .hint { font-size: .85rem; color: #8A87A6; margin-top: 14px; }
+  .hint { font-size: .85rem; color: #6E6785; margin-top: 14px; }
 </style>
 </head>
 <body>
   <main class="card">
-    <div class="mark" aria-hidden="true">
-      <svg width="52" height="52" viewBox="0 0 100 100" fill="none">
-        <path d="M14 62 Q50 22 86 62" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-        <path d="M12 70 H88" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="16" cy="48" r="6" fill="#0FBF8F"/>
-        <circle cx="84" cy="48" r="6" fill="#0FBF8F"/>
-      </svg>
-    </div>
+    <img class="mark" src="/brand/logo-mark.svg" alt="" aria-hidden="true" width="84" height="84">
     <h1>You're offline</h1>
-    <p>VibeBridge needs a connection to match you with someone. Check your internet and try again — we'll reconnect you automatically when you're back.</p>
+    <p>NextRando needs a connection to match you with someone. Check your internet and try again — we'll reconnect you automatically when you're back.</p>
     <button type="button" onclick="location.reload()">Try again</button>
     <p class="hint">This page is saved on your device, so it works without a connection.</p>
   </main>

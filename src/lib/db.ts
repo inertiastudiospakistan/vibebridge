@@ -19,5 +19,5 @@ export function getPrisma(): PrismaClient | null {
 }
 
 if (!hasDatabase && process.env.NODE_ENV !== "test") {
-  console.log("[vibebridge] DATABASE_URL not set — using in-memory store (local dev mode).");
+  console.log("[nextrando] DATABASE_URL not set — using in-memory store (local dev mode).");
 }

@@ -1,4 +1,6 @@
-# VibeBridge — Finance + Pricing
+# NextRando — Finance + Pricing
+
+> **Rebrand note (26 Dec 2026):** product renamed VibeBridge → **NextRando** (domain `nextrando.chat` locked, not yet bought). Historical references below updated to the new name; live URL/repo unchanged until the domain is bought.
 
 **Owner:** Pakistan-based, selling internationally in USD. **Budget:** lowest possible start (~$10/yr domain, Render free).
 **Product:** 18+ international random chat, Next roulette 1-on-1 + groups, no sign-up, disclosed AI bots, fun pack, Pro tier (demo). Live: https://vibebridge.onrender.com
@@ -79,7 +81,7 @@ Planning number used below: **keep ~80% of gross on Verotel, ~92% on Safepay**, 
 | **Yubo** | Free core (18+ since 1 Nov 2025) | **Power Pack $18.99/mo, $13.99/wk** (US reporting; some storefronts lower) | Elite $23.99/mo; Turbo $5.99 [14][18] | Visibility/boosts, filters, group livestream perks |
 | **Monkey** | Free basic | Plus **$6.99/7d or $13.99/30d**, first week discounted $4.89 [19] | Plus+ for unlimited gender filter (Plus caps at 150) [19] | Gender filter (rationed), coins, profile unlocks |
 
-**Read:** the market sells *choice* (gender/country/language preference) and *priority*, at **$5.89–$18.99/mo**, with weekly packs priced punitively ($13.99/wk Yubo, $6.99/wk Monkey) to push monthly. Gems/coins exist to obscure per-match cost — Azar deducting gems per filtered connection, including instantly-skipped ones, is exactly the pattern that generates refunds and chargebacks [17]. VibeBridge, an unknown web brand with disclosed bots, cannot price at Yubo/Azar levels and should not copy the gem economy.
+**Read:** the market sells *choice* (gender/country/language preference) and *priority*, at **$5.89–$18.99/mo**, with weekly packs priced punitively ($13.99/wk Yubo, $6.99/wk Monkey) to push monthly. Gems/coins exist to obscure per-match cost — Azar deducting gems per filtered connection, including instantly-skipped ones, is exactly the pattern that generates refunds and chargebacks [17]. NextRando, an unknown web brand with disclosed bots, cannot price at Yubo/Azar levels and should not copy the gem economy.
 
 ---
 

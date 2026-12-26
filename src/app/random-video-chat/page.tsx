@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <MarketingShell
       h1="Random video chat — text first, camera only when you both choose it"
-      intro="Most random video chat throws your face at a stranger before a single word is exchanged. VibeBridge reverses the order: you match, you talk by text, and 1:1 video starts only when both people tap for it. No sign-up, no app download, adults 18+ only."
+      intro="Most random video chat throws your face at a stranger before a single word is exchanged. NextRando reverses the order: you match, you talk by text, and 1:1 video starts only when both people tap for it. No sign-up, no app download, adults 18+ only."
       sections={[
         {
           heading: "How video chat works here",
@@ -48,14 +48,14 @@ export default function Page() {
       ]}
       faqs={[
         {
-          question: "Is random video chat on VibeBridge free?",
+          question: "Is random video chat on NextRando free?",
           answer:
             "Yes. Matching, text chat and 1:1 video calls are free. Pro is an optional upgrade for priority matching and bigger photo uploads — safety features are never paywalled."
         },
         {
           question: "Do I need an account or an app for video chat?",
           answer:
-            "No. VibeBridge runs in your browser and starts with an instant guest session. You only create a free account if you want your friends and history kept across devices."
+            "No. NextRando runs in your browser and starts with an instant guest session. You only create a free account if you want your friends and history kept across devices."
         },
         {
           question: "Can the other person see my location or IP address?",

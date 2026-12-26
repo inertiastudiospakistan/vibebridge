@@ -1,11 +1,13 @@
 # War-Room Discussion Log — real positions, disagreements, CEO decisions
 
+> **Rebrand note (26 Dec 2026):** product renamed VibeBridge → **NextRando** (domain `nextrando.chat` locked, not yet bought). Historical references below updated to the new name; live URL/repo unchanged until the domain is bought.
+
 Based on actual specialist reports 01–04 + implementer. 25 Dec 2026.
 
 ## Round 1 — Who are we?
-**Brand/SEO:** Category is brand search: OmeTV/Omegle 24.9M/mo, "talk to strangers" 823k, "random chat" 550k, "omegle alternative" 301k (Keyword Planner via Zapx, 2 Dec 2026). Don't fight head terms. Own: no-sign-up + text-first + groups/games + keep-friend + moderation + labelled AI. Warning: vibebridge.ai/.me/.dev exist, SERP polluted — rename test before spend.
+**Brand/SEO:** Category is brand search: OmeTV/Omegle 24.9M/mo, "talk to strangers" 823k, "random chat" 550k, "omegle alternative" 301k (Keyword Planner via Zapx, 2 Dec 2026). Don't fight head terms. Own: no-sign-up + text-first + groups/games + keep-friend + moderation + labelled AI. Warning: nextrando.ai/.me/.dev exist, SERP polluted — rename test before spend.
 **Social:** Agree safety-led, but keyword titles like "Omegle alternative" contaminate classifiers/trademark/ad permissions. Sell moments (poll war, RPS, passport), friendship/boredom, never dating.
-**CEO decision:** Keep name for now as "VibeBridge Chat" lockup, owner decides rename before domain purchase — that decision blocks domain/handles/links. SEO compare pages may target replacement intent with factual, non-trademark-abusing copy; social creative uses allow-list, no Omegle branding, no dating hooks.
+**CEO decision:** Keep name for now as "NextRando Chat" lockup, owner decides rename before domain purchase — that decision blocks domain/handles/links. SEO compare pages may target replacement intent with factual, non-trademark-abusing copy; social creative uses allow-list, no Omegle branding, no dating hooks.
 
 ## Round 2 — Bots: shame or armour?
 **Social:** Disclosed bots are armour — Meta/Google bar fictitious/undisclosed AI. "Beat the Bot" format.
@@ -32,4 +34,4 @@ Based on actual specialist reports 01–04 + implementer. 25 Dec 2026.
 **CEO:** UX wins on `/`; SEO copy lives on landing/compare/guide pages with internal links. Install prompt idle-only, delayed.
 
 ## Open owner decisions
-1. Keep "VibeBridge Chat" vs rename (blocks domain/handles). 2. Buy .com variant ~$11. 3. Social handles creation. 4. Processor disclosure + NTN/PSEB when monetising. 5. ES/PT localisation week 11 by geo data.
+1. Keep "NextRando Chat" vs rename (blocks domain/handles). 2. Buy .com variant ~$11. 3. Social handles creation. 4. Processor disclosure + NTN/PSEB when monetising. 5. ES/PT localisation week 11 by geo data.

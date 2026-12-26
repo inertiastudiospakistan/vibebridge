@@ -13,7 +13,7 @@ function secret(): string {
   if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_MODE !== "true") {
     throw new Error("SESSION_SECRET must be set to a random string of at least 32 characters in production");
   }
-  return value || "vibebridge-dev-only-secret-not-for-production-use";
+  return value || "nextrando-dev-only-secret-not-for-production-use";
 }
 
 function base64url(input: Buffer | string): string {

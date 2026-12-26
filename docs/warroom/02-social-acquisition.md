@@ -1,4 +1,6 @@
-# VibeBridge — Social Media + Customer Acquisition
+# NextRando — Social Media + Customer Acquisition
+
+> **Rebrand note (26 Dec 2026):** product renamed VibeBridge → **NextRando** (domain `nextrando.chat` locked, not yet bought). Historical references below updated to the new name; live URL/repo unchanged until the domain is bought.
 
 **Owner:** Social / Acquisition Director · **Date:** 25 Dec 2026 · **Live:** https://vibebridge.onrender.com
 **Product:** International 18+ random chat — 1-on-1 + group rooms (max 6), Next roulette, no sign-up, disclosed AI bots fill empty rooms, stickers/GIFs/games/polls/RPS/soundboard, installable PWA.
@@ -74,15 +76,15 @@ Scored for: zero-budget reach to international 18–34 English speakers, restric
 
 ## 3. Account setup (do once, do right)
 
-**Handle:** `@vibebridge` if available on each platform, else `@vibebridgechat` / `@tryvibebridge` — *same fallback everywhere*. Check trademark/availability before printing it anywhere; reserve on TikTok, IG, YouTube, X, Reddit (u/VibeBridge), Discord, Product Hunt, Twitch (defensive) same day. Domain email for account recovery, 2FA on everything, recovery codes in vault. One owner + one backup admin; no shared passwords in chat.
+**Handle:** `@nextrando` if available on each platform, else `@nextrandochat` / `@trynextrando` — *same fallback everywhere*. Check trademark/availability before printing it anywhere; reserve on TikTok, IG, YouTube, X, Reddit (u/NextRando), Discord, Product Hunt, Twitch (defensive) same day. Domain email for account recovery, 2FA on everything, recovery codes in vault. One owner + one backup admin; no shared passwords in chat.
 
 **Profile (all platforms, English-first):**
 - Avatar: logo mark only, legible at 32px, no face, no suggestive imagery.
-- Name field: `VibeBridge — Random Chat & Games (18+)`
+- Name field: `NextRando — Random Chat & Games (18+)`
 - Bio (TikTok 80 chars / IG 150): `18+ · Random chat + group game rooms · No sign-up · AI companions labelled · Play 👇` — adapt per platform, keep "18+" and "AI labelled" in every bio. It is policy armour.
 - Link: single landing URL with UTM per platform (`?utm_source=tiktok&utm_medium=organic&utm_campaign=launch`) → age gate → room. Never link straight past the age gate from social.
 - Category: Entertainment / Social app (not Dating) *where the category picker is descriptive* — but never misrepresent if a form asks directly whether we match strangers; honesty in permission applications (§1).
-- Pinned posts (3): (1) What is VibeBridge in 20s, (2) Safety: 18+, report/block, bots labelled, (3) Best room moment / how group rooms work.
+- Pinned posts (3): (1) What is NextRando in 20s, (2) Safety: 18+, report/block, bots labelled, (3) Best room moment / how group rooms work.
 - Playlists/series: "Room Moments", "Next Roulette", "Passport Stamps", "Poll Wars".
 - Age settings: set account/content to 18+ where the platform offers it (TikTok content settings, YouTube not-made-for-kids + channel audience, IG professional account). Accept smaller reach over under-18 exposure — legally and ethically required.
 - Accessibility: burned-in captions on every video (also sound-off viewing), alt text on images, no flashing/strobe edits.
@@ -149,7 +151,7 @@ All 9:16, 15–35s unless noted, hook text on screen frame 1, captions burned in
 | 24 | "The quietest room on the internet." | ASMR-ish chill room, stickers only | Room Moment |
 | 25 | "Send this to your 2am friend." | Share-bait moment + invite link demo | Invite loop |
 | 26 | "We built random chat without the creep." | Founder: what we banned and why | Founder |
-| 27 | "Day 30 of building VibeBridge from Pakistan." | Honest numbers, one lesson | Founder |
+| 27 | "Day 30 of building NextRando from Pakistan." | Honest numbers, one lesson | Founder |
 | 28 | "Stickers > small talk." | Sticker-only conversation that works | Room Moment |
 | 29 | "Your Next could be anyone. Literally." | Map pins lighting up (no personal data) | Next Roulette |
 | 30 | "Save this moment." | Save Moment card generated, shared to Stories | Save loop |
@@ -207,7 +209,7 @@ Large 2026 studies disagree with each other; treat times as a starting slot to t
 
 ### Reddit
 Reddit has no single self-promotion ratio in current site-wide rules: Rule 2 (abide by community rules, participate authentically, no spam/content manipulation) + Rule 5 (don't mislead about who you are) + spam policy (repeated/unsolicited actions, mass-posting repetitive content, mass DMs) + each subreddit's own rules, which bind hardest. The famous 90/10 is an old wiki rule of thumb some subs enforce as a real rule. Sources: https://agentagency.si/guides/reddit-self-promotion-rules · https://xenti.app/blog/reddit-self-promotion-rules · https://viralis.space/articles/reddit-self-promotion-rules
-**Our rules:** (1) One disclosed founder account; flair/bio says "building VibeBridge". (2) 2 weeks of genuine participation before any product mention in a sub. (3) Read sidebar/wiki every time; if self-promo is banned or thread-only, obey it. (4) Modmail permission before launch posts. (5) Post value (a poll result, a moderation lesson, a funny anonymised moment) with link only where allowed; never same text in multiple subs. (6) No sockpuppet questions, no vote rings, no DMing commenters. (7) Candidate subs to *earn* presence in (verify current rules first): r/CasualConversation, r/Needafriend (careful: vulnerable users — no pitching, ever, if allowed at all), r/language_exchange, r/InternetIsBeautiful, r/SideProject, r/alphaandbetausers, r/RoastMyStartup-style feedback subs, diaspora/language subs. **Avoid** dating/hookup/NSFW subs entirely — wrong users, policy contamination.
+**Our rules:** (1) One disclosed founder account; flair/bio says "building NextRando". (2) 2 weeks of genuine participation before any product mention in a sub. (3) Read sidebar/wiki every time; if self-promo is banned or thread-only, obey it. (4) Modmail permission before launch posts. (5) Post value (a poll result, a moderation lesson, a funny anonymised moment) with link only where allowed; never same text in multiple subs. (6) No sockpuppet questions, no vote rings, no DMing commenters. (7) Candidate subs to *earn* presence in (verify current rules first): r/CasualConversation, r/Needafriend (careful: vulnerable users — no pitching, ever, if allowed at all), r/language_exchange, r/InternetIsBeautiful, r/SideProject, r/alphaandbetausers, r/RoastMyStartup-style feedback subs, diaspora/language subs. **Avoid** dating/hookup/NSFW subs entirely — wrong users, policy contamination.
 
 ### Discord
 Own server: 18+ gate (age-role + rules channel), #announcements, #room-moments, #poll-wars, #language-exchange, #feedback, #safety. Events: Poll War Fridays, Language Night Sundays. Partner servers: only in designated promo channels, only after being a real member, only with mod permission; never mass-DM members (Discord's rules ban unsolicited bulk messages/spam; each server adds its own). Source summary: https://vantaige.io/directories-submission/guides/promote-in-communities-without-getting-banned
@@ -227,7 +229,7 @@ Disclose affiliation in the post itself ("I built this"), answer criticism witho
 **Already in product (market them):** group rooms (invite = content), Next roulette (variety = clips), passport stamps (collection = return visits), polls/RPS/soundboard (participation = comments), disclosed bots (rooms never dead), PWA/no sign-up (frictionless click from bio).
 
 **Needed — in priority order (asks to UX/product, §13):**
-1. **Save Moment card.** One tap after a good moment → branded 9:16 card (moment text/sticker, room vibe, passport stamp, "18+ · vibebridge…" + QR/short link). Consent: all room members opt in, or card contains only the saver's own content. This is loop #1; without it UGC depends on screen-recording.
+1. **Save Moment card.** One tap after a good moment → branded 9:16 card (moment text/sticker, room vibe, passport stamp, "18+ · nextrando…" + QR/short link). Consent: all room members opt in, or card contains only the saver's own content. This is loop #1; without it UGC depends on screen-recording.
 2. **Invite links with room context.** `…/r/<room>?ref=<user>` landing in that room type ("Join Ayesha's Poll War room — 4/6 in, 18+") with OG preview image. Generic homepage links don't convert; specific-room links do.
 3. **Passport share + stamp events.** Shareable passport image; limited stamps (Launch Week, Poll War Friday, 12 Countries) that can only be earned live → urgency + return.
 4. **"Bring one friend" group-room nudge.** After a good 1-on-1, prompt: "Make it a group room — invite link copied." Groups retain and invite better than 1-on-1.

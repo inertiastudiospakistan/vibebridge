@@ -92,8 +92,8 @@ export default function FunMessage({
     return message.text ? <span>{message.text}</span> : null;
   }
 
-  const cardShell = `w-[min(300px,78vw)] rounded-3xl bg-white p-4 text-[#14122B] shadow-[0_2px_10px_rgba(20,18,43,0.06),0_16px_44px_rgba(20,18,43,0.10)] ${
-    isMine ? "ring-2 ring-[#6D4AFF]/25" : "ring-1 ring-[#E3DEF5]"
+  const cardShell = `w-[min(300px,78vw)] rounded-3xl bg-white p-4 text-[#1B1235] shadow-[0_2px_10px_rgba(27,18,53,0.06),0_16px_44px_rgba(27,18,53,0.10)] ${
+    isMine ? "ring-2 ring-[#5A32F4]/25" : "ring-1 ring-[#E4DCCB]"
   }`;
 
   return (
@@ -106,13 +106,13 @@ export default function FunMessage({
           aria-label={`Sticker: ${payload.label ?? stickerById(payload.stickerId)?.label ?? "sticker"}`}
         >
           <span
-            className={`${animClass(payload.anim ?? stickerById(payload.stickerId)?.anim)} text-[76px] leading-none drop-shadow-[0_10px_18px_rgba(20,18,43,0.18)]`}
+            className={`${animClass(payload.anim ?? stickerById(payload.stickerId)?.anim)} text-[76px] leading-none drop-shadow-[0_10px_18px_rgba(27,18,53,0.18)]`}
             aria-hidden="true"
           >
             {payload.emoji ?? stickerById(payload.stickerId)?.emoji ?? "✨"}
           </span>
           {(payload.label ?? stickerById(payload.stickerId)?.label) && (
-            <figcaption className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-semibold text-[#5B5878] shadow-sm">
+            <figcaption className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-semibold text-[#57506E] shadow-sm">
               {payload.label ?? stickerById(payload.stickerId)?.label}
             </figcaption>
           )}
@@ -121,12 +121,12 @@ export default function FunMessage({
 
       {payload.kind === "gif" && (
         <figure
-          className="relative flex h-44 w-[min(300px,78vw)] flex-col items-center justify-center overflow-hidden rounded-3xl shadow-[0_16px_44px_rgba(20,18,43,0.16)]"
+          className="relative flex h-44 w-[min(300px,78vw)] flex-col items-center justify-center overflow-hidden rounded-3xl shadow-[0_16px_44px_rgba(27,18,53,0.16)]"
           style={{
             background:
               payload.gradient ??
               gifById(payload.gifId)?.gradient ??
-              "linear-gradient(135deg,#6D4AFF,#FF6B6B)",
+              "linear-gradient(135deg,#5A32F4,#4520C8)",
           }}
           aria-label={`GIF: ${payload.title ?? gifById(payload.gifId)?.title ?? ""}`}
         >
@@ -155,7 +155,7 @@ export default function FunMessage({
               if (onPlaySound) onPlaySound(id);
               else playSound(id);
             }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#6D4AFF] text-lg text-white shadow-[0_8px_20px_rgba(109,74,255,0.38)] transition-transform hover:scale-105 active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5A32F4] text-lg text-white shadow-[0_8px_20px_rgba(90,50,244,0.38)] transition-transform hover:scale-105 active:scale-95"
           >
             ▶
           </button>
@@ -164,14 +164,14 @@ export default function FunMessage({
               {payload.emoji ?? soundById(payload.soundId)?.emoji ?? "🔊"}{" "}
               {payload.label ?? soundById(payload.soundId)?.label ?? "Sound"}
             </span>
-            <span className="block text-xs text-[#5B5878]">Soundboard</span>
+            <span className="block text-xs text-[#57506E]">Soundboard</span>
           </span>
         </div>
       )}
 
       {payload.kind === "prompt" && (
         <div
-          className="w-[min(300px,78vw)] rounded-3xl bg-gradient-to-br from-[#6D4AFF] via-[#8B6CFF] to-[#FF6B6B] p-4 text-white shadow-[0_16px_44px_rgba(109,74,255,0.35)]"
+          className="w-[min(300px,78vw)] rounded-3xl bg-gradient-to-br from-[#5A32F4] via-[#4520C8] to-[#1B1235] p-4 text-white shadow-[0_16px_44px_rgba(90,50,244,0.35)]"
           aria-label={`Prompt: ${payload.text ?? ""}`}
         >
           <p className="text-[11px] font-bold tracking-widest uppercase opacity-80">
@@ -182,7 +182,7 @@ export default function FunMessage({
             <button
               type="button"
               onClick={() => onPromptAnswer?.(payload)}
-              className="min-h-[40px] flex-1 rounded-full bg-white px-3 text-sm font-bold text-[#5A38E0] transition-transform hover:scale-[1.02] active:scale-95"
+              className="min-h-[40px] flex-1 rounded-full bg-white px-3 text-sm font-bold text-[#4520C8] transition-transform hover:scale-[1.02] active:scale-95"
             >
               Answer
             </button>
@@ -237,7 +237,7 @@ function PollCard({
 
   return (
     <div className={shell} aria-label={`Poll: ${payload.question ?? ""}`}>
-      <p className="text-[11px] font-bold tracking-widest text-[#6D4AFF] uppercase">📊 Poll</p>
+      <p className="text-[11px] font-bold tracking-widest text-[#5A32F4] uppercase">📊 Poll</p>
       <p className="mt-1 text-[16px] leading-snug font-bold">{payload.question}</p>
       <div className="mt-3 flex flex-col gap-2">
         {options.map((option, i) => {
@@ -251,13 +251,13 @@ function PollCard({
               aria-label={`Vote for ${option}, ${counts[i]} votes, ${pct} percent${mine ? ", your vote" : ""}`}
               onClick={() => onVote?.(fallbackId ?? payload.pollId ?? "", i)}
               className={`relative min-h-[44px] overflow-hidden rounded-2xl text-left ring-1 transition-transform active:scale-[0.99] ${
-                mine ? "ring-2 ring-[#6D4AFF]" : "ring-[#E3DEF5] hover:ring-[#C9BFF2]"
+                mine ? "ring-2 ring-[#5A32F4]" : "ring-[#E4DCCB] hover:ring-[#B7A6FF]"
               }`}
             >
               <span
                 aria-hidden="true"
                 className={`absolute inset-y-0 left-0 transition-[width] duration-500 ${
-                  mine ? "bg-[#6D4AFF]/25" : "bg-[#EFEBFF]"
+                  mine ? "bg-[#5A32F4]/25" : "bg-[#EDE8FF]"
                 }`}
                 style={{ width: `${pct}%` }}
               />
@@ -266,7 +266,7 @@ function PollCard({
                   {mine ? "✓ " : ""}
                   {option}
                 </span>
-                <span className="shrink-0 text-xs font-bold text-[#5B5878]">
+                <span className="shrink-0 text-xs font-bold text-[#57506E]">
                   {pct}% · {counts[i]}
                 </span>
               </span>
@@ -274,7 +274,7 @@ function PollCard({
           );
         })}
       </div>
-      <p className="mt-2.5 text-xs text-[#8A87A6]">
+      <p className="mt-2.5 text-xs text-[#6E6785]">
         {total} {total === 1 ? "vote" : "votes"}
         {myVote >= 0 ? " · tap another option to change yours" : " · tap to vote"}
       </p>
@@ -321,28 +321,28 @@ function RpsCard({
 
   return (
     <div className={shell} aria-label="Rock paper scissors game">
-      <p className="text-[11px] font-bold tracking-widest text-[#FF6B6B] uppercase">
+      <p className="text-[11px] font-bold tracking-widest text-[#C81E1E] uppercase">
         🎮 Mini-game
       </p>
       <p className="mt-1 text-[16px] leading-snug font-bold">{headline}</p>
 
       {done ? (
         <div className="mt-3 flex items-stretch justify-center gap-2 text-center">
-          <div className="flex-1 rounded-2xl bg-[#F6F5FB] px-2 py-3">
+          <div className="flex-1 rounded-2xl bg-[#FFF8EC] px-2 py-3">
             <div className="text-4xl" aria-hidden="true">{rpsEmoji(myPick)}</div>
             <div className="mt-1 truncate text-xs font-bold">{me?.alias ?? "You"}</div>
-            <div className="text-[11px] text-[#5B5878] capitalize">{myPick ?? "—"}</div>
+            <div className="text-[11px] text-[#57506E] capitalize">{myPick ?? "—"}</div>
           </div>
-          <div className="flex items-center text-sm font-black text-[#8A87A6]">VS</div>
-          <div className="flex-1 rounded-2xl bg-[#F6F5FB] px-2 py-3">
+          <div className="flex items-center text-sm font-black text-[#6E6785]">VS</div>
+          <div className="flex-1 rounded-2xl bg-[#FFF8EC] px-2 py-3">
             <div className="text-4xl" aria-hidden="true">{rpsEmoji(opponent?.pick)}</div>
             <div className="mt-1 truncate text-xs font-bold">{opponent?.alias ?? "Opponent"}</div>
-            <div className="text-[11px] text-[#5B5878] capitalize">{opponent?.pick ?? "—"}</div>
+            <div className="text-[11px] text-[#57506E] capitalize">{opponent?.pick ?? "—"}</div>
           </div>
         </div>
       ) : (
         <>
-          <p className="mt-1.5 text-sm text-[#5B5878]">
+          <p className="mt-1.5 text-sm text-[#57506E]">
             {myPick
               ? `You picked ${rpsEmoji(myPick)} ${myPick}. ${opponent?.alias ?? "Your opponent"}'s pick stays hidden until you both lock in.`
               : isMine
@@ -357,7 +357,7 @@ function RpsCard({
                   type="button"
                   aria-label={`Play ${pick.label}`}
                   onClick={() => onPick?.(fallbackId ?? payload.gameId ?? "", pick.id)}
-                  className="flex min-h-[64px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#F6F5FB] ring-1 ring-[#E3DEF5] transition-all hover:bg-[#EFEBFF] hover:ring-[#6D4AFF] active:scale-95"
+                  className="flex min-h-[64px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#FFF8EC] ring-1 ring-[#E4DCCB] transition-all hover:bg-[#EDE8FF] hover:ring-[#5A32F4] active:scale-95"
                 >
                   <span className="text-3xl" aria-hidden="true">{pick.emoji}</span>
                   <span className="text-xs font-bold">{pick.label}</span>
@@ -369,7 +369,7 @@ function RpsCard({
       )}
 
       {Object.keys(score).length > 0 && (
-        <p className="mt-3 text-center text-xs font-semibold text-[#5B5878]">
+        <p className="mt-3 text-center text-xs font-semibold text-[#57506E]">
           Score:{" "}
           {Object.entries(score)
             .map(([id, n]) => `${players[id]?.alias ?? (id === myActorId ? "You" : "Opponent")} ${n}`)

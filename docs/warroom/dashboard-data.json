@@ -1,5 +1,5 @@
 {
-  "product": "VibeBridge Chat",
+  "product": "NextRando",
   "market": "International, English-first, 18+",
   "budget": "~$11/yr domain, $0 hosting start",
   "brandSentence": "No sign-up + text-first + group rooms/games + keep-the-friend + visible moderation + labelled AI, never passed off as people.",
@@ -42,7 +42,7 @@
       "round": "Who are we?",
       "speaker": "Brand/SEO",
       "role": "SEO Director",
-      "message": "Brand search is the category. Own no-sign-up, text-first, groups/games, keep-friend, moderation, labelled AI. vibebridge.ai/.me exist — rename test before spend.",
+      "message": "Brand search is the category. Own no-sign-up, text-first, groups/games, keep-friend, moderation, labelled AI. nextrando.ai/.me exist — rename test before spend.",
       "decision": ""
     },
     {
@@ -56,7 +56,7 @@
       "round": "Who are we?",
       "speaker": "CEO",
       "role": "Chair",
-      "message": "Keep VibeBridge Chat lockup pending owner rename decision. Factual compare pages yes; social creative allow-list, no Omegle branding.",
+      "message": "Keep NextRando Chat lockup pending owner rename decision. Factual compare pages yes; social creative allow-list, no Omegle branding.",
       "decision": "Owner decides rename before domain/handles/links"
     },
     {
@@ -283,10 +283,11 @@
     }
   ],
   "nextActions": [
-    "Owner: keep VibeBridge Chat vs rename",
+    "Owner: keep NextRando Chat vs rename",
     "Owner: buy .com variant ~$11.17 Cloudflare",
     "Parent: commit/push/deploy intl build",
     "Assistant: Search Console/Bing + sitemap after domain",
     "Assistant: analytics events + activation fix"
-  ]
+  ],
+  "formerly": "VibeBridge (renamed 26 Dec 2026; nextrando.chat locked, not yet bought; live at vibebridge.onrender.com)"
 }

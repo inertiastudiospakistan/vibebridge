@@ -19,11 +19,11 @@ export const DEFAULT_PLANS: PricePlan[] = [
   { id: "usd_90day", name: "Pro 90-Day Pass", currency: "USD", amountMinor: 1999, days: 90, kind: "pass", region: "INTL" }
 ];
 
-const globalPlans = globalThis as unknown as { vibebridgePlans?: PricePlan[] };
+const globalPlans = globalThis as unknown as { nextrandoPlans?: PricePlan[] };
 
 function memoryPlans(): PricePlan[] {
-  if (!globalPlans.vibebridgePlans) globalPlans.vibebridgePlans = DEFAULT_PLANS.map((p) => ({ ...p }));
-  return globalPlans.vibebridgePlans;
+  if (!globalPlans.nextrandoPlans) globalPlans.nextrandoPlans = DEFAULT_PLANS.map((p) => ({ ...p }));
+  return globalPlans.nextrandoPlans;
 }
 
 export async function listPlans(): Promise<PricePlan[]> {

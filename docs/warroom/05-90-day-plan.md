@@ -1,4 +1,6 @@
-# VibeBridge — 90-Day International Launch Plan (CEO synthesis)
+# NextRando — 90-Day International Launch Plan (CEO synthesis)
+
+> **Rebrand note (26 Dec 2026):** product renamed VibeBridge → **NextRando** (domain `nextrando.chat` locked, not yet bought). Historical references below updated to the new name; live URL/repo unchanged until the domain is bought.
 
 Budget: ~$11 domain year 1, $0 hosting start. Market: international, English-first. Owner actions = only Adil can do. Assistant actions = EVE/team.
 
@@ -8,7 +10,7 @@ Brand sentence: no sign-up + text-first + group rooms/games + keep-the-friend + 
 ## Week by week
 | Week | Focus | Assistant | Owner | Cost |
 |---|---|---|---|---|
-| 1 | Brand/domain/trust | Deploy intl build; canonical env; trust pages audit; Search Console/Bing prep; analytics events spec | Decide keep VibeBridge Chat vs rename (vibebridge.ai/.me exist — SEO doc); buy .com variant ~$11.17 Cloudflare; approve handles | ~$11 |
+| 1 | Brand/domain/trust | Deploy intl build; canonical env; trust pages audit; Search Console/Bing prep; analytics events spec | Decide keep NextRando Chat vs rename (nextrando.ai/.me exist — SEO doc); buy .com variant ~$11.17 Cloudflare; approve handles | ~$11 |
 | 2 | Foundation | DNS/Render custom domain guide+verify; sitemap submit; landing internal links; FAQ/schema verify; happy-hour schedule | DNS taps if needed; create social handles same name | $0 |
 | 3 | Content engine start | 2 SEO pieces/wk (Tue compare, Fri guide); 1 short/day scripts+edits; Reddit/Discord seeding plan permissioned | Record/post or approve clips; be present happy hours EU/Gulf 20–23 PKT | $0 |
 | 4 | Activation fix | Simplify first-60s (fewer decisions, Add Friend visible mobile, keep sheet); instrument funnel | Test on phone, verdict | $0 |

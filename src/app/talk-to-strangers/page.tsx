@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <MarketingShell
       h1="Talk to strangers online — free, anonymous, and moderated"
-      intro="Sometimes the best conversation is with someone who knows nothing about you. VibeBridge matches adults with strangers worldwide for anonymous text chat, with optional voice notes, photos and video when a conversation earns it. No sign-up to start, 18+ only."
+      intro="Sometimes the best conversation is with someone who knows nothing about you. NextRando matches adults with strangers worldwide for anonymous text chat, with optional voice notes, photos and video when a conversation earns it. No sign-up to start, 18+ only."
       sections={[
         {
           heading: "Why talking to strangers works",
@@ -38,7 +38,7 @@ export default function Page() {
         {
           heading: "Moderation is the product",
           body: [
-            "Anonymous chat only works when someone is minding the door. VibeBridge runs an 18+ age gate, silent risk scoring that restricts abusive sessions, blurred stranger photos, and human moderators working a flagged queue. The positioning is social, not sexual — and the rules are enforced, not decorative."
+            "Anonymous chat only works when someone is minding the door. NextRando runs an 18+ age gate, silent risk scoring that restricts abusive sessions, blurred stranger photos, and human moderators working a flagged queue. The positioning is social, not sexual — and the rules are enforced, not decorative."
           ]
         }
       ]}
@@ -49,7 +49,7 @@ export default function Page() {
             "To other users, yes: they see your display name, age range and any city/country you choose to show — never your email, exact location or IP address. The platform keeps safety records so abuse can be acted on."
         },
         {
-          question: "Is talking to strangers on VibeBridge free?",
+          question: "Is talking to strangers on NextRando free?",
           answer:
             "Yes, core chat is free with no account. Pro adds priority matching, exact filters and 15MB photo uploads for a $9.99 30-day pass, but nobody pays for safety."
         },

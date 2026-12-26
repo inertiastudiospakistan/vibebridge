@@ -1,4 +1,4 @@
-// Live verification against a running VibeBridge server.
+// Live verification against a running NextRando server.
 // Usage: node scripts/verify-live.mjs [baseUrl]
 import { io } from "socket.io-client";
 
@@ -25,7 +25,7 @@ check("GET /api/health", health.body.ok === true, JSON.stringify(health.body));
 
 const page = await fetch(`${base}/`);
 const html = await page.text();
-check("GET / renders VibeBridge", page.status === 200 && html.includes("VibeBridge"));
+check("GET / renders NextRando", page.status === 200 && html.includes("NextRando"));
 
 const sessionA = await json("/api/session");
 const sessionB = await json("/api/session");

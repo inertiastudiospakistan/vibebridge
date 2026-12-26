@@ -44,9 +44,9 @@ export interface LiveRegistry {
   endRoomById: (roomId: string) => boolean;
 }
 
-const globalForLive = globalThis as unknown as { vibebridgeLive?: LiveRegistry };
+const globalForLive = globalThis as unknown as { nextrandoLive?: LiveRegistry };
 export function getLiveRegistry(): LiveRegistry | null {
-  return globalForLive.vibebridgeLive ?? null;
+  return globalForLive.nextrandoLive ?? null;
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -123,7 +123,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       return true;
     }
   };
-  globalForLive.vibebridgeLive = registry;
+  globalForLive.nextrandoLive = registry;
 
   function registerRoom(room: Room, aliases: string[]) {
     registry.rooms.set(room.id, {
@@ -423,10 +423,10 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
 
   async function sendSystemLine(room: Room, text: string) {
     const message = await store.addMessage({
-      conversationId: room.conversationId, roomId: room.id, senderActorId: "vibebridge",
-      text, imageUrl: null, type: "system", senderAlias: "VibeBridge"
+      conversationId: room.conversationId, roomId: room.id, senderActorId: "nextrando",
+      text, imageUrl: null, type: "system", senderAlias: "NextRando"
     });
-    const delivered = { ...message, status: "delivered" as const, senderAlias: "VibeBridge" };
+    const delivered = { ...message, status: "delivered" as const, senderAlias: "NextRando" };
     emitRoom(room, EVENTS.chatMessage, delivered);
     observeMessage(room, delivered);
     return delivered;
@@ -438,7 +438,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     const prompt = bank[Math.floor(Math.random() * bank.length)] ?? ICEBREAKERS[0];
     if (!prompt) return;
     lastPromptId = prompt.id;
-    await sendFunMessage(room, "vibebridge", "VibeBridge", "prompt",
+    await sendFunMessage(room, "nextrando", "NextRando", "prompt",
       { kind: "prompt", promptId: prompt.id, text: prompt.text, category: prompt.category }, prompt.text);
     // Bots answer prompts in character.
     const personas = room.group ? [...room.group.bots.values()] :

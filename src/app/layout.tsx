@@ -2,6 +2,13 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { defaultMetadata, jsonLdProps, organizationJsonLd, softwareApplicationJsonLd, webSiteJsonLd } from "@/lib/seo";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
+
+// NextRando brand fonts (docs/nextrando-brand.md §5). next/font self-hosts
+// at build time; system fallbacks in globals.css cover any fetch failure
+// at runtime. display:swap so chat text never blocks on the webfont.
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-bricolage", display: "swap" });
+const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-figtree", display: "swap" });
 
 export const metadata: Metadata = {
   ...defaultMetadata,
@@ -9,22 +16,22 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "VibeBridge",
+    title: "NextRando",
     statusBarStyle: "default"
   },
   icons: {
     icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }
+      { url: "/brand/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/brand/icon-512.png", sizes: "512x512", type: "image/png" }
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }]
+    apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" }]
   }
 };
 
 export const viewport: Viewport = {
-  // Brand violet; matches manifest theme_color. (Was #080D18, a dark-theme
-  // leftover that no longer matches the light UI.)
-  themeColor: "#6D4AFF",
+  // Shuffle Violet; matches manifest theme_color.
+  themeColor: "#5A32F4",
   width: "device-width",
   initialScale: 1,
   // Let the app draw under notches/home indicator; pair with the vb-safe-*
@@ -34,7 +41,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${bricolage.variable} ${figtree.variable}`}>
       <body>
         <script {...jsonLdProps(organizationJsonLd())} />
         <script {...jsonLdProps(webSiteJsonLd())} />

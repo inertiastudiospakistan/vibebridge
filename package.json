@@ -23,7 +23,7 @@
     "typescript": "^5.8.3",
     "vitest": "^3.1.3"
   },
-  "name": "vibebridge",
+  "name": "nextrando",
   "private": true,
   "scripts": {
     "build": "prisma generate && next build",

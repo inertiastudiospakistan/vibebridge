@@ -9,12 +9,12 @@ export default function Page() {
   return (
     <MarketingShell
       h1="Make friends online — and actually keep them"
-      intro="Random chat is good at hellos and terrible at friendships. VibeBridge fixes the second half: when a conversation clicks, add them as a friend and keep a persistent thread with history, presence, voice notes and calls. Free to start, adults 18+."
+      intro="Random chat is good at hellos and terrible at friendships. NextRando fixes the second half: when a conversation clicks, add them as a friend and keep a persistent thread with history, presence, voice notes and calls. Free to start, adults 18+."
       sections={[
       {
             "heading": "From stranger to friend, without the awkward exchange",
             "body": [
-                  "No need to hand a stranger your phone number or social accounts to stay in touch. Friend requests happen inside VibeBridge; accept, and the thread persists with full history. Decline, and nothing changes. Your real identity stays yours until you choose otherwise."
+                  "No need to hand a stranger your phone number or social accounts to stay in touch. Friend requests happen inside NextRando; accept, and the thread persists with full history. Decline, and nothing changes. Your real identity stays yours until you choose otherwise."
             ],
             "bullets": [
                   "Friend requests with accept/decline, no contact details exchanged",
@@ -39,11 +39,11 @@ export default function Page() {
       faqs={[
       {
             "question": "Can online chat friends become real friends?",
-            "answer": "Yes \u2014 with persistent threads, history and calls, many VibeBridge friendships continue for months. Treat early chats lightly and let consistency do the work."
+            "answer": "Yes \u2014 with persistent threads, history and calls, many NextRando friendships continue for months. Treat early chats lightly and let consistency do the work."
       },
       {
             "question": "Do I have to share my number to keep a friend?",
-            "answer": "No. Friend threads live inside VibeBridge; sharing contact details is always your choice."
+            "answer": "No. Friend threads live inside NextRando; sharing contact details is always your choice."
       },
       {
             "question": "What if a friend becomes a problem?",

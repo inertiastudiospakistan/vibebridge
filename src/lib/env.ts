@@ -30,7 +30,7 @@ export function assertEnv(env: NodeJS.ProcessEnv = process.env): EnvReport {
   const report = checkEnv(env);
   if (!report.ok) {
     throw new Error(
-      `[vibebridge] Refusing to boot with unsafe production config:\n- ${report.problems.join("\n- ")}\n` +
+      `[nextrando] Refusing to boot with unsafe production config:\n- ${report.problems.join("\n- ")}\n` +
       "Set the variables, or ALLOW_LOCAL_MODE=true for local production-mode testing only."
     );
   }

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * "Install VibeBridge" bottom card.
+ * "Install NextRando" bottom card.
  *
  * - Chromium/Android/desktop: captures `beforeinstallprompt`, shows the card,
  *   Install button fires the native prompt.
@@ -136,11 +136,11 @@ export default function InstallPrompt() {
   return (
     <div
       role="dialog"
-      aria-label="Install VibeBridge"
+      aria-label="Install NextRando"
       className="vb-toast fixed inset-x-0 bottom-0 z-[90] flex justify-center px-3 pointer-events-none"
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
-      <div className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border border-[#E3DEF5] bg-white/95 p-3 shadow-[0_16px_48px_rgba(20,18,43,0.22)] backdrop-blur">
+      <div className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border border-[#E4DCCB] bg-white/95 p-3 shadow-[0_16px_48px_rgba(27,18,53,0.22)] backdrop-blur">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/icons/icon-192.png"
@@ -150,16 +150,16 @@ export default function InstallPrompt() {
           className="h-12 w-12 shrink-0 rounded-xl"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold leading-tight text-[#14122B]">Install VibeBridge</p>
+          <p className="text-sm font-bold leading-tight text-[#1B1235]">Install NextRando</p>
           {iosMode ? (
-            <p className="mt-0.5 text-xs leading-snug text-[#5B5878]">
-              Tap <span aria-label="Share" className="font-semibold text-[#14122B]">Share</span>
+            <p className="mt-0.5 text-xs leading-snug text-[#57506E]">
+              Tap <span aria-label="Share" className="font-semibold text-[#1B1235]">Share</span>
               {" "}then{" "}
-              <span className="font-semibold text-[#14122B]">Add to Home Screen</span> for the
+              <span className="font-semibold text-[#1B1235]">Add to Home Screen</span> for the
               full app experience.
             </p>
           ) : (
-            <p className="mt-0.5 text-xs leading-snug text-[#5B5878]">
+            <p className="mt-0.5 text-xs leading-snug text-[#57506E]">
               One tap from your home screen. Faster, full-screen, works offline.
             </p>
           )}
@@ -168,7 +168,7 @@ export default function InstallPrompt() {
           <button
             type="button"
             onClick={install}
-            className="shrink-0 rounded-xl bg-[#6D4AFF] px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(109,74,255,0.35)] hover:bg-[#5A38E0]"
+            className="shrink-0 rounded-xl bg-[#5A32F4] px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(90,50,244,0.35)] hover:bg-[#4520C8]"
           >
             Install
           </button>
@@ -177,7 +177,7 @@ export default function InstallPrompt() {
           type="button"
           onClick={dismiss}
           aria-label="Dismiss install prompt"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg leading-none text-[#8A87A6] hover:bg-[#EFEBFF] hover:text-[#14122B]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg leading-none text-[#6E6785] hover:bg-[#EDE8FF] hover:text-[#1B1235]"
         >
           ×
         </button>

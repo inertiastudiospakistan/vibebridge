@@ -6,7 +6,7 @@ import { logger } from "@/lib/logger";
 const prodBase = {
   NODE_ENV: "production",
   SESSION_SECRET: "x".repeat(48),
-  DATABASE_URL: "postgresql://u:p@db:5432/vibebridge",
+  DATABASE_URL: "postgresql://u:p@db:5432/nextrando",
   REDIS_URL: "redis://redis:6379",
   NEXT_PUBLIC_APP_URL: "https://vibebridge.onrender.com"
 } as NodeJS.ProcessEnv;

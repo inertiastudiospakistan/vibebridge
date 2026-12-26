@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 80" width="330" height="80" role="img" aria-label="NextRando">
+<title>NextRando</title>
+<g transform="translate(4,8)"><path d="M16 42 L16 60 L33 45 Z" fill="#5A32F4"/>
+<rect x="5" y="7" width="54" height="42" rx="15" fill="#5A32F4"/>
+<polyline points="23,19 33,28 23,37" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="37,19 47,28 37,37" fill="none" stroke="#C8F04B" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="82" y="54" font-family="'Bricolage Grotesque','Figtree',system-ui,sans-serif" font-size="42" font-weight="800" letter-spacing="-1.5"><tspan fill="#FFF8EC">Next</tspan><tspan fill="#B7A6FF">Rando</tspan></text>
+</svg>

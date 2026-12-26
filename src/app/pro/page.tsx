@@ -8,8 +8,8 @@ export const dynamic = "force-static";
 export default function Page() {
   return (
     <MarketingShell
-      h1="VibeBridge Pro — Invisibility, gender & location filters, priority matching"
-      intro="Free VibeBridge is the whole product. Pro is for people who chat often: jump the queue, filter precisely, send full-size photos, and keep more history. Passes in USD worldwide — $4.99 for 7 days, $9.99 for 30 days, $19.99 for 90 days. No auto-renewal."
+      h1="NextRando Pro — Invisibility, gender & location filters, priority matching"
+      intro="Free NextRando is the whole product. Pro is for people who chat often: jump the queue, filter precisely, send full-size photos, and keep more history. Passes in USD worldwide — $4.99 for 7 days, $9.99 for 30 days, $19.99 for 90 days. No auto-renewal."
       sections={[
       {
             "heading": "What Pro adds",

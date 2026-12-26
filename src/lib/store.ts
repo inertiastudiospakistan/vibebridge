@@ -1062,11 +1062,11 @@ export class PrismaStore implements Store {
   }
 }
 
-const globalForStore = globalThis as unknown as { vibebridgeStore?: Store };
+const globalForStore = globalThis as unknown as { nextrandoStore?: Store };
 
 export function getStore(): Store {
-  if (!globalForStore.vibebridgeStore) {
-    globalForStore.vibebridgeStore = hasDatabase ? new PrismaStore() : new MemoryStore();
+  if (!globalForStore.nextrandoStore) {
+    globalForStore.nextrandoStore = hasDatabase ? new PrismaStore() : new MemoryStore();
   }
-  return globalForStore.vibebridgeStore;
+  return globalForStore.nextrandoStore;
 }

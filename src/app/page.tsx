@@ -419,7 +419,7 @@ export default function HomePage() {
     const blob = new Blob([lines.join("\n")], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = "vibebridge-chat.txt"; a.click();
+    a.href = url; a.download = "nextrando-chat.txt"; a.click();
     URL.revokeObjectURL(url);
   }, [messages, actorId, partner]);
 
@@ -534,17 +534,17 @@ export default function HomePage() {
 
   if (ageBlocked) {
     return (
-      <div className="h-dvh flex items-center justify-center bg-[#F6F5FB] text-[#14122B] p-6 text-center">
+      <div className="h-dvh flex items-center justify-center bg-[#FFF8EC] text-[#1B1235] p-6 text-center">
         <div>
-          <p className="text-2xl font-bold">VibeBridge</p>
-          <p className="mt-3 text-[#5B5878]">{t.under18}</p>
+          <p className="text-2xl font-bold">NextRando</p>
+          <p className="mt-3 text-[#57506E]">{t.under18}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-dvh flex flex-col bg-[#F6F5FB] text-[#14122B]">
+    <div className="h-dvh flex flex-col bg-[#FFF8EC] text-[#1B1235]">
       <Header
         signedIn={signedIn}
         tier={tier}
@@ -560,7 +560,7 @@ export default function HomePage() {
       <div className="relative flex min-h-0 flex-1">
         {sidebarOpen && (
           <div className="fixed inset-0 z-40 lg:hidden">
-            <div className="absolute inset-0 bg-[rgba(20,18,43,0.45)]" onClick={() => setSidebarOpen(false)} aria-hidden />
+            <div className="absolute inset-0 bg-[rgba(27,18,53,0.45)]" onClick={() => setSidebarOpen(false)} aria-hidden />
             <div className="absolute inset-y-0 start-0 shadow-2xl">
               <Sidebar
                 open status={status} profile={profile} filters={filters} partner={partner}
@@ -654,81 +654,81 @@ export default function HomePage() {
           <main className="flex flex-1 items-center justify-center overflow-y-auto px-4 py-10">
             <div className="vb-rise w-full max-w-md text-center">
               <div className="relative mx-auto flex h-40 w-40 items-center justify-center" aria-hidden>
-                <span className="vb-ring absolute inset-0 rounded-full border-2 border-[#C9BFF2]" />
-                <span className="vb-ring vb-ring-2 absolute inset-0 rounded-full border-2 border-[#C9BFF2]" />
-                <span className="vb-ring vb-ring-3 absolute inset-0 rounded-full border-2 border-[#C9BFF2]" />
-                <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[linear-gradient(135deg,#5A38E0,#8B6CFF)] text-2xl font-extrabold text-white shadow-[0_14px_34px_rgba(109,74,255,0.4)]">
-                  {(profile.alias || "V").slice(0, 1).toUpperCase()}
+                <span className="vb-ring absolute inset-0 rounded-full border-2 border-[#B7A6FF]" />
+                <span className="vb-ring vb-ring-2 absolute inset-0 rounded-full border-2 border-[#B7A6FF]" />
+                <span className="vb-ring vb-ring-3 absolute inset-0 rounded-full border-2 border-[#B7A6FF]" />
+                <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[linear-gradient(135deg,#4520C8,#5A32F4)] text-2xl font-extrabold text-white shadow-[0_14px_34px_rgba(90,50,244,0.4)]">
+                  {(profile.alias || "N").slice(0, 1).toUpperCase()}
                 </span>
-                <span className="absolute end-2 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#FF6B6B,#FFB84D)] text-xs font-extrabold text-white ring-4 ring-[#F6F5FB]">?</span>
-                <span className="absolute bottom-3 start-2 flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#0FBF8F,#2EE6C8)] text-xs font-extrabold text-white ring-4 ring-[#F6F5FB]">?</span>
+                <span className="absolute end-2 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#5A32F4,#4520C8)] text-xs font-extrabold text-white ring-4 ring-[#FFF8EC]">?</span>
+                <span className="absolute bottom-3 start-2 flex h-9 w-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#0369A1,#5A32F4)] text-xs font-extrabold text-white ring-4 ring-[#FFF8EC]">?</span>
               </div>
-              <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-[#14122B]">{t.finding}</h1>
-              <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-[#5B5878]" aria-live="polite">
+              <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-[#1B1235]">{t.finding}</h1>
+              <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-[#57506E]" aria-live="polite">
                 Queue position {queuePosition || 1}
                 {filters.smartWiden && widenStage > 0
                   ? " — filters widened so you match faster."
                   : " — hang tight, this usually takes a few seconds."}
               </p>
               {showSkipSheet && lastPartner && (
-                <div className="mx-auto mt-6 max-w-sm rounded-3xl border border-[#E9E4F8] bg-white p-4 text-start shadow-[0_16px_44px_rgba(20,18,43,0.08)]">
-                  <p className="text-sm font-extrabold text-[#14122B]">That was {lastPartner.alias}. Quick tag?</p>
+                <div className="mx-auto mt-6 max-w-sm rounded-3xl border border-[#EDE3D0] bg-white p-4 text-start shadow-[0_16px_44px_rgba(27,18,53,0.08)]">
+                  <p className="text-sm font-extrabold text-[#1B1235]">That was {lastPartner.alias}. Quick tag?</p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {[["funny","Funny"],["good-listener","Good listener"],["chaos","Chaos"],["kind","Kind"]].map(([tag,label]) => (
                       <button key={tag} onClick={() => { socket?.emit(EVENTS.vibeTag, { targetActorId: lastPartner.actorId, tag }); setShowSkipSheet(false); }}
-                        className="min-h-10 rounded-full border border-[#E9E4F8] px-3 text-xs font-bold text-[#14122B]">{label}</button>
+                        className="min-h-10 rounded-full border border-[#EDE3D0] px-3 text-xs font-bold text-[#1B1235]">{label}</button>
                     ))}
                   </div>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {[["vibe-off","Vibe off"],["boring","Boring"],["bot-spam","Bot/Spam"],["creep","Creep"]].map(([reason,label]) => (
                       <button key={reason} onClick={() => { socket?.emit(EVENTS.skipReason, { targetActorId: lastPartner.actorId, reason }); setShowSkipSheet(false); }}
-                        className="min-h-10 rounded-full bg-[#FBFAFF] px-3 text-xs font-semibold text-[#5B5878] ring-1 ring-[#E9E4F8]">{label}</button>
+                        className="min-h-10 rounded-full bg-[#FFFCF4] px-3 text-xs font-semibold text-[#57506E] ring-1 ring-[#EDE3D0]">{label}</button>
                     ))}
                   </div>
                   <button onClick={() => { setShowSkipSheet(false); socket?.emit(EVENTS.undoNext, {}); }}
-                    className="mt-3 min-h-11 w-full rounded-full bg-[#14122B] text-sm font-bold text-white">Undo Next — bring them back</button>
+                    className="mt-3 min-h-11 w-full rounded-full bg-[#1B1235] text-sm font-bold text-white">Undo Next — bring them back</button>
                 </div>
               )}
               <button onClick={stopSearching}
-                className="mt-7 min-h-[52px] rounded-full border border-[#E3DEF5] bg-white px-8 font-bold text-[#14122B] shadow-sm hover:border-[#C9BFF2]">
+                className="mt-7 min-h-[52px] rounded-full border border-[#E4DCCB] bg-white px-8 font-bold text-[#1B1235] shadow-sm hover:border-[#B7A6FF]">
                 {t.stop}
               </button>
-              <p className="mt-5 text-xs font-medium text-[#8A87A6]">18+ moderated · Skip anytime · Report &amp; block in one tap</p>
+              <p className="mt-5 text-xs font-medium text-[#6E6785]">18+ moderated · Skip anytime · Report &amp; block in one tap</p>
             </div>
           </main>
         ) : (
           <main className="flex-1 overflow-y-auto">
             <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pb-16 pt-8 sm:px-6 lg:min-h-full lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:py-12">
               <section className="max-w-xl">
-                <p className="vb-rise inline-flex items-center gap-2 rounded-full border border-[#E3DEF5] bg-white px-3 py-1.5 text-xs font-bold text-[#5A38E0]">
-                  <span aria-hidden className="h-2 w-2 rounded-full bg-[#0FBF8F]" />
+                <p className="vb-rise inline-flex items-center gap-2 rounded-full border border-[#E4DCCB] bg-white px-3 py-1.5 text-xs font-bold text-[#4520C8]">
+                  <span aria-hidden className="h-2 w-2 rounded-full bg-[#067647]" />
                   Free random chat · No sign-up
                 </p>
-                <h1 className="vb-rise vb-rise-1 mt-5 text-[42px] font-extrabold leading-[1.04] tracking-tight text-[#14122B] sm:text-6xl">
-                  Someone new is one tap away.
+                <h1 className="vb-rise vb-rise-1 mt-5 text-[42px] font-extrabold leading-[1.04] tracking-tight text-[#1B1235] sm:text-6xl">
+                  Hit Next. Meet someone new.
                 </h1>
-                <p className="vb-rise vb-rise-2 mt-4 text-[17px] leading-relaxed text-[#5B5878]">
+                <p className="vb-rise vb-rise-2 mt-4 text-[17px] leading-relaxed text-[#57506E]">
                   Meet a stranger, talk like friends. Skip anytime — and when a conversation clicks, add them and keep it.
                 </p>
 
-                <div className="vb-rise vb-rise-3 mt-7 rounded-3xl border border-[#E9E4F8] bg-white p-4 shadow-[0_2px_10px_rgba(20,18,43,0.06),0_16px_44px_rgba(20,18,43,0.08)] sm:p-5">
+                <div className="vb-rise vb-rise-3 mt-7 rounded-3xl border border-[#EDE3D0] bg-white p-4 shadow-[0_2px_10px_rgba(27,18,53,0.06),0_16px_44px_rgba(27,18,53,0.08)] sm:p-5">
                   <div className="flex items-center gap-3">
-                    <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#5A38E0,#8B6CFF)] text-lg font-extrabold text-white">
-                      {(profile.alias || "V").slice(0, 1).toUpperCase()}
+                    <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#4520C8,#5A32F4)] text-lg font-extrabold text-white">
+                      {(profile.alias || "N").slice(0, 1).toUpperCase()}
                     </span>
                     <div className="min-w-0 flex-1">
                       <label className="sr-only" htmlFor="hero-alias">Display name</label>
                       <input id="hero-alias" value={profile.alias} maxLength={32}
                         onChange={(e) => setProfile({ ...profile, alias: e.target.value })}
-                        className="w-full min-w-0 bg-transparent text-[17px] font-bold text-[#14122B]" />
-                      <p className="text-xs font-medium text-[#8A87A6]">This is how strangers see you</p>
+                        className="w-full min-w-0 bg-transparent text-[17px] font-bold text-[#1B1235]" />
+                      <p className="text-xs font-medium text-[#6E6785]">This is how strangers see you</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
                       <label className="sr-only" htmlFor="hero-age">Your age</label>
                       <input id="hero-age" type="number" min={18} max={99} value={profile.age}
                         onChange={(e) => setProfile({ ...profile, age: Math.max(18, Math.min(99, Number(e.target.value) || 21)) })}
-                        className="min-h-11 w-[68px] rounded-xl border border-[#E3DEF5] bg-[#FBFAFF] px-2 text-center text-base font-semibold text-[#14122B] sm:text-sm" />
-                      <span className="text-xs font-medium text-[#8A87A6]">yrs</span>
+                        className="min-h-11 w-[68px] rounded-xl border border-[#E4DCCB] bg-[#FFFCF4] px-2 text-center text-base font-semibold text-[#1B1235] sm:text-sm" />
+                      <span className="text-xs font-medium text-[#6E6785]">yrs</span>
                     </div>
                   </div>
 
@@ -736,7 +736,7 @@ export default function HomePage() {
                     {([["ANY", "Any"], ["MALE", "Male"], ["FEMALE", "Female"], ["NON_BINARY", "Non-binary"]] as Array<[Gender, string]>).map(([value, label]) => (
                       <button key={value} onClick={() => setProfile({ ...profile, gender: value })}
                         aria-pressed={profile.gender === value}
-                        className={`min-h-11 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold sm:px-3.5 sm:text-sm ${profile.gender === value ? "bg-[#14122B] text-white" : "border border-[#E3DEF5] bg-white text-[#5B5878] hover:border-[#C9BFF2]"}`}>
+                        className={`min-h-11 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold sm:px-3.5 sm:text-sm ${profile.gender === value ? "bg-[#1B1235] text-white" : "border border-[#E4DCCB] bg-white text-[#57506E] hover:border-[#B7A6FF]"}`}>
                         {label}
                       </button>
                     ))}
@@ -745,13 +745,13 @@ export default function HomePage() {
                   <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Your mood">
                     {["", "Bored", "Gaming", "Late night", "Coffee chat", "Bold", "Deep talk"].map((mood) => (
                       <button key={mood || "none"} onClick={() => setProfile({ ...profile, mood: mood || undefined })} aria-pressed={(profile.mood ?? "") === mood}
-                        className={`min-h-9 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold ${(profile.mood ?? "") === mood ? "bg-[#EFEBFF] text-[#5A38E0] ring-1 ring-[#C9BFF2]" : "border border-[#E9E4F8] text-[#5B5878]"}`}>
+                        className={`min-h-9 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold ${(profile.mood ?? "") === mood ? "bg-[#EDE8FF] text-[#4520C8] ring-1 ring-[#B7A6FF]" : "border border-[#EDE3D0] text-[#57506E]"}`}>
                         {mood || "No mood"}
                       </button>
                     ))}
                   </div>
                   {(passport.length > 0 || quest.chats > 0) && (
-                    <p className="mt-3 text-xs font-semibold text-[#5B5878]">
+                    <p className="mt-3 text-xs font-semibold text-[#57506E]">
                       {passport.length > 0 && <>{passport.length} passport stamp{passport.length === 1 ? "" : "s"} · </>}
                       Today: {quest.chats} chats · {quest.minutes} min{quest.chats >= 5 ? " · Daily quest done" : " · 5 chats = daily quest"}
                     </p>
@@ -761,7 +761,7 @@ export default function HomePage() {
                       <label className="sr-only" htmlFor="hero-country">Country</label>
                       <select id="hero-country" value={profile.country}
                         onChange={(e) => setProfile({ ...profile, country: e.target.value })}
-                        className="min-h-11 w-full rounded-xl border border-[#E3DEF5] bg-[#FBFAFF] px-3 text-base text-[#14122B] sm:text-sm">
+                        className="min-h-11 w-full rounded-xl border border-[#E4DCCB] bg-[#FFFCF4] px-3 text-base text-[#1B1235] sm:text-sm">
                         {COUNTRIES.map((country) => (
                           <option key={country || "any"} value={country}>{country || "Anywhere"}</option>
                         ))}
@@ -771,90 +771,90 @@ export default function HomePage() {
                       <label className="sr-only" htmlFor="hero-city">City (approximate region only)</label>
                       <input id="hero-city" value={profile.city} maxLength={64} placeholder="City (optional)" list="world-cities-hero"
                         onChange={(e) => setProfile({ ...profile, city: e.target.value })}
-                        className="min-h-11 w-full rounded-xl border border-[#E3DEF5] bg-[#FBFAFF] px-3 text-base text-[#14122B] placeholder:text-[#8A87A6] sm:text-sm" />
+                        className="min-h-11 w-full rounded-xl border border-[#E4DCCB] bg-[#FFFCF4] px-3 text-base text-[#1B1235] placeholder:text-[#6E6785] sm:text-sm" />
                       <datalist id="world-cities-hero">{WORLD_CITIES.map((city) => <option key={city} value={city} />)}</datalist>
                     </div>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-3 gap-1 rounded-full border border-[#E3DEF5] bg-[#FBFAFF] p-1" role="group" aria-label="Match mode">
+                  <div className="mt-4 grid grid-cols-3 gap-1 rounded-full border border-[#E4DCCB] bg-[#FFFCF4] p-1" role="group" aria-label="Match mode">
                     {([["any", "🎲 Any"], ["solo", "💬 1-on-1"], ["rooms", "👥 Rooms"]] as Array<[QueueMode, string]>).map(([value, label]) => (
                       <button key={value} onClick={() => setQueueMode(value)} aria-pressed={queueMode === value}
-                        className={`min-h-11 whitespace-nowrap rounded-full px-2 text-sm font-bold ${queueMode === value ? "bg-[#14122B] text-white shadow" : "text-[#5B5878] hover:bg-white"}`}>
+                        className={`min-h-11 whitespace-nowrap rounded-full px-2 text-sm font-bold ${queueMode === value ? "bg-[#1B1235] text-white shadow" : "text-[#57506E] hover:bg-white"}`}>
                         {label}
                       </button>
                     ))}
                   </div>
-                  <p className="mt-2 text-center text-xs font-medium text-[#8A87A6]">
+                  <p className="mt-2 text-center text-xs font-medium text-[#6E6785]">
                     {queueMode === "any" ? "Next can land a stranger or a live group room" : queueMode === "solo" ? "Classic one-on-one random chat" : "Fall into a group room with people already talking"}
                   </p>
                   <button onClick={startChat}
-                    className="mt-3 min-h-[60px] w-full rounded-full bg-[linear-gradient(135deg,#5A38E0,#8B6CFF)] text-[17px] font-extrabold text-white shadow-[0_12px_30px_rgba(109,74,255,0.42)] hover:brightness-110">
+                    className="mt-3 min-h-[60px] w-full rounded-full bg-[linear-gradient(135deg,#4520C8,#5A32F4)] text-[17px] font-extrabold text-white shadow-[0_12px_30px_rgba(90,50,244,0.42)] hover:brightness-110">
                     {queueMode === "rooms" ? "Find a room" : t.startChat}
                   </button>
                   <button onClick={createGroup}
-                    className="mt-2 min-h-[52px] w-full rounded-full border-2 border-[#E3DEF5] bg-white text-[15px] font-extrabold text-[#14122B] hover:border-[#C9BFF2]">
+                    className="mt-2 min-h-[52px] w-full rounded-full border-2 border-[#E4DCCB] bg-white text-[15px] font-extrabold text-[#1B1235] hover:border-[#B7A6FF]">
                     👥 Create a group room
                   </button>
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <button onClick={() => setModal("filters")}
-                      className="min-h-11 whitespace-nowrap rounded-full px-2 text-sm font-bold text-[#5A38E0] hover:bg-[#F1EFFA]">
+                      className="min-h-11 whitespace-nowrap rounded-full px-2 text-sm font-bold text-[#4520C8] hover:bg-[#F5EDD8]">
                       Match preferences
                     </button>
                     <button onClick={() => setSidebarOpen(true)}
-                      className="min-h-11 whitespace-nowrap rounded-full px-2 text-sm font-semibold text-[#5B5878] hover:bg-[#F1EFFA] lg:hidden">
+                      className="min-h-11 whitespace-nowrap rounded-full px-2 text-sm font-semibold text-[#57506E] hover:bg-[#F5EDD8] lg:hidden">
                       Profile
                     </button>
-                    <span className="hidden text-xs font-medium text-[#8A87A6] sm:block">
+                    <span className="hidden text-xs font-medium text-[#6E6785] sm:block">
                       Ages {filters.minAge}–{filters.maxAge}{filters.country ? ` · ${filters.country}` : ""}
                     </span>
                   </div>
                 </div>
 
-                <ul className="vb-rise vb-rise-4 mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-semibold text-[#5B5878]">
-                  <li className="flex items-center gap-1.5"><span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E4F7F0] text-[11px] text-[#067A5B]">✓</span>18+ moderated</li>
-                  <li className="flex items-center gap-1.5"><span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E4F7F0] text-[11px] text-[#067A5B]">✓</span>No sign-up needed</li>
-                  <li className="flex items-center gap-1.5"><span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E4F7F0] text-[11px] text-[#067A5B]">✓</span>Skip anytime</li>
+                <ul className="vb-rise vb-rise-4 mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-semibold text-[#57506E]">
+                  <li className="flex items-center gap-1.5"><span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EAF7DC] text-[11px] text-[#067647]">✓</span>18+ moderated</li>
+                  <li className="flex items-center gap-1.5"><span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EAF7DC] text-[11px] text-[#067647]">✓</span>No sign-up needed</li>
+                  <li className="flex items-center gap-1.5"><span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EAF7DC] text-[11px] text-[#067647]">✓</span>Skip anytime</li>
                 </ul>
-                <p className="mt-3 text-xs leading-relaxed text-[#8A87A6]">{t.adultNotice}</p>
+                <p className="mt-3 text-xs leading-relaxed text-[#6E6785]">{t.adultNotice}</p>
               </section>
 
               <section aria-hidden className="vb-rise vb-rise-2 relative mx-auto w-full max-w-[440px] lg:max-w-none">
                 <div className="absolute -inset-6 rounded-[40px] bg-[radial-gradient(closest-side,rgba(139,108,255,0.20),transparent)]" />
-                <div className="relative rotate-[-1deg] rounded-[28px] border border-[#E9E4F8] bg-white p-4 shadow-[0_24px_60px_rgba(20,18,43,0.14)] sm:p-5">
-                  <div className="flex items-center gap-3 border-b border-[#F1EFFA] pb-3.5">
+                <div className="relative rotate-[-1deg] rounded-[28px] border border-[#EDE3D0] bg-white p-4 shadow-[0_24px_60px_rgba(27,18,53,0.14)] sm:p-5">
+                  <div className="flex items-center gap-3 border-b border-[#F5EDD8] pb-3.5">
                     <span className="relative shrink-0">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[linear-gradient(135deg,#FF6B6B,#FFB84D)] font-extrabold text-white ring-2 ring-[#FFE3E3]">A</span>
-                      <span className="absolute -bottom-0.5 -end-0.5 h-3.5 w-3.5 rounded-full bg-[#0FBF8F] ring-2 ring-white" />
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[linear-gradient(135deg,#5A32F4,#4520C8)] font-extrabold text-white ring-2 ring-[#FFE3E3]">A</span>
+                      <span className="absolute -bottom-0.5 -end-0.5 h-3.5 w-3.5 rounded-full bg-[#067647] ring-2 ring-white" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold text-[#14122B]">AmberFox24</span>
-                      <span className="block text-xs font-medium text-[#067A5B]">London · online now</span>
+                      <span className="block truncate font-bold text-[#1B1235]">AmberFox24</span>
+                      <span className="block text-xs font-medium text-[#067647]">London · online now</span>
                     </span>
-                    <span className="rounded-full bg-[#E4F7F0] px-3 py-1.5 text-xs font-bold text-[#067A5B]">Friends ✓</span>
+                    <span className="rounded-full bg-[#EAF7DC] px-3 py-1.5 text-xs font-bold text-[#067647]">Friends ✓</span>
                   </div>
                   <div className="space-y-2.5 py-4">
-                    <p className="max-w-[78%] rounded-2xl rounded-es-md border border-[#EDEAF9] bg-white px-3.5 py-2.5 text-[15px] leading-relaxed text-[#14122B] shadow-sm">Hey! First time here — where are you chatting from?</p>
-                    <p className="ms-auto w-fit max-w-[78%] rounded-2xl rounded-ee-md bg-[linear-gradient(135deg,#5A38E0,#8B6CFF)] px-3.5 py-2.5 text-[15px] leading-relaxed text-white shadow-sm">Toronto. You?</p>
-                    <p className="max-w-[78%] rounded-2xl rounded-es-md border border-[#EDEAF9] bg-white px-3.5 py-2.5 text-[15px] leading-relaxed text-[#14122B] shadow-sm">London 😊 Add me as a friend so we don&apos;t lose this chat?</p>
+                    <p className="max-w-[78%] rounded-2xl rounded-es-md border border-[#F5EDD8] bg-white px-3.5 py-2.5 text-[15px] leading-relaxed text-[#1B1235] shadow-sm">Hey! First time here — where are you chatting from?</p>
+                    <p className="ms-auto w-fit max-w-[78%] rounded-2xl rounded-ee-md bg-[linear-gradient(135deg,#4520C8,#5A32F4)] px-3.5 py-2.5 text-[15px] leading-relaxed text-white shadow-sm">Toronto. You?</p>
+                    <p className="max-w-[78%] rounded-2xl rounded-es-md border border-[#F5EDD8] bg-white px-3.5 py-2.5 text-[15px] leading-relaxed text-[#1B1235] shadow-sm">London 😊 Add me as a friend so we don&apos;t lose this chat?</p>
                     <div className="flex items-center gap-2 pt-0.5">
-                      <span className="flex items-center gap-1 rounded-full border border-[#EDEAF9] bg-[#FBFAFF] px-3 py-2">
-                        <span className="vb-dot h-1.5 w-1.5 rounded-full bg-[#8A87A6]" />
-                        <span className="vb-dot vb-dot-2 h-1.5 w-1.5 rounded-full bg-[#8A87A6]" />
-                        <span className="vb-dot vb-dot-3 h-1.5 w-1.5 rounded-full bg-[#8A87A6]" />
+                      <span className="flex items-center gap-1 rounded-full border border-[#F5EDD8] bg-[#FFFCF4] px-3 py-2">
+                        <span className="vb-dot h-1.5 w-1.5 rounded-full bg-[#6E6785]" />
+                        <span className="vb-dot vb-dot-2 h-1.5 w-1.5 rounded-full bg-[#6E6785]" />
+                        <span className="vb-dot vb-dot-3 h-1.5 w-1.5 rounded-full bg-[#6E6785]" />
                       </span>
-                      <span className="text-xs font-medium text-[#8A87A6]">typing…</span>
+                      <span className="text-xs font-medium text-[#6E6785]">typing…</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="flex h-11 flex-1 items-center rounded-full border border-[#E3DEF5] bg-[#FBFAFF] px-4 text-sm text-[#8A87A6]">Type a message…</span>
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#5A38E0,#8B6CFF)] text-white shadow-[0_8px_20px_rgba(109,74,255,0.4)]">
+                    <span className="flex h-11 flex-1 items-center rounded-full border border-[#E4DCCB] bg-[#FFFCF4] px-4 text-sm text-[#6E6785]">Type a message…</span>
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#4520C8,#5A32F4)] text-white shadow-[0_8px_20px_rgba(90,50,244,0.4)]">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 12 20 4l-4.5 16-3.2-6.8L4 12Z" fill="currentColor" /></svg>
                     </span>
                   </div>
                 </div>
-                <div className="absolute -bottom-5 start-2 flex items-center gap-2 rounded-2xl border border-[#E9E4F8] bg-white px-3.5 py-2.5 shadow-[0_16px_40px_rgba(20,18,43,0.14)] sm:-start-4">
+                <div className="absolute -bottom-5 start-2 flex items-center gap-2 rounded-2xl border border-[#EDE3D0] bg-white px-3.5 py-2.5 shadow-[0_16px_40px_rgba(27,18,53,0.14)] sm:-start-4">
                   <LogoMark size={28} />
-                  <span className="text-[13px] font-bold leading-tight text-[#14122B]">Stranger today,<br /><span className="font-semibold text-[#5B5878]">friend tomorrow</span></span>
+                  <span className="text-[13px] font-bold leading-tight text-[#1B1235]">Stranger today,<br /><span className="font-semibold text-[#57506E]">friend tomorrow</span></span>
                 </div>
               </section>
             </div>
@@ -863,26 +863,26 @@ export default function HomePage() {
       </div>
 
       {status !== "idle" && (
-        <nav aria-label="Match actions" className="flex shrink-0 items-center gap-2 border-t border-[#E9E4F8] bg-white px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 lg:hidden">
+        <nav aria-label="Match actions" className="flex shrink-0 items-center gap-2 border-t border-[#EDE3D0] bg-white px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 lg:hidden">
           <button onClick={() => setSidebarOpen(true)} aria-label={t.matchControls}
-            className="min-h-12 min-w-12 rounded-full border border-[#E3DEF5] bg-white text-base text-[#14122B]">☰</button>
+            className="min-h-12 min-w-12 rounded-full border border-[#E4DCCB] bg-white text-base text-[#1B1235]">☰</button>
           {status === "matched" ? (
-            <button onClick={skip} className="min-h-12 flex-1 rounded-full bg-[#FF6B6B] font-bold text-white shadow-[0_10px_24px_rgba(255,107,107,0.35)]">{t.skip}</button>
+            <button onClick={skip} className="min-h-12 flex-1 rounded-full bg-[#C8F04B] font-bold text-[#1B1235] shadow-[0_6px_0_#4520C8] active:translate-y-1 active:shadow-[0_2px_0_#4520C8]">{t.skip}</button>
           ) : (
             <>
-              <span className="flex-1 text-center text-sm font-semibold text-[#5B5878]" aria-live="polite">{t.finding}</span>
-              <button onClick={stopSearching} className="min-h-12 rounded-full border border-[#E3DEF5] bg-white px-5 text-sm font-bold text-[#14122B]">{t.stop}</button>
+              <span className="flex-1 text-center text-sm font-semibold text-[#57506E]" aria-live="polite">{t.finding}</span>
+              <button onClick={stopSearching} className="min-h-12 rounded-full border border-[#E4DCCB] bg-white px-5 text-sm font-bold text-[#1B1235]">{t.stop}</button>
             </>
           )}
           <button onClick={() => setModal("filters")} aria-label={t.filters}
-            className="min-h-12 rounded-full border border-[#E3DEF5] bg-white px-4 text-sm font-semibold text-[#14122B]">{t.filters}</button>
+            className="min-h-12 rounded-full border border-[#E4DCCB] bg-white px-4 text-sm font-semibold text-[#1B1235]">{t.filters}</button>
         </nav>
       )}
 
       {!partner && !group && <InstallPrompt />}
       <div aria-live="polite" className="fixed bottom-20 lg:bottom-6 start-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none px-3 w-full max-w-md">
         {toasts.map((toast) => (
-          <p key={toast.id} role="status" className="vb-toast rounded-full bg-[#14122B] px-4 py-2.5 text-center text-sm font-medium text-white shadow-2xl">
+          <p key={toast.id} role="status" className="vb-toast rounded-full bg-[#1B1235] px-4 py-2.5 text-center text-sm font-medium text-white shadow-2xl">
             {toast.text}
           </p>
         ))}

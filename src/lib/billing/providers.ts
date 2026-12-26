@@ -38,19 +38,19 @@ export interface Entitlement {
 }
 
 const globalBilling = globalThis as unknown as {
-  vibebridgePayments?: PaymentRecord[];
-  vibebridgeEntitlements?: Map<string, Entitlement>;
-  vibebridgeBillingEvents?: Set<string>;
-  vibebridgeCheckoutIdempotency?: Map<string, CheckoutResult>;
+  nextrandoPayments?: PaymentRecord[];
+  nextrandoEntitlements?: Map<string, Entitlement>;
+  nextrandoBillingEvents?: Set<string>;
+  nextrandoCheckoutIdempotency?: Map<string, CheckoutResult>;
 };
 
 function payments(): PaymentRecord[] {
-  if (!globalBilling.vibebridgePayments) globalBilling.vibebridgePayments = [];
-  return globalBilling.vibebridgePayments;
+  if (!globalBilling.nextrandoPayments) globalBilling.nextrandoPayments = [];
+  return globalBilling.nextrandoPayments;
 }
 function entitlements(): Map<string, Entitlement> {
-  if (!globalBilling.vibebridgeEntitlements) globalBilling.vibebridgeEntitlements = new Map();
-  return globalBilling.vibebridgeEntitlements;
+  if (!globalBilling.nextrandoEntitlements) globalBilling.nextrandoEntitlements = new Map();
+  return globalBilling.nextrandoEntitlements;
 }
 
 export async function recordPayment(record: PaymentRecord): Promise<void> {
@@ -143,9 +143,9 @@ export async function refreshEntitlement(actor: Actor): Promise<Entitlement> {
 /** Webhook dedupe: insert-first ledger, true = already processed. */
 export async function billingEventSeen(provider: string, eventId: string): Promise<boolean> {
   const key = `${provider}:${eventId}`;
-  if (!globalBilling.vibebridgeBillingEvents) globalBilling.vibebridgeBillingEvents = new Set();
-  if (globalBilling.vibebridgeBillingEvents.has(key)) return true;
-  globalBilling.vibebridgeBillingEvents.add(key);
+  if (!globalBilling.nextrandoBillingEvents) globalBilling.nextrandoBillingEvents = new Set();
+  if (globalBilling.nextrandoBillingEvents.has(key)) return true;
+  globalBilling.nextrandoBillingEvents.add(key);
   try {
     const store = getStore() as unknown as Record<string, unknown>;
     const recorder = store.recordBillingEvent ?? store.insertBillingEvent;
@@ -188,8 +188,8 @@ export async function createCheckout(input: {
   idempotencyKey: string;
 }): Promise<CheckoutResult> {
   const { actor, plan, provider, idempotencyKey } = input;
-  if (!globalBilling.vibebridgeCheckoutIdempotency) globalBilling.vibebridgeCheckoutIdempotency = new Map();
-  const cached = globalBilling.vibebridgeCheckoutIdempotency.get(idempotencyKey);
+  if (!globalBilling.nextrandoCheckoutIdempotency) globalBilling.nextrandoCheckoutIdempotency = new Map();
+  const cached = globalBilling.nextrandoCheckoutIdempotency.get(idempotencyKey);
   if (cached) return cached;
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
@@ -216,7 +216,7 @@ export async function createCheckout(input: {
           price_data: {
             currency: plan.currency.toLowerCase(),
             unit_amount: plan.amountMinor,
-            product_data: { name: `VibeBridge ${plan.name}` },
+            product_data: { name: `NextRando ${plan.name}` },
             ...(isSubscription
               ? { recurring: { interval: plan.days >= 365 ? "year" as const : "month" as const } }
               : {})
@@ -248,7 +248,7 @@ export async function createCheckout(input: {
       shopID: process.env.VEROTEL_SHOP_ID as string,
       priceAmount: (plan.amountMinor / 100).toFixed(2),
       priceCurrency: plan.currency,
-      description: `VibeBridge ${plan.name}`,
+      description: `NextRando ${plan.name}`,
       referenceID: `${actor.id}:${plan.id}:${idempotencyKey}`.slice(0, 64),
       successURL: successUrl,
       declineURL: cancelUrl
@@ -265,7 +265,7 @@ export async function createCheckout(input: {
     result = { mode: "verotel", checkoutUrl: `https://secure.verotel.com/startorder?${new URLSearchParams(params).toString()}` };
   }
 
-  globalBilling.vibebridgeCheckoutIdempotency.set(idempotencyKey, result);
+  globalBilling.nextrandoCheckoutIdempotency.set(idempotencyKey, result);
   return result;
 }
 

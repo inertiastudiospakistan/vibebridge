@@ -47,13 +47,13 @@ function defaultMatrix(): EntitlementMatrix {
 }
 
 const globalFlags = globalThis as unknown as {
-  vibebridgeFlags?: EntitlementMatrix;
-  vibebridgeFlagsVersion?: number;
+  nextrandoFlags?: EntitlementMatrix;
+  nextrandoFlagsVersion?: number;
 };
 
 function memoryMatrix(): EntitlementMatrix {
-  if (!globalFlags.vibebridgeFlags) globalFlags.vibebridgeFlags = defaultMatrix();
-  return globalFlags.vibebridgeFlags;
+  if (!globalFlags.nextrandoFlags) globalFlags.nextrandoFlags = defaultMatrix();
+  return globalFlags.nextrandoFlags;
 }
 
 /** Current matrix: store override (when Backend A's tables land) over memory over defaults. */
@@ -92,7 +92,7 @@ export async function getEntitlementMatrix(): Promise<{ matrix: EntitlementMatri
   for (const feature of FEATURES) {
     if (feature.safetyLocked) matrix[feature.key] = { FREE: true, PRO: true };
   }
-  return { matrix, version: globalFlags.vibebridgeFlagsVersion ?? 1 };
+  return { matrix, version: globalFlags.nextrandoFlagsVersion ?? 1 };
 }
 
 export async function setEntitlementMatrix(
@@ -120,7 +120,7 @@ export async function setEntitlementMatrix(
       memory[feature.key][tier] = value;
     }
   }
-  globalFlags.vibebridgeFlagsVersion = (globalFlags.vibebridgeFlagsVersion ?? 1) + 1;
+  globalFlags.nextrandoFlagsVersion = (globalFlags.nextrandoFlagsVersion ?? 1) + 1;
   try {
     const store = getStore() as unknown as Record<string, unknown>;
     const setter = store.setFeatureFlags ?? store.saveEntitlements ?? store.upsertFeatureFlags;

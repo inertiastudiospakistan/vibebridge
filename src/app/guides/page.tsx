@@ -14,7 +14,7 @@ export default function GuidesPage() {
         <nav aria-label="Main" className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
           <Link href="/" className="flex items-center gap-2 font-bold tracking-tight">
             <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-success" />
-            VibeBridge
+            NextRando
           </Link>
           <div className="flex-1" />
           <Link href="/" className="rounded-lg bg-gradient-to-br from-brandHover to-brand px-4 py-2 text-sm font-semibold text-white">
@@ -38,7 +38,7 @@ export default function GuidesPage() {
                 <h2 className="text-lg font-bold leading-snug">{guide.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{guide.description}</p>
                 <p className="mt-4 text-xs text-muted">
-                  VibeBridge Team · Updated {guide.dateModified}
+                  NextRando Team · Updated {guide.dateModified}
                 </p>
               </Link>
             </li>

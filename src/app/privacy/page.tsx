@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <MarketingShell
       h1="Privacy Policy"
-      intro="Last updated 24 December 2026. This policy explains what VibeBridge collects, why, how long we keep it, and the controls you have. We collect the minimum needed to run a moderated chat service — and we never sell personal data."
+      intro="Last updated 24 December 2026. This policy explains what NextRando collects, why, how long we keep it, and the controls you have. We collect the minimum needed to run a moderated chat service — and we never sell personal data."
       sections={[
       {
             "heading": "What we collect",
@@ -37,7 +37,7 @@ export default function Page() {
       {
             "heading": "Contact",
             "body": [
-                  "Privacy questions or requests: use the in-app account controls for export and deletion, or the report flow in any chat for safety concerns. If you believe a child is using VibeBridge, report it in-app immediately so moderators can act."
+                  "Privacy questions or requests: use the in-app account controls for export and deletion, or the report flow in any chat for safety concerns. If you believe a child is using NextRando, report it in-app immediately so moderators can act."
             ]
       }
 ]}

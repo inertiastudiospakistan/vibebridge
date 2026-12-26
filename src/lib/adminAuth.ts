@@ -79,14 +79,14 @@ export async function verifyAdminPassword(password: string, stored: string): Pro
 
 // ----------------------------------------------------------------- staff ---
 const globalAdmin = globalThis as unknown as {
-  vibebridgeAdmins?: Map<string, AdminUser>;
-  vibebridgeAudit?: AuditEntry[];
-  vibebridgeBootstrapHash?: Promise<string>;
+  nextrandoAdmins?: Map<string, AdminUser>;
+  nextrandoAudit?: AuditEntry[];
+  nextrandoBootstrapHash?: Promise<string>;
 };
 
 function staffMap(): Map<string, AdminUser> {
-  if (!globalAdmin.vibebridgeAdmins) globalAdmin.vibebridgeAdmins = new Map();
-  return globalAdmin.vibebridgeAdmins;
+  if (!globalAdmin.nextrandoAdmins) globalAdmin.nextrandoAdmins = new Map();
+  return globalAdmin.nextrandoAdmins;
 }
 
 export async function findAdminByEmail(email: string): Promise<AdminUser | null> {
@@ -97,14 +97,14 @@ export async function findAdminByEmail(email: string): Promise<AdminUser | null>
   const effectiveEmail = bootstrapEmail || (devFallback ? "admin@vibebridge.local" : "");
   const effectivePassword = bootstrapPassword || (devFallback ? "admin-dev-password" : "");
   if (effectiveEmail && normalized === effectiveEmail && effectivePassword) {
-    if (!globalAdmin.vibebridgeBootstrapHash) {
-      globalAdmin.vibebridgeBootstrapHash = hashAdminPassword(effectivePassword);
+    if (!globalAdmin.nextrandoBootstrapHash) {
+      globalAdmin.nextrandoBootstrapHash = hashAdminPassword(effectivePassword);
     }
     return {
       id: "admin_bootstrap",
       email: effectiveEmail,
       role: "SUPER_ADMIN",
-      passwordHash: await globalAdmin.vibebridgeBootstrapHash
+      passwordHash: await globalAdmin.nextrandoBootstrapHash
     };
   }
   const memory = staffMap().get(normalized);
@@ -142,7 +142,7 @@ export async function createStaff(input: { email: string; password: string; role
 
 // --------------------------------------------------------------- sessions --
 function adminSecret(): string {
-  const base = process.env.ADMIN_SESSION_SECRET || process.env.SESSION_SECRET || "vibebridge-dev-secret-change-in-production";
+  const base = process.env.ADMIN_SESSION_SECRET || process.env.SESSION_SECRET || "nextrando-dev-secret-change-in-production";
   // Domain-separated derivation: user tokens can never validate as admin.
   return crypto.createHmac("sha256", base).update("vibebridge-admin-session-v1").digest("hex");
 }
@@ -219,8 +219,8 @@ export interface AuditEntry {
 }
 
 function auditList(): AuditEntry[] {
-  if (!globalAdmin.vibebridgeAudit) globalAdmin.vibebridgeAudit = [];
-  return globalAdmin.vibebridgeAudit;
+  if (!globalAdmin.nextrandoAudit) globalAdmin.nextrandoAudit = [];
+  return globalAdmin.nextrandoAudit;
 }
 
 /** Append-only audit writer. Called for EVERY admin action incl. views. */
@@ -303,7 +303,7 @@ export interface LiveRoomView {
 /** Read the socket server's live registry (Backend A publishes it on
  *  globalThis). Defensive about shape; empty when absent (e.g. API-only). */
 export function liveRooms(): LiveRoomView[] {
-  const registry = (globalThis as Record<string, unknown>).__vibebridgeLive as
+  const registry = (globalThis as Record<string, unknown>).__nextrandoLive as
     | { rooms?: unknown; metrics?: unknown }
     | undefined;
   const raw = registry?.rooms;
@@ -329,7 +329,7 @@ export function liveRooms(): LiveRoomView[] {
 }
 
 export function liveMetrics(): Record<string, unknown> {
-  const registry = (globalThis as Record<string, unknown>).__vibebridgeLive as
+  const registry = (globalThis as Record<string, unknown>).__nextrandoLive as
     | { metrics?: Record<string, unknown> }
     | undefined;
   return registry?.metrics ?? {};
@@ -348,12 +348,12 @@ export interface SystemConfig {
   botCount: number;
 }
 
-const globalSystem = globalThis as unknown as { vibebridgeSystemConfig?: SystemConfig };
+const globalSystem = globalThis as unknown as { nextrandoSystemConfig?: SystemConfig };
 
 export async function getSystemConfig(): Promise<SystemConfig> {
-  if (!globalSystem.vibebridgeSystemConfig) {
+  if (!globalSystem.nextrandoSystemConfig) {
     const botEnv = envBotConfig();
-    globalSystem.vibebridgeSystemConfig = {
+    globalSystem.nextrandoSystemConfig = {
       maintenanceMode: false, queuePaused: false, announcement: "", bannedWords: [],
       botsEnabled: botEnv.enabled, botsFillDelayMs: botEnv.fillDelayMs, botCount: BOT_PERSONAS.length
     };
@@ -363,11 +363,11 @@ export async function getSystemConfig(): Promise<SystemConfig> {
     const getter = store.getSystemConfig;
     if (typeof getter === "function") {
       const row = (await (getter as (key: string) => Promise<Partial<SystemConfig> | null>).call(store, "system")) as Partial<SystemConfig> | null;
-      if (row) globalSystem.vibebridgeSystemConfig = { ...globalSystem.vibebridgeSystemConfig, ...row };
+      if (row) globalSystem.nextrandoSystemConfig = { ...globalSystem.nextrandoSystemConfig, ...row };
     }
   } catch { /* memory config stands */ }
-  globalSystem.vibebridgeSystemConfig.botCount = BOT_PERSONAS.length;
-  return globalSystem.vibebridgeSystemConfig;
+  globalSystem.nextrandoSystemConfig.botCount = BOT_PERSONAS.length;
+  return globalSystem.nextrandoSystemConfig;
 }
 
 export async function setSystemConfig(update: Partial<SystemConfig>): Promise<SystemConfig> {
@@ -384,7 +384,7 @@ export async function setSystemConfig(update: Partial<SystemConfig>): Promise<Sy
       ? Math.max(0, Math.min(120000, Math.round(update.botsFillDelayMs))) : current.botsFillDelayMs,
     botCount: BOT_PERSONAS.length
   };
-  globalSystem.vibebridgeSystemConfig = next;
+  globalSystem.nextrandoSystemConfig = next;
   try {
     const store = getStore() as unknown as Record<string, unknown>;
     const setter = store.setSystemConfig;

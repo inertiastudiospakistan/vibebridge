@@ -30,66 +30,66 @@ interface SidebarProps {
   onStealthChange: (stealth: StealthSettings) => void;
 }
 
-const inputClass = "w-full min-h-11 bg-[#FBFAFF] border border-[#E3DEF5] rounded-xl px-3 py-2 text-base sm:text-sm text-[#14122B]";
-const labelClass = "block text-xs font-semibold text-[#5B5878] mb-1.5";
-const summaryClass = "flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-bold text-[#14122B] [&::-webkit-details-marker]:hidden";
+const inputClass = "w-full min-h-11 bg-[#FFFCF4] border border-[#E4DCCB] rounded-xl px-3 py-2 text-base sm:text-sm text-[#1B1235]";
+const labelClass = "block text-xs font-semibold text-[#57506E] mb-1.5";
+const summaryClass = "flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-bold text-[#1B1235] [&::-webkit-details-marker]:hidden";
 
 export default function Sidebar(props: SidebarProps) {
   const { profile, filters, status, partner, matchKind } = props;
   const t = STRINGS[props.lang];
   return (
-    <aside aria-label={t.matchControls} className="h-full w-72 max-w-[85vw] shrink-0 space-y-4 overflow-y-auto border-e border-[#E9E4F8] bg-white p-4">
+    <aside aria-label={t.matchControls} className="h-full w-72 max-w-[85vw] shrink-0 space-y-4 overflow-y-auto border-e border-[#EDE3D0] bg-white p-4">
       <div className="flex items-center justify-between lg:hidden">
-        <span className="text-base font-bold text-[#14122B]">{t.matchControls}</span>
-        <button onClick={props.onClose} aria-label="Close" className="min-h-11 min-w-11 rounded-full bg-[#F1EFFA] text-[#5B5878]">✕</button>
+        <span className="text-base font-bold text-[#1B1235]">{t.matchControls}</span>
+        <button onClick={props.onClose} aria-label="Close" className="min-h-11 min-w-11 rounded-full bg-[#F5EDD8] text-[#57506E]">✕</button>
       </div>
 
       <section>
         {status === "matched" ? (
-          <button onClick={props.onSkip} className="min-h-[52px] w-full rounded-full bg-[#FF6B6B] py-3 font-bold text-white shadow-[0_10px_24px_rgba(255,107,107,0.35)] hover:brightness-105">
+          <button onClick={props.onSkip} className="min-h-[52px] w-full rounded-full bg-[#C8F04B] py-3 font-bold text-[#1B1235] shadow-[0_6px_0_#4520C8] active:translate-y-1 active:shadow-[0_2px_0_#4520C8] hover:brightness-105">
             {t.skip}
           </button>
         ) : status === "waiting" ? (
           <div className="space-y-2">
-            <button disabled className="w-full rounded-full bg-[#6D4AFF] py-3 font-bold text-white opacity-80">{t.finding}</button>
-            <button onClick={props.onStop} className="min-h-11 w-full rounded-full border border-[#E3DEF5] bg-white py-2 text-sm font-semibold text-[#14122B]">{t.stop}</button>
-            <p className="text-xs text-[#5B5878]">
+            <button disabled className="w-full rounded-full bg-[#5A32F4] py-3 font-bold text-white opacity-80">{t.finding}</button>
+            <button onClick={props.onStop} className="min-h-11 w-full rounded-full border border-[#E4DCCB] bg-white py-2 text-sm font-semibold text-[#1B1235]">{t.stop}</button>
+            <p className="text-xs text-[#57506E]">
               Queue position {props.queuePosition || 1}
               {filters.smartWiden && props.widenStage > 0 ? " · filters widened to find you a match faster" : ""}
             </p>
           </div>
         ) : (
-          <button onClick={props.onStart} className="min-h-[52px] w-full rounded-full bg-[linear-gradient(135deg,#5A38E0,#8B6CFF)] py-3 font-bold text-white shadow-[0_10px_26px_rgba(109,74,255,0.38)] hover:brightness-110">
+          <button onClick={props.onStart} className="min-h-[52px] w-full rounded-full bg-[linear-gradient(135deg,#4520C8,#5A32F4)] py-3 font-bold text-white shadow-[0_10px_26px_rgba(90,50,244,0.38)] hover:brightness-110">
             {t.startChat}
           </button>
         )}
-        {status !== "matched" && <p className="mt-2.5 text-[11px] leading-relaxed text-[#8A87A6]">{t.adultNotice}</p>}
+        {status !== "matched" && <p className="mt-2.5 text-[11px] leading-relaxed text-[#6E6785]">{t.adultNotice}</p>}
       </section>
 
       {partner && (
-        <section className="rounded-2xl border border-[#E9E4F8] bg-[#FBFAFF] p-3.5">
+        <section className="rounded-2xl border border-[#EDE3D0] bg-[#FFFCF4] p-3.5">
           <div className="flex items-center gap-2.5">
-            <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#FF6B6B,#FFB84D)] text-sm font-extrabold text-white">
+            <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#5A32F4,#4520C8)] text-sm font-extrabold text-white">
               {partner.alias.slice(0, 1).toUpperCase()}
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1.5">
-                <span className={`h-2 w-2 shrink-0 rounded-full ${partner.online ? "bg-[#0FBF8F]" : "bg-[#C9C4DE]"}`} />
-                <span className="truncate font-bold text-[#14122B]">{partner.alias}</span>
-                {partner.tier === "PRO" && <span className="rounded-full bg-[#FFB84D] px-1.5 py-0.5 text-[10px] font-bold text-[#2A1A02]">PRO</span>}
-                {partner.isBot && <span className="shrink-0 rounded-full bg-[#EFEBFF] px-2 py-0.5 text-[10px] font-bold text-[#5A38E0] ring-1 ring-[#D9CFFF]">✦ AI companion</span>}
+                <span className={`h-2 w-2 shrink-0 rounded-full ${partner.online ? "bg-[#067647]" : "bg-[#D8D0C0]"}`} />
+                <span className="truncate font-bold text-[#1B1235]">{partner.alias}</span>
+                {partner.tier === "PRO" && <span className="rounded-full bg-[#FDBA2D] px-1.5 py-0.5 text-[10px] font-bold text-[#1B1235]">PRO</span>}
+                {partner.isBot && <span className="shrink-0 rounded-full bg-[#EDE8FF] px-2 py-0.5 text-[10px] font-bold text-[#4520C8] ring-1 ring-[#D9CFFF]">✦ AI companion</span>}
               </span>
-              <span className="block truncate text-xs text-[#5B5878]">
+              <span className="block truncate text-xs text-[#57506E]">
                 {[partner.city, partner.country].filter(Boolean).join(", ") || "Somewhere"} · {partner.age}
               </span>
             </span>
           </div>
-          <p className="mt-2 text-[11px] font-medium text-[#8A87A6]">{matchKind === "friend" ? "Friend thread" : matchKind === "group" ? "Group room" : "Ephemeral match"}</p>
+          <p className="mt-2 text-[11px] font-medium text-[#6E6785]">{matchKind === "friend" ? "Friend thread" : matchKind === "group" ? "Group room" : "Ephemeral match"}</p>
         </section>
       )}
 
-      <details className="rounded-2xl border border-[#E9E4F8] px-3.5 py-1" open={status !== "matched"}>
-        <summary className={summaryClass}>Your profile <span aria-hidden className="text-[#8A87A6]">⌄</span></summary>
+      <details className="rounded-2xl border border-[#EDE3D0] px-3.5 py-1" open={status !== "matched"}>
+        <summary className={summaryClass}>Your profile <span aria-hidden className="text-[#6E6785]">⌄</span></summary>
         <div className="space-y-3 pb-3.5">
           <div>
             <label className={labelClass} htmlFor="sb-alias">Display name</label>
@@ -128,8 +128,8 @@ export default function Sidebar(props: SidebarProps) {
         </div>
       </details>
 
-      <details className="rounded-2xl border border-[#E9E4F8] px-3.5 py-1">
-        <summary className={summaryClass}>Match preferences <span aria-hidden className="text-[#8A87A6]">⌄</span></summary>
+      <details className="rounded-2xl border border-[#EDE3D0] px-3.5 py-1">
+        <summary className={summaryClass}>Match preferences <span aria-hidden className="text-[#6E6785]">⌄</span></summary>
         <div className="space-y-3 pb-3.5">
           <div className="grid grid-cols-2 gap-2">
             <div>
@@ -152,7 +152,7 @@ export default function Sidebar(props: SidebarProps) {
               <option value="FEMALE">Female</option>
               <option value="NON_BINARY">Non-binary</option>
             </select>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-[#8A87A6]">
+            <p className="mt-1.5 text-[11px] leading-relaxed text-[#6E6785]">
               {props.tier === "PRO" ? "Pro: unlimited gender filtering."
                 : props.genderTrialRemaining > 0 ? "1 free gender-filtered match today · Pro = unlimited."
                 : "Free gender match used today · Pro = unlimited."}
@@ -167,7 +167,7 @@ export default function Sidebar(props: SidebarProps) {
               ))}
             </select>
           </div>
-          <p className="-mt-1 text-[11px] leading-relaxed text-[#8A87A6]">
+          <p className="-mt-1 text-[11px] leading-relaxed text-[#6E6785]">
             {props.tier === "PRO" ? "Pro: unlimited location filtering."
               : props.locationTrialRemaining > 0 ? "1 free location-filtered match today · Pro = unlimited."
               : "Free location match used today · Pro = unlimited."}
@@ -177,23 +177,23 @@ export default function Sidebar(props: SidebarProps) {
             <input id="sb-filter-city" className={inputClass} value={filters.city} maxLength={64} placeholder="Any city" list="world-cities"
               onChange={(e) => props.onFiltersChange({ ...filters, city: e.target.value })} />
           </div>
-          <label className="flex items-center justify-between gap-3 text-sm font-medium text-[#14122B]">
+          <label className="flex items-center justify-between gap-3 text-sm font-medium text-[#1B1235]">
             <span>Smart Widen
-              <span className="block text-xs font-normal text-[#5B5878]">Widen narrow filters if the queue is quiet</span>
+              <span className="block text-xs font-normal text-[#57506E]">Widen narrow filters if the queue is quiet</span>
             </span>
-            <input type="checkbox" checked={filters.smartWiden} className="h-5 w-5 shrink-0 accent-[#6D4AFF]"
+            <input type="checkbox" checked={filters.smartWiden} className="h-5 w-5 shrink-0 accent-[#5A32F4]"
               onChange={(e) => props.onFiltersChange({ ...filters, smartWiden: e.target.checked })} />
           </label>
         </div>
       </details>
 
-      <details className="rounded-2xl border border-[#E9E4F8] px-3.5 py-1">
+      <details className="rounded-2xl border border-[#EDE3D0] px-3.5 py-1">
         <summary className={summaryClass}>
-          <span>🫥 Invisibility <span className="ms-1 rounded-full bg-[#FFB84D] px-1.5 py-0.5 text-[10px] font-bold text-[#2A1A02]">PRO</span></span>
-          <span aria-hidden className="text-[#8A87A6]">⌄</span>
+          <span>🫥 Invisibility <span className="ms-1 rounded-full bg-[#FDBA2D] px-1.5 py-0.5 text-[10px] font-bold text-[#1B1235]">PRO</span></span>
+          <span aria-hidden className="text-[#6E6785]">⌄</span>
         </summary>
         <div className="space-y-1 pb-3.5">
-          <p className="pb-1 text-[11px] leading-relaxed text-[#8A87A6]">Stealth Mode hides your signals from other people — never from moderation, reports or blocks.</p>
+          <p className="pb-1 text-[11px] leading-relaxed text-[#6E6785]">Stealth Mode hides your signals from other people — never from moderation, reports or blocks.</p>
           {([
             ["hideOnline", "Hide online status", "Others see “recently”, no green dot"],
             ["hideTyping", "Hide typing", "No typing indicator or preview"],
@@ -206,20 +206,20 @@ export default function Sidebar(props: SidebarProps) {
             const stealth = profile.stealth ?? DEFAULT_STEALTH;
             const locked = props.tier !== "PRO";
             return (
-              <label key={key} className="flex min-h-11 items-center justify-between gap-3 text-sm font-medium text-[#14122B]">
+              <label key={key} className="flex min-h-11 items-center justify-between gap-3 text-sm font-medium text-[#1B1235]">
                 <span>{locked ? "🔒 " : ""}{label}
-                  <span className="block text-xs font-normal text-[#5B5878]">{hint}</span>
+                  <span className="block text-xs font-normal text-[#57506E]">{hint}</span>
                 </span>
                 <input type="checkbox" checked={!locked && stealth[key]} disabled={locked}
                   aria-label={label}
-                  className="h-5 w-5 shrink-0 accent-[#6D4AFF] disabled:opacity-40"
+                  className="h-5 w-5 shrink-0 accent-[#5A32F4] disabled:opacity-40"
                   onChange={(e) => props.onStealthChange({ ...stealth, [key]: e.target.checked })} />
               </label>
             );
           })}
-          <p className="pt-1 text-[11px] text-[#8A87A6]">Still counted honestly in room members — no fake-empty rooms.</p>
+          <p className="pt-1 text-[11px] text-[#6E6785]">Still counted honestly in room members — no fake-empty rooms.</p>
           {props.tier !== "PRO" && (
-            <button onClick={props.onPro} className="mt-2 min-h-11 w-full rounded-full bg-[#FFB84D] font-extrabold text-[#2A1A02] shadow-[0_8px_20px_rgba(255,184,77,0.4)]">
+            <button onClick={props.onPro} className="mt-2 min-h-11 w-full rounded-full bg-[#FDBA2D] font-extrabold text-[#1B1235] shadow-[0_8px_20px_rgba(255,184,77,0.4)]">
               Unlock with Pro
             </button>
           )}
@@ -227,9 +227,9 @@ export default function Sidebar(props: SidebarProps) {
       </details>
 
       <datalist id="world-cities">{WORLD_CITIES.map((city) => <option key={city} value={city} />)}</datalist>
-      <label className="flex items-center justify-between gap-3 rounded-2xl border border-[#E9E4F8] px-3.5 py-3 text-sm font-medium text-[#14122B]">
-        <span>{t.dataSaver}<span className="block text-xs font-normal text-[#5B5878]">Tap-to-load photos, audio-first calls</span></span>
-        <input type="checkbox" checked={props.dataSaver} onChange={(e) => props.onDataSaverChange(e.target.checked)} className="h-5 w-5 shrink-0 accent-[#0FBF8F]" aria-label={t.dataSaver} />
+      <label className="flex items-center justify-between gap-3 rounded-2xl border border-[#EDE3D0] px-3.5 py-3 text-sm font-medium text-[#1B1235]">
+        <span>{t.dataSaver}<span className="block text-xs font-normal text-[#57506E]">Tap-to-load photos, audio-first calls</span></span>
+        <input type="checkbox" checked={props.dataSaver} onChange={(e) => props.onDataSaverChange(e.target.checked)} className="h-5 w-5 shrink-0 accent-[#067647]" aria-label={t.dataSaver} />
       </label>
     </aside>
   );

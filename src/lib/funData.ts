@@ -1,4 +1,4 @@
-// VibeBridge fun layer data: emojis, stickers, built-in animated GIF-style
+// NextRando fun layer data: emojis, stickers, built-in animated GIF-style
 // tiles, soundboard definitions, icebreakers, polls and mini-games.
 //
 // Honest note: the "GIFs" here are built-in animated tiles (a big animated

@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_MODE !== "true") {
       return NextResponse.json({ error: "Demo sign-in is disabled in production." }, { status: 403 });
     }
-    const email = `demo-${Date.now()}@vibebridge.local`;
+    const email = `demo-${Date.now()}@nextrando.local`;
     const actor = await store.createUser({
       id: current?.kind === "anon" ? current.id : undefined,
       email,

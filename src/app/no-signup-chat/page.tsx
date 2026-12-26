@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <MarketingShell
       h1="Random chat with no sign-up. Just start talking."
-      intro="No account, no email, no app download, no camera permission ambush. Open VibeBridge, confirm you are 18+, set your filters if you like, and you are talking to a stranger in seconds. Sign up later only if you want to keep your friends."
+      intro="No account, no email, no app download, no camera permission ambush. Open NextRando, confirm you are 18+, set your filters if you like, and you are talking to a stranger in seconds. Sign up later only if you want to keep your friends."
       sections={[
       {
             "heading": "How no-sign-up chat works here",

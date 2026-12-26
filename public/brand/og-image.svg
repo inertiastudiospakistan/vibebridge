@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="NextRando">
+<title>NextRando</title>
+<rect width="1200" height="630" fill="#FFF8EC"/>
+<circle cx="1055" cy="95" r="215" fill="#5A32F4"/>
+<circle cx="1055" cy="95" r="150" fill="#4520C8"/>
+<circle cx="1115" cy="520" r="26" fill="#C8F04B"/><circle cx="1010" cy="455" r="16" fill="#35B6E8"/>
+<circle cx="650" cy="92" r="12" fill="#FF6B5E"/><rect x="720" y="500" width="34" height="12" rx="6" fill="#C8F04B" transform="rotate(-24 737 506)"/>
+<rect x="60" y="120" width="34" height="12" rx="6" fill="#FF6B5E" transform="rotate(20 77 126)"/>
+<g transform="translate(72,64) scale(1.55)"><path d="M16 42 L16 60 L33 45 Z" fill="#5A32F4"/>
+<rect x="5" y="7" width="54" height="42" rx="15" fill="#5A32F4"/>
+<polyline points="23,19 33,28 23,37" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="37,19 47,28 37,37" fill="none" stroke="#C8F04B" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="190" y="128" font-family="'Bricolage Grotesque','Figtree',system-ui,sans-serif" font-size="54" font-weight="800" letter-spacing="-1.5"><tspan fill="#1B1235">Next</tspan><tspan fill="#5A32F4">Rando</tspan></text>
+<text x="72" y="292" font-family="'Bricolage Grotesque','Figtree',system-ui,sans-serif" font-size="92" font-weight="800" letter-spacing="-2" fill="#1B1235">Hit Next.</text>
+<text x="72" y="392" font-family="'Bricolage Grotesque','Figtree',system-ui,sans-serif" font-size="92" font-weight="800" letter-spacing="-2" fill="#5A32F4">Meet someone new.</text>
+<text x="74" y="456" font-family="'Figtree',system-ui,sans-serif" font-size="34" font-weight="600" fill="#57506E">Random chat with people around the world. No sign-up.</text>
+<g font-family="'Figtree',system-ui,sans-serif" font-size="26" font-weight="700">
+<rect x="72" y="498" width="196" height="52" rx="26" fill="#C8F04B"/><text x="104" y="533" fill="#1B1235">18+ only</text>
+<rect x="288" y="498" width="330" height="52" rx="26" fill="#1B1235"/><text x="332" y="533" fill="#FFF8EC">Text · Voice · Video</text>
+<rect x="638" y="498" width="300" height="52" rx="26" fill="none" stroke="#5A32F4" stroke-width="3"/><text x="688" y="533" fill="#5A32F4">AI always labelled</text>
+</g>
+</svg>

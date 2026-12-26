@@ -1,14 +1,16 @@
-# VibeBridge — UX Enhancement + Customer Retention Plan
+# NextRando — UX Enhancement + Customer Retention Plan
+
+> **Rebrand note (26 Dec 2026):** product renamed VibeBridge → **NextRando** (domain `nextrando.chat` locked, not yet bought). Historical references below updated to the new name; live URL/repo unchanged until the domain is bought.
 
 **Role:** UX Enhancement + Customer Retention director
-**Product audited:** live build / repo at `~/workspace/vibebridge` — `src/app/page.tsx`, `src/components/{Header,Sidebar,ChatStage,Modals,FunPicker,InstallPrompt,i18n}.tsx/ts`, `src/lib/{bots,funData,types}.ts`, `src/server/socketServer.ts`, `public/sw.js`, `src/app/manifest.ts`, `src/app/globals.css`
+**Product audited:** live build / repo at `~/workspace/nextrando` — `src/app/page.tsx`, `src/components/{Header,Sidebar,ChatStage,Modals,FunPicker,InstallPrompt,i18n}.tsx/ts`, `src/lib/{bots,funData,types}.ts`, `src/server/socketServer.ts`, `public/sw.js`, `src/app/manifest.ts`, `src/app/globals.css`
 **Audience:** international, English-first, 18+. **Budget:** near-zero. **No code changed by this document** — §11 is the implementer list, split MUST-NOW / LATER.
 
 ---
 
 ## 0. Verdict in one page
 
-VibeBridge does not have a features problem. It has a **sequence** problem and a **memory** problem.
+NextRando does not have a features problem. It has a **sequence** problem and a **memory** problem.
 
 1. **Sequence:** a first-time visitor meets, in order, an age-gate modal over a blurred hero, then a form with alias + age + gender (4 chips) + mood (7 chips) + country + city + 3 match modes + two competing CTAs (Start Chat / Create a group room) + Match preferences, plus a header with Sign in / Go Pro / Friends, plus a PWA install card 2.5s after load. The product promise is "someone new is one tap away." The first screen asks for ~10 decisions before that tap. Every decision that is not required to produce a first good conversation is activation tax.
 2. **Memory:** the things that could bring a user back — friends, saved groups, passport, daily quest — are either buried (Add Friend is hidden on mobile, `hidden sm:block` in `ChatStage.tsx`; it lives only in the ⋮ menu), ephemeral (Save squad closes the door and befriends members, but there is no saved-groups list to return to), or localStorage-only (passport + quest in `page.tsx`, wiped by a browser reset, invisible until already earned). There is no unread count, no last-message preview in the Friends drawer, no streak, no notification path at all (service worker has no `push` handler), and no analytics events anywhere in `src/` — so today we cannot even measure the funnel we need to fix. Admin metrics are live-only: online, in-queue, matches/min, messages/min, open reports.
@@ -352,7 +354,7 @@ Already present: aria labels on icon buttons, `role=log` message list, live regi
 
 Must-now fixes:
 - Small targets: mood chips (`min-h-9`), skip-sheet tags (`min-h-10`), kick-vote (`min-h-8`), message-action chevron (36px) → ≥44px hit area (visual can stay small).
-- Contrast: faint text `#8A87A6` on white at 11–12px (timestamps, hints, trust copy) is below WCAG AA for small text — darken to at least `#6E6A8F`-equivalent and verify; online/offline and read-tick states must not be colour-only (add text/shape: already sr-only for presence — add visible "online" text in partner header, which exists; keep it).
+- Contrast: faint text `#6E6785` on white at 11–12px (timestamps, hints, trust copy) is below WCAG AA for small text — darken to at least `#6E6A8F`-equivalent and verify; online/offline and read-tick states must not be colour-only (add text/shape: already sr-only for presence — add visible "online" text in partner header, which exists; keep it).
 - Emoji-only controls (`+`, 😊, 🎙, ⋮, ⌕) have aria-labels — good — but need visible text labels for cognitive accessibility at first use (the `+` especially: label it "Games & more" in a first-run hint).
 - Focus management on match/Next: move focus to composer (desktop) or partner heading (mobile) and announce partner + AI status via live region; after skip sheet, return focus to waiting heading.
 - Doodle canvas: keyboard alternative (preset sticker/text) and alt text on sent doodles; voice notes: no transcript today — note as known gap, offer "voice note, 12s" label (partially present) and never make voice the only path.
@@ -440,4 +442,4 @@ Flagging now so the warroom argues once, with data:
 - Report-rate comparable: ~1.3 reports per 1,000 random chats, automated-moderation breakdown — https://ome.gg/blog/how-automated-moderation-works
 - Category expectations (connect speed, bot/fake-profile churn, paid-filter complaints): https://omezy.io ; https://heyloop.prizenlabs.com/blog/omegle-alternatives-2026-what-to-look-for ; connection-time/real-user testing across random-chat sites — https://theholtreport.com/article/i-tested-31-random-chat-sites-brutal-truth-2026 (single-tester methodology; used directionally only)
 
-*All target ranges in §9.2 are planning ranges to re-baseline after two weeks of instrumented traffic. No current VibeBridge funnel numbers exist to report — building that measurement is MUST-NOW item 1.*
+*All target ranges in §9.2 are planning ranges to re-baseline after two weeks of instrumented traffic. No current NextRando funnel numbers exist to report — building that measurement is MUST-NOW item 1.*

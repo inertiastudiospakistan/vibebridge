@@ -41,7 +41,7 @@ describe("pageMetadata", () => {
   it("builds canonical, OG, Twitter and indexable robots", () => {
     const meta = pageMetadata({ path: "/safety" });
     expect(meta.alternates?.canonical).toBe(absoluteUrl("/safety"));
-    expect(meta.openGraph?.title).toContain("VibeBridge");
+    expect(meta.openGraph?.title).toContain("NextRando");
     expect((meta.twitter as { card?: string } | null)?.card).toBe("summary_large_image");
     expect(meta.robots).toMatchObject({ index: true, follow: true });
   });

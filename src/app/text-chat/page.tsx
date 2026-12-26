@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <MarketingShell
       h1="Anonymous text chat with strangers — no camera, no pressure"
-      intro="Video-first roulette forces your face into every hello. VibeBridge starts with text: judge the conversation first, share photos or voice notes when you are comfortable, and move to video only by mutual choice. It also works beautifully on slow connections."
+      intro="Video-first roulette forces your face into every hello. NextRando starts with text: judge the conversation first, share photos or voice notes when you are comfortable, and move to video only by mutual choice. It also works beautifully on slow connections."
       sections={[
       {
             "heading": "Why text-first is safer and better",

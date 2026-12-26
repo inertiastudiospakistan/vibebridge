@@ -3,25 +3,37 @@
 @tailwind utilities;
 
 :root {
-  --canvas: #F6F5FB;
+  --canvas: #FFF8EC;
   --panel: #FFFFFF;
   --surface: #FFFFFF;
-  --raised: #EFEBFF;
-  --border: #E3DEF5;
-  --border-strong: #C9BFF2;
-  --ink: #14122B;
-  --muted: #5B5878;
-  --faint: #8A87A6;
-  --brand: #6D4AFF;
-  --brand-deep: #5A38E0;
-  --brand-blue: #8B6CFF;
-  --accent: #0FBF8F;
-  --accent-ink: #03251B;
-  --danger: #D92D20;
-  --danger-fill: #E5484D;
-  --warning: #FFB84D;
-  --warning-ink: #2A1A02;
-  --focus: #6D4AFF;
+  --raised: #EDE8FF;
+  --border: #E4DCCB;
+  --border-strong: #8A8171;
+  --ink: #1B1235;
+  --muted: #57506E;
+  --faint: #6E6785;
+  --brand: #5A32F4;
+  --brand-deep: #4520C8;
+  --brand-blue: #5A32F4;
+  --accent: #C8F04B;
+  --lime: #C8F04B;
+  --lime-deep: #3F6212;
+  --sky: #35B6E8;
+  --sky-deep: #0369A1;
+  --coral: #FF6B5E;
+  --success: #067647;
+  --accent-ink: #1B1235;
+  --danger: #C81E1E;
+  --danger-fill: #C81E1E;
+  --warning: #FDBA2D;
+  --warning-ink: #1B1235;
+  --focus: #5A32F4;
+}
+
+/* NextRando display type: Bricolage Grotesque for headings/wordmark. */
+h1, h2, h3, .font-display {
+  font-family: var(--font-bricolage), "Bricolage Grotesque", var(--font-figtree), system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 html, body {
@@ -33,7 +45,7 @@ html, body {
 }
 
 body {
-  font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-figtree), "Figtree", system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -46,7 +58,7 @@ body {
 
 input, select, textarea { outline: none; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
-input:focus, select:focus, textarea:focus { border-color: var(--brand) !important; box-shadow: 0 0 0 3px rgba(109, 74, 255, 0.18); }
+input:focus, select:focus, textarea:focus { border-color: var(--brand) !important; box-shadow: 0 0 0 3px rgba(90, 50, 244, 0.18); }
 
 button { transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease, opacity 140ms ease, box-shadow 140ms ease; }
 button:active:not(:disabled) { transform: scale(0.98); }
@@ -56,12 +68,12 @@ button:active:not(:disabled) { transform: scale(0.98); }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 
-video { background: #14122B; }
+video { background: #1B1235; }
 
 /* soft dotted chat canvas */
 .vb-chat-bg {
-  background-color: #F6F5FB;
-  background-image: radial-gradient(#E0D9F7 1px, transparent 1px);
+  background-color: #FFF8EC;
+  background-image: radial-gradient(#E8DCC0 1px, transparent 1px);
   background-size: 22px 22px;
 }
 

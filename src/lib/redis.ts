@@ -58,30 +58,30 @@ class RedisKv implements KvStore {
   async smembers(key: string) { return this.redis.smembers(key); }
 }
 
-const globalForKv = globalThis as unknown as { vibebridgeKv?: KvStore; vibebridgeKvMode?: string };
+const globalForKv = globalThis as unknown as { nextrandoKv?: KvStore; nextrandoKvMode?: string };
 
 export function getKv(): KvStore {
-  if (globalForKv.vibebridgeKv) return globalForKv.vibebridgeKv;
+  if (globalForKv.nextrandoKv) return globalForKv.nextrandoKv;
   if (process.env.REDIS_URL) {
     const redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 2, enableOfflineQueue: false });
-    redis.on("error", (err) => console.error("[vibebridge] Redis error:", err.message));
-    globalForKv.vibebridgeKv = new RedisKv(redis);
-    globalForKv.vibebridgeKvMode = "redis";
-    console.log("[vibebridge] Redis connected for queue/risk state.");
+    redis.on("error", (err) => console.error("[nextrando] Redis error:", err.message));
+    globalForKv.nextrandoKv = new RedisKv(redis);
+    globalForKv.nextrandoKvMode = "redis";
+    console.log("[nextrando] Redis connected for queue/risk state.");
   } else {
-    globalForKv.vibebridgeKv = new MemoryKv();
-    globalForKv.vibebridgeKvMode = "memory";
+    globalForKv.nextrandoKv = new MemoryKv();
+    globalForKv.nextrandoKvMode = "memory";
     if (process.env.NODE_ENV !== "test") {
-      console.log("[vibebridge] REDIS_URL not set — using in-memory queue/risk fallback (local dev only).");
+      console.log("[nextrando] REDIS_URL not set — using in-memory queue/risk fallback (local dev only).");
     }
   }
-  return globalForKv.vibebridgeKv;
+  return globalForKv.nextrandoKv;
 }
 
 export function kvMode(): string {
   getKv();
-  return globalForKv.vibebridgeKvMode ?? "memory";
+  return globalForKv.nextrandoKvMode ?? "memory";
 }
 
-export const riskKey = (actorId: string) => `vibebridge:risk:${actorId}`;
-export const queueKey = "vibebridge:queue:waiting-actors";
+export const riskKey = (actorId: string) => `nextrando:risk:${actorId}`;
+export const queueKey = "nextrando:queue:waiting-actors";
