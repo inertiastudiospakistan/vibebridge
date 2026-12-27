@@ -70,6 +70,17 @@ export default function HomePage() {
   const [requests, setRequests] = useState<FriendRequestSummary[]>([]);
   const [friendState, setFriendState] = useState<"none" | "requested" | "friends">("none");
   const [modal, setModal] = useState<Modal>(null);
+  const [shareCopied, setShareCopied] = useState(false);
+  const shareInvite = useCallback(async () => {
+    const url = `${window.location.origin}/?start=rooms&ref=share`;
+    const text = "Bored? Hit Next, land in a room with games. No sign-up — come say hi:";
+    try {
+      if (navigator.share) { await navigator.share({ title: "NextRando", text, url }); return; }
+      throw new Error("no-share");
+    } catch {
+      try { await navigator.clipboard.writeText(`${text} ${url}`); setShareCopied(true); setTimeout(() => setShareCopied(false), 2500); } catch { /* clipboard unavailable */ }
+    }
+  }, []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toasts, setToasts] = useState<Array<{ id: number; text: string }>>([]);
   const [recording, setRecording] = useState(false);
@@ -744,7 +755,7 @@ export default function HomePage() {
                 <div className="mx-auto mt-6 max-w-sm rounded-3xl border border-[#EDE3D0] bg-white p-4 text-start shadow-sm">
                   <p className="text-sm font-extrabold text-[#1B1235]">Still in line?</p>
                   <p className="mt-1 text-sm text-[#57506E]">Boost jumps you to the front for 15 minutes and puts your card in Spotlight. Waiting is free. Being first is Pro.</p>
-                  <button onClick={() => boost.canBoost ? socket?.emit(EVENTS.boostActivate, { profile: profileRef.current }) : setModal("pro")}
+                  <button onClick={() => { if (boost.canBoost) { socket?.emit(EVENTS.boostActivate, { profile: profileRef.current }); startChat(); } else setModal("pro"); }}
                     className="mt-2.5 min-h-11 rounded-full bg-[#1B1235] px-5 text-sm font-extrabold text-white">{boost.canBoost ? "Boost me" : "Get Pro and boost"}</button>
                 </div>
               )}
@@ -861,6 +872,10 @@ export default function HomePage() {
                     className="mt-2 min-h-[52px] w-full rounded-full border-2 border-[#E4DCCB] bg-white text-[15px] font-extrabold text-[#1B1235] hover:border-[#B7A6FF]">
                     👥 Create a group room
                   </button>
+                  <button onClick={shareInvite}
+                    className="mt-2 min-h-[44px] w-full rounded-full bg-[#EAF7DC] text-[14px] font-extrabold text-[#067647] hover:brightness-95">
+                    {shareCopied ? "✓ Invite link copied — send it to a friend" : "↗ Bring a friend — rooms are better together"}
+                  </button>
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <button onClick={() => setModal("filters")}
                       className="min-h-11 whitespace-nowrap rounded-full px-2 text-sm font-bold text-[#4520C8] hover:bg-[#F5EDD8]">
@@ -877,13 +892,20 @@ export default function HomePage() {
                 </div>
 
                 <ul className="vb-rise vb-rise-4 mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-semibold text-[#57506E]">
-                  <li className="flex items-center gap-1.5"><span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EAF7DC] text-[11px] text-[#067647]">✓</span>18+ moderated</li>
+                  <li className="flex items-center gap-1.5"><span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EAF7DC] text-[11px] text-[#067647]">✓</span>Moderated</li>
                   <li className="flex items-center gap-1.5"><span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EAF7DC] text-[11px] text-[#067647]">✓</span>No sign-up needed</li>
                   <li className="flex items-center gap-1.5"><span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EAF7DC] text-[11px] text-[#067647]">✓</span>Skip anytime</li>
                 </ul>
                 <p className="mt-3 text-xs leading-relaxed text-[#6E6785]">{t.adultNotice}</p>
 
                 <div className="mt-6 space-y-3">
+                  {tier === "FREE" && (genderTrialRemaining === 0 || locationTrialRemaining === 0) && (
+                    <section aria-label="Free filtered match used" className="rounded-3xl border border-[#F5D48A] bg-[#FFF6DE] p-4">
+                      <h2 className="font-extrabold text-[#1B1235]">Your free one is gone. Keep choosing.</h2>
+                      <p className="mt-0.5 text-sm text-[#57506E]">Free filtered matches reset tomorrow. Pro chooses unlimited — gender, location, every time.</p>
+                      <button onClick={() => setModal("pro")} className="mt-2.5 min-h-11 rounded-full bg-[#FDBA2D] px-5 text-sm font-extrabold text-[#1B1235]">Keep choosing — Go Pro</button>
+                    </section>
+                  )}
                   <section aria-label="Visibility Boost" className="rounded-3xl border border-[#EDE3D0] bg-white p-4 shadow-[0_2px_10px_rgba(27,18,53,0.06)]">
                     <div className="flex items-start gap-3">
                       <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#C8F04B] text-lg font-extrabold text-[#1B1235]">»</span>
@@ -893,15 +915,15 @@ export default function HomePage() {
                         {boost.active ? (
                           <p className="mt-2 inline-flex rounded-full bg-[#EAF7DC] px-3 py-1.5 text-sm font-bold text-[#067647]" aria-live="polite">Boost on · {boostMinsLeft} min left</p>
                         ) : (
-                          <button onClick={() => boost.canBoost ? socket?.emit(EVENTS.boostActivate, { profile: profileRef.current }) : setModal("pro")}
+                          <button onClick={() => { if (boost.canBoost) { socket?.emit(EVENTS.boostActivate, { profile: profileRef.current }); startChat(); } else setModal("pro"); }}
                             className="mt-2.5 min-h-11 rounded-full bg-[#1B1235] px-5 text-sm font-extrabold text-white">
-                            {boost.canBoost ? "Boost me" : "Boost with Pro"}
+                            {boost.canBoost ? "Boost me + start" : "Boost with Pro"}
                           </button>
                         )}
                         {boost.reason && !boost.active && <p className="mt-1.5 text-xs font-medium text-[#6E6785]">{boost.reason}</p>}
                       </div>
                     </div>
-                    {spotlight.length > 0 && (
+                    {spotlight.length === 0 ? (<p className="mt-3 border-t border-[#F5EDD8] pt-3 text-sm font-semibold text-[#57506E]">Spotlight is empty. Be the first face people pick.</p>) : (
                       <div className="mt-3 border-t border-[#F5EDD8] pt-3">
                         <p className="text-xs font-extrabold uppercase tracking-wide text-[#4520C8]">Spotlight — boosted now</p>
                         <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
@@ -1012,7 +1034,7 @@ export default function HomePage() {
                 <div className="mx-auto mt-6 max-w-sm rounded-3xl border border-[#EDE3D0] bg-white p-4 text-start shadow-sm">
                   <p className="text-sm font-extrabold text-[#1B1235]">Still in line?</p>
                   <p className="mt-1 text-sm text-[#57506E]">Boost jumps you to the front for 15 minutes and puts your card in Spotlight. Waiting is free. Being first is Pro.</p>
-                  <button onClick={() => boost.canBoost ? socket?.emit(EVENTS.boostActivate, { profile: profileRef.current }) : setModal("pro")}
+                  <button onClick={() => { if (boost.canBoost) { socket?.emit(EVENTS.boostActivate, { profile: profileRef.current }); startChat(); } else setModal("pro"); }}
                     className="mt-2.5 min-h-11 rounded-full bg-[#1B1235] px-5 text-sm font-extrabold text-white">{boost.canBoost ? "Boost me" : "Get Pro and boost"}</button>
                 </div>
               )}
