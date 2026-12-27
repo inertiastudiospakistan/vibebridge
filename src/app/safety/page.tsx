@@ -34,7 +34,7 @@ export default function Page() {
       {
             "heading": "Honest limits",
             "body": [
-                  "No platform can promise zero bad behaviour from strangers. What we promise is layered prevention, fast response, and transparency: clear rules, real enforcement, and safety features that stay free on every plan. If you ever feel unsafe, block first and report \u2014 you never owe a stranger an explanation."
+                  "No platform can promise zero bad behaviour from strangers. What we promise is layered prevention, fast response, and transparency: clear rules, real enforcement, and safety features that stay free on every plan. If you ever feel unsafe, block first and report \u2014 you never owe a stranger an explanation. AI companions may join quiet rooms and are always labelled AI in chat."
             ]
       }
 ]}

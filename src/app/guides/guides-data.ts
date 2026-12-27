@@ -84,7 +84,7 @@ export const GUIDES: Guide[] = [
           "Scams: crypto pitches, 'investments', gift-card and verification-code tricks.",
           "Recording and screenshots — assume anything you show can be kept, whatever the site promises.",
           "Location and identity leaks: backgrounds, uniforms, licence plates, and photo EXIF data.",
-          "Bots and paid chatters steering you to other sites or payment pages."
+          "Paid chatters steering you to other sites or payment pages."
         ]
       },
       {

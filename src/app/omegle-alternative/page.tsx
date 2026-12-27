@@ -14,7 +14,7 @@ export default function Page() {
       {
             "heading": "Why people left the clones",
             "body": [
-                  "Most Omegle replacements copied the roulette and skipped the hard part: moderation. The result is bots, explicit video with no warning, and filters that exist only as decoration. NextRando was built the other way round \u2014 safety and conversation quality first, then speed."
+                  "Most Omegle replacements copied the roulette and skipped the hard part: moderation. The result is spam, explicit video with no warning, and filters that exist only as decoration. NextRando was built the other way round \u2014 safety and conversation quality first, then speed."
             ],
             "bullets": [
                   "18+ age gate before you ever enter the queue",

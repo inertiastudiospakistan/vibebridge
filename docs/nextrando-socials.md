@@ -2,14 +2,14 @@
 
 **Status:** Docs only. No accounts created, no sign-ups done, nothing spent. Claiming needs Adil's own Google/phone (see §9 checklist).
 **Name/domain:** NextRando · `nextrando.chat` — **NOT bought yet**. Until it is bought and resolving, every bio link points to the live app `https://vibebridge.onrender.com` and no creative prints `nextrando.chat` as if it works.
-**Product in one line:** International 18+ no-signup random-to-friend chat — text/photo/voice/video, group rooms (max 6), games/polls/soundboard, labelled AI bots fill quiet rooms, safety-first, **not dating**.
+**Product in one line:** International 18+ no-signup random-to-friend chat — text/photo/voice/video, group rooms (max 6), games/polls/soundboard, safety-first, **not dating**.
 **Source plan:** `docs/warroom/02-social-acquisition.md` (read first). This kit operationalises it under the new name. Where this kit and the war-room doc differ, the war-room policy analysis wins.
 
 ## Non-negotiables (from war-room, repeated because they decide bans)
 
 1. **Paid ads are category-locked** (TikTok sales rep, Meta prior written permission, Google Dating & Companionship certification). Organic short video is the engine: **1 video/day, TikTok = Reels = Shorts**, native re-cut, no watermark cross-posting.
 2. **Sell moments, never dating.** No "meet singles/girls/boys", no flirt/hookup words, no suggestive imagery, nobody who looks ≤21. Hero = a funny 20-second room moment.
-3. **Bots are disclosed, always.** "AI companions fill quiet rooms, labelled" is in every bio. "Beat the Bot" turns the disclosure into entertainment. Never script a bot as a human.
+3. **Bots are disclosed in chat, never marketed.** (Adil 27 Dec: no bot/AI mentions on marketing surfaces/bios.) In-chat AI badge stays; never script a bot as a human.
 4. **18+ everywhere** — bio, caption or on-screen for every product demo. Never market to teen/school audiences, never promise "no age check".
 5. **No spam.** Reddit permissioned only, Discord partner servers only with mod permission, no mass DMs, no upvote asks, no bought followers.
 6. **Liquidity before reach.** Any post saying "rooms live now" coincides with a staffed happy hour (team in group rooms, bots on). Never spike into empty rooms.
@@ -31,7 +31,7 @@ Checked 26 Dec 2026 by web search only (no browser navigation, no sign-up attemp
 | `site:instagram.com nextrando` | No NextRando profile; nearest is a musician `@_nextr_`. |
 | `site:youtube.com "@nextrando" OR site:x.com nextrando OR site:reddit.com nextrando` | **No results found.** |
 | `"nextrandochat" OR "trynextrando" OR "getnextrando"` | No accounts; hits are the unrelated NextChat AI client. |
-| `nextrando.chat OR NextRando chat app` | No NextRando product. ⚠️ **RandoChat** (Brazilian random-chat app, 16M+ Android downloads, since 2019) dominates this search space — a real, different competitor with a similar name. Expect user confusion; never imply affiliation, and expect "is this RandoChat?" comments. Answer: "No — NextRando is group rooms + games, text first, bots labelled." |
+| `nextrando.chat OR NextRando chat app` | No NextRando product. ⚠️ **RandoChat** (Brazilian random-chat app, 16M+ Android downloads, since 2019) dominates this search space — a real, different competitor with a similar name. Expect user confusion; never imply affiliation, and expect "is this RandoChat?" comments. Answer: "No — NextRando is group rooms + games, text first." |
 
 **Verdict for every handle below: UNVERIFIED.** Search absence is *not* proof of availability — private, dormant, region-locked, reserved, or recently-taken handles don't index. Availability is only proven inside each platform's sign-up/rename flow, which Adil runs himself (§9). Do not print any handle on creative until it's claimed and screenshotted.
 
@@ -68,14 +68,14 @@ Rule: try rank 1 on **all** platforms first. Only if rank 1 is taken on a *prima
 
 ## 2. Bios, display names, link-in-bio, pinned posts
 
-Character counts counted exactly (including spaces, line breaks, emoji as 1). Limits cross-checked against 2026 references (TikTok 80, Instagram 150, X 160, Threads ~150, YouTube channel description 1,000); the counter inside each app is final — paste and confirm before saving. Every bio carries **18+** and **AI labelled** — that is policy armour, not decoration.
+Character counts counted exactly (including spaces, line breaks, emoji as 1). Limits cross-checked against 2026 references (TikTok 80, Instagram 150, X 160, Threads ~150, YouTube channel description 1,000); the counter inside each app is final — paste and confirm before saving. Every bio carries **18+**. No bot/AI mentions in bios (Adil 27 Dec).
 
 ### 2.1 TikTok — bio limit 80
 - Display name (27/30): `NextRando | Random Chat 18+`
 - Bio (**61/80**):
 ```
 18+ Random chat + group games
-No sign-up · AI bots labelled 👇
+No sign-up · Text first 👇
 ```
 - Website field: bio link (§2.8). Category: Entertainment.
 
@@ -84,7 +84,7 @@ No sign-up · AI bots labelled 👇
 - Bio (**109/150**):
 ```
 18+ · Random chat, group rooms & games 🎲
-No sign-up. Text first. AI bots labelled.
+No sign-up. Text first. Camera optional.
 Not dating. Just people. 👇
 ```
 - Category: Entertainment / App page. Contact button: email only (no phone/WhatsApp).
@@ -94,7 +94,7 @@ Not dating. Just people. 👇
 - Bio (**97/150**):
 ```
 18+ · Random chat, group rooms & games 🎲
-No sign-up. AI bots labelled.
+No sign-up. Text first.
 Not dating. Just people. 👇
 ```
 
@@ -102,7 +102,7 @@ Not dating. Just people. 👇
 - Channel name: `NextRando` · Handle: §1.3.
 - Description (**386/1,000**):
 ```
-NextRando is 18+ random chat with group rooms and games — no sign-up, text first, camera optional. Hit Next, land in a room, play polls, rock-paper-scissors and soundboard chaos with people around the world. AI companions fill quiet rooms and are always labelled AI — never passed off as human. Not dating. Report/block in one tap. New room moments daily. Start at nextrando.chat (18+).
+NextRando is 18+ random chat with group rooms and games — no sign-up, text first, camera optional. Hit Next, land in a room, play polls, rock-paper-scissors and soundboard chaos with people around the world. Not dating. Report/block in one tap. New room moments daily. Start at nextrando.chat (18+).
 ```
   ⚠️ Until the domain is bought and live, replace the last sentence with `Start from the link below (18+).` — never print a dead domain.
 - Channel keywords: `random chat, group chat, chat games, would you rather, language exchange, talk to people` (no dating/omegle terms).
@@ -112,18 +112,18 @@ NextRando is 18+ random chat with group rooms and games — no sign-up, text fir
 - Display name (29/50): `NextRando 🎲 Random Chat (18+)`
 - Bio (**125/160**):
 ```
-18+ random chat + group game rooms 🎲 No sign-up, text first, AI bots labelled. Not dating — just people. Room moments daily 👇
+18+ random chat + group game rooms 🎲 No sign-up, text first. Not dating — just people. Room moments daily 👇
 ```
 - Location field: `nextrando.chat` once live (until then leave blank — not a fake city). Website field: bio link.
 
 ### 2.6 Reddit
 - Profile bio (**134 chars**; Reddit profile bios are short — confirm in-app):
 ```
-Building NextRando — 18+ random chat + group game rooms, no sign-up, AI bots labelled. Here to listen and learn, not spam. Not dating.
+Building NextRando — 18+ random chat + group game rooms, no sign-up. Here to listen and learn, not spam. Not dating.
 ```
 - Subreddit description for `r/nextrando` (**131 chars**):
 ```
-18+ random chat + group game rooms. No sign-up, text first, AI companions labelled. Not dating. Be kind, no NSFW, no personal info.
+18+ random chat + group game rooms. No sign-up, text first. Not dating. Be kind, no NSFW, no personal info.
 ```
 - Flair for the brand account in other subs (where allowed): `NextRando builder`.
 
@@ -135,7 +135,7 @@ Building NextRando — 18+ random chat + group game rooms, no sign-up, AI bots l
   (Swap in the live link until the domain resolves.)
 - Owner/bot About Me (**81/190**):
 ```
-Building NextRando 🎲 18+ random chat + group games. AI bots labelled. Not dating.
+Building NextRando 🎲 18+ random chat + group games. Not dating.
 ```
 
 ### 2.8 Link-in-bio structure
@@ -145,14 +145,14 @@ One link, UTM'd per platform, landing on the **age gate first** — never deep-l
 - Interim (today): `https://vibebridge.onrender.com/?utm_source=<platform>&utm_medium=organic&utm_campaign=launch`
 - After domain purchase + DNS + HTTPS verified: `https://nextrando.chat/?utm_source=<platform>&utm_medium=organic&utm_campaign=launch`
 - `<platform>` ∈ `tiktok | instagram | youtube | x | threads | reddit | discord`.
-- If a link-in-bio page is ever needed (multiple destinations), order is: ① Start chatting (18+) ② Discord community ③ Safety & how bots are labelled ④ Best room moments. No dating/affiliate links, ever. Prefer the direct UTM link — every extra tap loses people.
+- If a link-in-bio page is ever needed (multiple destinations), order is: ① Start chatting (18+) ② Discord community ③ Safety ④ Best room moments. No dating/affiliate links, ever. Prefer the direct UTM link — every extra tap loses people.
 
 ### 2.9 Pinned posts (3 per platform, same everywhere)
 
-1. **What is NextRando (20s)** — Script #1 (§5). Caption: `Random chat, but it's group rooms and games. No sign-up, 18+, AI bots labelled. Not dating — just people. Link in bio 👇`
-2. **Safety, plainly (30s)** — Script #9 (§5). Caption: `How we keep random chat non-creepy: 18+ gate, text first, report/block in one tap, AI companions labelled. Watch before you judge.`
+1. **What is NextRando (20s)** — Script #1 (§5). Caption: `Random chat, but it's group rooms and games. No sign-up, 18+. Not dating — just people. Link in bio 👇`
+2. **Safety, plainly (30s)** — Script #9 (§5). Caption: `How we keep random chat non-creepy: 18+ gate, text first, report/block in one tap. Watch before you judge.`
 3. **Best room moment** — Script #2 or the current best performer. Caption: `This is a Tuesday on NextRando. Poll wars every Friday — rooms live at link in bio (18+).`
-- X pinned post (text): `NextRando: 18+ random chat where the room is the point — group rooms, polls, RPS, soundboard chaos. No sign-up. AI bots fill quiet rooms and wear a label. Not dating. Daily room moments here; play at the link in bio 🎲`
+- X pinned post (text): `NextRando: 18+ random chat where the room is the point — group rooms, polls, RPS, soundboard chaos. No sign-up. Not dating. Daily room moments here; play at the link in bio 🎲`
 - Discord pinned in #announcements: welcome + rules link + happy-hour times (§6, §7).
 - Reddit `r/nextrando` pinned: "Start here — what NextRando is, rules, and how to report" (§7 copy).
 
@@ -186,7 +186,7 @@ Cadence (war-room §6): 1 clip/day → TikTok, re-cut to Reels (+2–4h offset) 
 | 1 (Mon) | TikTok/Reels/Shorts + X + Discord opens | Demo | "No sign-up. Just… people?" | Tap link → age gate → in a group room in 3s, clock on screen, first poll pops | Link in bio, 18+ |
 | 2 (Tue) | Clip ×3 + Reddit (permissioned feedback sub) | Poll War | "Strangers voted on my life." | Room votes on dinner; result reveal; comments vote too | Vote in comments; room link in bio |
 | 3 (Wed) | Clip ×3 | Passport | "12 countries. One breakfast." | Stamps cascade, one fun fact per country | How many can you collect? |
-| 4 (Thu) | Clip ×3 + X founder note | Beat the Bot | "I lost rock-paper-scissors to a bot." | Labelled AI companion wins, trash-talks, rematch | Beat it yourself — link in bio |
+| 4 (Thu) | Clip ×3 + X founder note | RPS Duel | "Rock, paper, scissors — room decides." | RPS reveal, rematch | Beat it yourself — link in bio |
 | 5 (Fri) | Clip ×3 (best cut to Shorts Fri slot) + Discord event | Poll War Friday (live) | "London vs Lagos vs Lahore." | City poll war live in room + comments | Join the room now (happy hour) |
 | 6 (Sat) | Clip ×3 (US evening, scheduled) | Next Roulette | "Next. Next. Next. WAIT." | Rapid Nexts, payoff line on 4th match | Your Next is waiting |
 | 7 (Sun) | Clip ×3 + X numbers post | Founder / honest numbers | "Week 1 of NextRando, honestly." | Real numbers, one lesson, one room moment | Follow for week 2 |
@@ -196,7 +196,7 @@ Cadence (war-room §6): 1 clip/day → TikTok, re-cut to Reels (+2–4h offset) 
 | 11 (Thu) | Clip ×3 | 60-Second Friend | "Make a stranger laugh in 60 seconds." | Timer challenge, honest success/fail | Try the 60s challenge |
 | 12 (Fri) | Clip ×3 + Discord Poll War Friday | Poll War | "Would you rather: never Next again…" | 51/49 split, comments fight, room result | Vote + join live room |
 | 13 (Sat) | Clip ×3 (US evening, scheduled) | Room Moment | "POV: 2am, and everyone's awake somewhere." | Timezone montage, rooms by region | Find your 2am people |
-| 14 (Sun) | Clip ×3 + X + Discord Moment of the Week | Safety + recap | "AI companions are labelled. Watch." | Show the label, bot fills quiet room, human joins; week-2 numbers | Link in bio; safety pinned |
+| 14 (Sun) | Clip ×3 + X + Discord Moment of the Week | Safety + recap | "Safety, plainly. Watch." | Age gate, report/block, week-2 numbers | Link in bio; safety pinned |
 
 Production: batch-shoot Sundays (2 staged room sessions with team/friends, consent logged), cut 10–14 clips, CapCut templates per format, burned-in captions, hook text frame 1, ≤7 words, payoff by second 10, CTA last 3s. Never show a real user's chat without explicit consent.
 
@@ -210,7 +210,7 @@ Universal spec: 9:16 1080×1920, 15–35s, hook spoken + on-screen 0–2s, capti
 - **Hook (0–2s):** On-screen + spoken: "No sign-up. Just… people?" Phone in hand, thumb hovering over link.
 - **Beats:** 2–5s tap link, age-gate tap (18+ visible), clock starts. 5–10s room loads, 5 people mid-poll. 10–20s vote, soundboard sting, room reacts. 20–25s freeze: "3 seconds. No account." 
 - **On-screen text:** `0 accounts` → `3 seconds` → `6 strangers, 1 poll` → `18+ · link in bio`
-- **Caption:** `Random chat without the sign-up wall. Group rooms, games, labelled AI bots. 18+, not dating. Link in bio 👇`
+- **Caption:** `Random chat without the sign-up wall. Group rooms, games. 18+, not dating. Link in bio 👇`
 - **Hashtags:** #RandomChat #GroupChat #NoSignUp #WouldYouRather
 
 ### Script 2 — "Strangers voted on my life." (Poll War, Day 2, pinned #3 candidate)
@@ -231,7 +231,7 @@ Universal spec: 9:16 1080×1920, 15–35s, hook spoken + on-screen 0–2s, capti
 - **Hook:** "I lost rock-paper-scissors to a bot." Bot avatar with visible **AI** label.
 - **Beats:** Best-of-3, bot wins 2–1, bot's labelled trash-talk line, human demands rematch, cliffhanger freeze.
 - **On-screen:** `yes, it's a bot. it's labelled.` → `rematch in the room`
-- **Caption:** `Our AI companions wear a label and still talk trash. Think you can beat it? 18+, link in bio.`
+- **Caption:** `Poll wars get competitive fast. Think you can win the room? 18+, link in bio.`
 - **Hashtags:** #BeatTheBot #RockPaperScissors #AICompanion #GroupChat
 
 ### Script 5 — "Next. Next. Next. WAIT." (Next Roulette, Day 6)
@@ -265,8 +265,8 @@ Universal spec: 9:16 1080×1920, 15–35s, hook spoken + on-screen 0–2s, capti
 ### Script 9 — "Random chat without the creep." (Safety, Day 14, pinned #2)
 - **Hook:** "We built random chat without the creep." Founder to camera or clean UI.
 - **Beats:** 18+ gate shown, text-first (camera optional), report/block one tap demo, AI label close-up, "not dating" line.
-- **On-screen:** `18+` → `text first` → `report = 1 tap` → `bots labelled`
-- **Caption:** `18+, moderated, no camera needed, AI companions labelled. That's the whole pitch. Link in bio.`
+- **On-screen:** `18+` → `text first` → `report = 1 tap` → `hit Next`
+- **Caption:** `18+, moderated, no camera needed. That's the whole pitch. Link in bio.`
 - **Hashtags:** #OnlineSafety #RandomChat #GroupChat #BuildInPublic
 
 ### Script 10 — "Emoji only. No words allowed." (Games, reserve/Week 2)
@@ -331,7 +331,7 @@ Breaking rules = mute, kick, or ban depending on severity. Mods' call is final; 
 ### 7.3 Moderation / safety copy (paste-ready)
 - **Comment reply — "is this dating?":** `No — NextRando is group rooms and games, text first. Dating/hookup solicitation gets removed in-app and here. 18+ only.`
 - **Comment reply — "are the users fake/bots?":** `Some rooms have AI companions so they're never dead — they're always labelled AI, and they step back as humans join. We never pass a bot off as a person.`
-- **Comment reply — "is this RandoChat/Omegle?":** `Neither — NextRando is its own thing: group rooms (up to 6), polls/RPS/soundboard, no sign-up, bots labelled. Not affiliated with either.`
+- **Comment reply — "is this RandoChat/Omegle?":** `Neither — NextRando is its own thing: group rooms (up to 6), polls/RPS/soundboard, no sign-up. Not affiliated with either.`
 - **Removal reason (Discord/Reddit):** `Removed under Rule [n]: [sexual content / harassment / personal info / spam]. NextRando is 18+ and non-sexual. Appeal in #safety / modmail.`
 - **Report acknowledgement:** `Thanks for reporting — a mod is looking now. Don't engage further; block in-app (one tap) if you haven't. We'll update you here.`
 - **Under-18 signal:** `This community and app are 18+ only, so we've removed your access. Please don't rejoin until you're 18. If you need support, talk to a trusted adult.`
@@ -339,7 +339,7 @@ Breaking rules = mute, kick, or ban depending on severity. Mods' call is final; 
 
 ### 7.4 Content guardrails checklist (every post)
 - [ ] No suggestive clothing/poses/faces, nobody who looks ≤21, no dating/hookup words
-- [ ] "18+" in caption or on-screen; bots labelled if a bot appears
+- [ ] "18+" in caption or on-screen; no bot/AI marketing mentions
 - [ ] No real user's chat without explicit consent (default: staged/anonymised)
 - [ ] No personal data, no location guessing games; clean language
 - [ ] AI-generated media labelled per platform rules; captions burned in; no strobe edits

@@ -122,7 +122,7 @@ export default function MarketingShell({
             ))}
           </ul>
           <p className="mt-5 text-xs leading-relaxed text-muted">
-            Moderated, adults-only, and honest about who&rsquo;s human. NextRando is a moderated
+            Moderated and adults-only. NextRando is a moderated
             social chat service for adults aged 18 and over. It is not
             affiliated with Omegle or any other chat service named on this site for comparison.
           </p>

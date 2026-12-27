@@ -99,3 +99,6 @@ Files: video-01-v2.mp4 Bored? Talk to strangers (tap ripple, room avatars stagge
 Positioning: playful random chat you can stay in. Psychology: boredom/curiosity, honesty trust, friction removal. Eye-path: hook words -> Start tap -> room/game payoff -> caption -> logo/domain.
 Killed: flat slides, static phone+text, fade transitions, 18+ plastering, dating/rizz, fake counts/chats, logo-first intro.
 Honest score: motion/brand 78-82, native authenticity lower (screen-only, no human face) — ship launch trio, Day-4 friendship meme/human face next. Kill if 3s hold <35% or completion <15% after 2k impressions.
+
+
+> **27 Dec 14:56 PKT Adil decision: V2 slot DROPPED.** No bot/AI mentions on marketing surfaces. V1/V3 only.
