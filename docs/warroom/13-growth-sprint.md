@@ -58,3 +58,6 @@ Vote rings/upvote asks, fake accounts/reviews/users/counts, same text blast acro
 
 ## Leadership Council sign-off
 CCO/CBO/ECD: copy leads boredom→room→games, honesty as differentiator. Killed: feature-list posts, dating hooks, fake urgency. Evidence: rules checked per channel above; unverified Discord internals/listicle emails flagged — check in-app before acting.
+
+## Ops correction (specialist audit)
+Admin live registry was broken (name/shape mismatch → metrics always 0); fixed in code. Still blind on visits/D1: no analytics, in-memory store resets. Happy hour: ONE seeded open room (host+3 bots, 2 stranger seats), bot fill delay 20-30s during window, prompt q5-7min, host rotates out when 2 strangers connect. First real user = non-seed non-bot sends ≥1 message or stays ≥60s, seen by host. Metrics manual q15min, mark unobserved n/a never guess.

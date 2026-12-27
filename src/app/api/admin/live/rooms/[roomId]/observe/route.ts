@@ -23,10 +23,10 @@ export async function POST(request: Request, context: { params: Promise<{ roomId
   if (!room) return NextResponse.json({ error: "Room not found or already ended." }, { status: 404 });
 
   if (body.action === "end") {
-    const registry = (globalThis as Record<string, unknown>).__nextrandoLive as
-      | { endRoom?: (roomId: string) => void }
+    const registry = (globalThis as Record<string, unknown>).nextrandoLive as
+      | { endRoomById?: (roomId: string) => boolean }
       | undefined;
-    registry?.endRoom?.(roomId);
+    registry?.endRoomById?.(roomId);
     return NextResponse.json({ ok: true, ended: true });
   }
 

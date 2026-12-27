@@ -303,7 +303,7 @@ export interface LiveRoomView {
 /** Read the socket server's live registry (Backend A publishes it on
  *  globalThis). Defensive about shape; empty when absent (e.g. API-only). */
 export function liveRooms(): LiveRoomView[] {
-  const registry = (globalThis as Record<string, unknown>).__nextrandoLive as
+  const registry = (globalThis as Record<string, unknown>).nextrandoLive as
     | { rooms?: unknown; metrics?: unknown }
     | undefined;
   const raw = registry?.rooms;
@@ -322,17 +322,24 @@ export function liveRooms(): LiveRoomView[] {
     startedAt: String(room.startedAt ?? room.createdAt ?? new Date().toISOString()),
     messageCount: Number(room.messageCount ?? 0),
     mediaCount: Number(room.mediaCount ?? 0),
-    callActive: Boolean(room.callActive),
+    callActive: Boolean(room.callActive ?? room.inCall),
     conversationId: room.conversationId ? String(room.conversationId) : undefined,
-    messages: Array.isArray(room.messages) ? (room.messages as Array<Record<string, unknown>>) : undefined
+    messages: Array.isArray(room.messages) ? (room.messages as Array<Record<string, unknown>>) : Array.isArray(room.recentMessages) ? (room.recentMessages as Array<Record<string, unknown>>) : undefined
   })).filter((room) => room.roomId);
 }
 
 export function liveMetrics(): Record<string, unknown> {
-  const registry = (globalThis as Record<string, unknown>).__nextrandoLive as
-    | { metrics?: Record<string, unknown> }
+  const registry = (globalThis as Record<string, unknown>).nextrandoLive as
+    | { metrics?: Record<string, unknown>; onlineCount?: () => number; queueLength?: () => number; matchesTotal?: () => number; messagesTotal?: () => number }
     | undefined;
-  return registry?.metrics ?? {};
+  if (!registry) return {};
+  return {
+    ...(registry.metrics ?? {}),
+    online: registry.onlineCount?.() ?? 0,
+    queueLength: registry.queueLength?.() ?? 0,
+    matchesTotal: registry.matchesTotal?.() ?? 0,
+    messagesTotal: registry.messagesTotal?.() ?? 0
+  };
 }
 
 // -------------------------------------------------------- system config ----
