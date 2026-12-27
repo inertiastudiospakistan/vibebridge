@@ -136,7 +136,7 @@ export function envBotConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
   const delay = Number(env.BOTS_FILL_DELAY_MS);
   return {
     enabled: env.BOTS_ENABLED !== "false",
-    fillDelayMs: Number.isFinite(delay) && delay >= 0 ? Math.min(120000, delay) : 6000,
+    fillDelayMs: Number.isFinite(delay) && delay >= 0 ? Math.min(120000, delay) : 2500,
     botCount: BOT_PERSONAS.length
   };
 }

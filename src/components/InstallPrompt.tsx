@@ -22,7 +22,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 const DISMISS_KEY = "vb-install-dismissed-at";
 const DISMISS_DAYS = 14;
-const SHOW_DELAY_MS = 2500;
+const SHOW_DELAY_MS = 4000;
 
 function isStandalone(): boolean {
   return (
@@ -69,6 +69,8 @@ export default function InstallPrompt() {
     if (isStandalone()) return;
     if (window.location.pathname.startsWith("/admin")) return;
     if (recentlyDismissed()) return;
+    // Never tax acquisition: only after the user has had a first chat.
+    try { if (window.localStorage.getItem("vibebridge_chatted") !== "1") return; } catch { return; }
 
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();

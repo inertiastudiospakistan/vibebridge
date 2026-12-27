@@ -62,7 +62,7 @@ describe("fun socket flows", () => {
     const messages: Array<Record<string, unknown>> = [];
     socket.on(EVENTS.chatMessage, (m: Record<string, unknown>) => messages.push(m));
     const matched = waitFor<{ roomId: string }>(socket, EVENTS.matchFound);
-    socket.emit(EVENTS.queueJoin, { profile: profile("FunTester"), filters: DEFAULT_FILTERS, mode: "solo" });
+    socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: profile("FunTester"), filters: DEFAULT_FILTERS, mode: "solo" });
     const match = await matched;
 
     // icebreaker prompt drops
@@ -111,7 +111,7 @@ describe("fun socket flows", () => {
   it("group rooms: create with bots, pull random, vote-kick, next leaves", async () => {
     const a = await connect("HostA");
     const matched = waitFor<{ roomId: string; kind: string; group?: { members: Array<{ actorId: string; isBot?: boolean }> } }>(a.socket, EVENTS.matchFound);
-    a.socket.emit(EVENTS.groupCreate, { name: "Test room", topic: "fun", open: true, profile: profile("HostA") });
+    a.socket.emit(EVENTS.groupCreate, { ageAttested: true, name: "Test room", topic: "fun", open: true, profile: profile("HostA") });
     const match = await matched;
     expect(match.kind).toBe("group");
     expect((match.group?.members ?? []).filter((m) => m.isBot).length).toBeGreaterThanOrEqual(2);
@@ -119,7 +119,7 @@ describe("fun socket flows", () => {
     // second human falls in via Rooms mode
     const b = await connect("GuestB");
     const bMatched = waitFor<{ roomId: string; kind: string; history: unknown[] }>(b.socket, EVENTS.matchFound);
-    b.socket.emit(EVENTS.queueJoin, { profile: profile("GuestB"), filters: DEFAULT_FILTERS, mode: "rooms" });
+    b.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: profile("GuestB"), filters: DEFAULT_FILTERS, mode: "rooms" });
     const bMatch = await bMatched;
     expect(bMatch.kind).toBe("group");
     expect(bMatch.roomId).toBe(match.roomId);

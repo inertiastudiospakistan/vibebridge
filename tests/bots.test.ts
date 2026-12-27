@@ -94,7 +94,7 @@ describe("bot matching + config", () => {
 
   it("env defaults on with 6s delay; admin config overrides", () => {
     expect(envBotConfig({} as unknown as NodeJS.ProcessEnv).enabled).toBe(true);
-    expect(envBotConfig({} as unknown as NodeJS.ProcessEnv).fillDelayMs).toBe(6000);
+    expect(envBotConfig({} as unknown as NodeJS.ProcessEnv).fillDelayMs).toBe(2500);
     expect(resolveBotConfig({ botsEnabled: false }, {} as unknown as NodeJS.ProcessEnv).enabled).toBe(false);
     expect(resolveBotConfig({ botsFillDelayMs: 0 }, {} as unknown as NodeJS.ProcessEnv).fillDelayMs).toBe(0);
     expect(resolveBotConfig(null, { BOTS_ENABLED: "false" } as unknown as NodeJS.ProcessEnv).enabled).toBe(false);
@@ -140,7 +140,7 @@ describe("bot socket fill", () => {
     const matched = waitFor<{ roomId: string; partner: { alias: string; isBot?: boolean; actorId: string } }>(socket, EVENTS.matchFound);
     const messages: Array<{ type: string; text: string | null; senderActorId: string }> = [];
     socket.on(EVENTS.chatMessage, (m: { type: string; text: string | null; senderActorId: string }) => messages.push(m));
-    socket.emit(EVENTS.queueJoin, {
+    socket.emit(EVENTS.queueJoin, { ageAttested: true,
       profile: { alias: "Tester", age: 26, gender: "MALE", country: "United Kingdom", city: "London" },
       filters: { ...DEFAULT_FILTERS, gender: "FEMALE", country: "India" }
     });
@@ -175,7 +175,7 @@ describe("bot socket fill", () => {
     const { socket } = await connect("Lonely");
     let matched = false;
     socket.on(EVENTS.matchFound, () => { matched = true; });
-    socket.emit(EVENTS.queueJoin, {
+    socket.emit(EVENTS.queueJoin, { ageAttested: true,
       profile: { alias: "Lonely", age: 26, gender: "MALE", country: "Canada", city: "Toronto" },
       filters: DEFAULT_FILTERS
     });

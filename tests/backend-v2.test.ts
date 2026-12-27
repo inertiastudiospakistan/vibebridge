@@ -139,8 +139,8 @@ describe("socket chat features", () => {
     const b = await connect("Beta");
     const matchA = waitFor<{ roomId: string }>(a.socket, EVENTS.matchFound);
     const matchB = waitFor<{ roomId: string }>(b.socket, EVENTS.matchFound);
-    a.socket.emit(EVENTS.queueJoin, { profile: { alias: "Alpha", age: 25 }, filters: DEFAULT_FILTERS });
-    b.socket.emit(EVENTS.queueJoin, { profile: { alias: "Beta", age: 24 }, filters: DEFAULT_FILTERS });
+    a.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: { alias: "Alpha", age: 25 }, filters: DEFAULT_FILTERS });
+    b.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: { alias: "Beta", age: 24 }, filters: DEFAULT_FILTERS });
     const [found] = await Promise.all([matchA, matchB]);
     const roomId = found.roomId;
     expect(getLiveRegistry()?.rooms.has(roomId)).toBe(true);

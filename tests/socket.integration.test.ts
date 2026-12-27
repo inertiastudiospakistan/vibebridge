@@ -53,11 +53,11 @@ describe("socket flows", () => {
 
     const aMatched = waitFor<{ roomId: string; partner: { alias: string } }>(a.socket, EVENTS.matchFound);
     const bMatched = waitFor<{ roomId: string; partner: { alias: string } }>(b.socket, EVENTS.matchFound);
-    a.socket.emit(EVENTS.queueJoin, {
+    a.socket.emit(EVENTS.queueJoin, { ageAttested: true,
       profile: { alias: "Alpha", age: 25, gender: "MALE", country: "United Kingdom", city: "London" },
       filters: { ...DEFAULT_FILTERS, gender: "FEMALE", country: "United Kingdom" }
     });
-    b.socket.emit(EVENTS.queueJoin, {
+    b.socket.emit(EVENTS.queueJoin, { ageAttested: true,
       profile: { alias: "Beta", age: 24, gender: "FEMALE", country: "United Kingdom", city: "London" },
       filters: { ...DEFAULT_FILTERS, gender: "MALE", country: "United Kingdom" }
     });
@@ -118,8 +118,8 @@ describe("socket flows", () => {
     const d = await connectClient("Delta", { age: 28 });
     const cMatched = waitFor<{ roomId: string }>(c.socket, EVENTS.matchFound);
     const dMatched = waitFor<{ roomId: string }>(d.socket, EVENTS.matchFound);
-    c.socket.emit(EVENTS.queueJoin, { profile: { alias: "Gamma", age: 30 }, filters: DEFAULT_FILTERS });
-    d.socket.emit(EVENTS.queueJoin, { profile: { alias: "Delta", age: 28 }, filters: DEFAULT_FILTERS });
+    c.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: { alias: "Gamma", age: 30 }, filters: DEFAULT_FILTERS });
+    d.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: { alias: "Delta", age: 28 }, filters: DEFAULT_FILTERS });
     const [matchC] = await Promise.all([cMatched, dMatched]);
 
     const dEnded = waitFor<{ message: string; reason: string }>(d.socket, EVENTS.matchEnded);
@@ -141,8 +141,8 @@ describe("socket flows", () => {
     let matched = false;
     e.socket.on(EVENTS.matchFound, () => { matched = true; });
     f.socket.on(EVENTS.matchFound, () => { matched = true; });
-    e.socket.emit(EVENTS.queueJoin, { profile: { alias: "Echo", age: 26 }, filters: DEFAULT_FILTERS });
-    f.socket.emit(EVENTS.queueJoin, { profile: { alias: "Foxtrot", age: 26 }, filters: DEFAULT_FILTERS });
+    e.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: { alias: "Echo", age: 26 }, filters: DEFAULT_FILTERS });
+    f.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: { alias: "Foxtrot", age: 26 }, filters: DEFAULT_FILTERS });
     await new Promise((resolve) => setTimeout(resolve, 700));
     expect(matched).toBe(false);
     e.socket.emit(EVENTS.queueLeave);

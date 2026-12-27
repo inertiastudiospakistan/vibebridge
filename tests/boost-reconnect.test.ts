@@ -108,8 +108,8 @@ describe("boost + reconnect (socket, server-enforced)", () => {
     const b = await connect("MetB");
     const matchA = waitFor<{ roomId: string }>(a.socket, EVENTS.matchFound);
     const matchB = waitFor<{ roomId: string }>(b.socket, EVENTS.matchFound);
-    a.socket.emit(EVENTS.queueJoin, { profile: profile("MetA"), filters: DEFAULT_FILTERS, mode: "solo" });
-    b.socket.emit(EVENTS.queueJoin, { profile: { ...profile("MetB"), gender: "MALE" }, filters: DEFAULT_FILTERS, mode: "solo" });
+    a.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: profile("MetA"), filters: DEFAULT_FILTERS, mode: "solo" });
+    b.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: { ...profile("MetB"), gender: "MALE" }, filters: DEFAULT_FILTERS, mode: "solo" });
     await Promise.all([matchA, matchB]);
     // Free side: count only, no people.
     const freeP = waitFor<{ count: number; people: PublicPartner[] }>(b.socket, EVENTS.reconnectState);
@@ -152,8 +152,8 @@ describe("boost + reconnect (socket, server-enforced)", () => {
     const b = await connect("BlockedOne");
     const matchA = waitFor(a.socket, EVENTS.matchFound);
     const matchB = waitFor(b.socket, EVENTS.matchFound);
-    a.socket.emit(EVENTS.queueJoin, { profile: profile("BlockLister"), filters: DEFAULT_FILTERS, mode: "solo" });
-    b.socket.emit(EVENTS.queueJoin, { profile: { ...profile("BlockedOne"), gender: "MALE" }, filters: DEFAULT_FILTERS, mode: "solo" });
+    a.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: profile("BlockLister"), filters: DEFAULT_FILTERS, mode: "solo" });
+    b.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: { ...profile("BlockedOne"), gender: "MALE" }, filters: DEFAULT_FILTERS, mode: "solo" });
     await Promise.all([matchA, matchB]);
     a.socket.emit(EVENTS.blockUser, { targetActorId: b.actor.id });
     await new Promise((r) => setTimeout(r, 400));

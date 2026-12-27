@@ -53,7 +53,7 @@ export default function MarketingShell({
           <Link href="/safety" className="hidden text-sm text-muted hover:text-ink sm:inline">Safety</Link>
           <Link href="/pro" className="hidden text-sm text-muted hover:text-ink sm:inline">Pro</Link>
           <Link
-            href="/"
+            href="/?start=any"
             className="rounded-lg bg-gradient-to-br from-brandHover to-brand px-4 py-2 text-sm font-semibold text-white"
           >
             Start Chat
@@ -66,7 +66,7 @@ export default function MarketingShell({
         <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">{intro}</p>
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <Link
-            href="/"
+            href="/?start=any"
             className="rounded-xl bg-gradient-to-br from-brandHover to-brand px-6 py-3 font-semibold text-white"
           >
             {ctaLabel}

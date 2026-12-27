@@ -78,6 +78,9 @@ export default function HomePage() {
   const [dataSaver, setDataSaver] = useState(false);
   const [ageVerified, setAgeVerified] = useState<boolean | null>(null);
   const [ageBlocked, setAgeBlocked] = useState(false);
+  const [showPrefs, setShowPrefs] = useState(false);
+  const [pendingStart, setPendingStart] = useState(false);
+  const profileHydrated = useRef(false);
   const t = STRINGS[lang];
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -101,12 +104,17 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    setAgeVerified(window.localStorage.getItem("vibebridge_age_verified") === "1");
+    const ageRaw = window.localStorage.getItem("vibebridge_age_verified");
+    if (ageRaw === "1") { window.localStorage.setItem("vibebridge_age_verified", String(Date.now())); setAgeVerified(true); }
+    else setAgeVerified(Boolean(ageRaw) && Date.now() - Number(ageRaw) < 30 * 24 * 60 * 60 * 1000);
     const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
     setDataSaver(window.localStorage.getItem("vibebridge_data_saver") === "1" || Boolean(nav.connection?.saveData) || nav.connection?.effectiveType === "2g" || nav.connection?.effectiveType === "slow-2g");
     window.localStorage.removeItem("vibebridge_token");
-    const modeParam = new URLSearchParams(window.location.search).get("mode");
+    const params = new URLSearchParams(window.location.search);
+    const modeParam = params.get("mode");
     if (modeParam === "solo" || modeParam === "rooms" || modeParam === "any") setQueueMode(modeParam);
+    const startParam = params.get("start");
+    if (startParam === "solo" || startParam === "rooms" || startParam === "any") { setQueueMode(startParam); setPendingStart(true); }
     try {
       setPassport(JSON.parse(window.localStorage.getItem("vibebridge_passport") ?? "[]"));
       const q = JSON.parse(window.localStorage.getItem("vibebridge_quest") ?? "{}");
@@ -127,7 +135,11 @@ export default function HomePage() {
       setSignedIn(session.kind === "user");
       setEmail(session.email);
       setTier(session.tier);
-      setProfile(session.profile);
+      try {
+        const saved = JSON.parse(window.localStorage.getItem("vibebridge_profile") ?? "null");
+        setProfile(saved ? { ...session.profile, ...saved, stealth: session.profile.stealth } : session.profile);
+      } catch { setProfile(session.profile); }
+      profileHydrated.current = true;
       if (session.iceServers?.length) setIceServers(session.iceServers);
 
       const nextSocket = io({ path: "/socket.io", withCredentials: true, transports: ["websocket", "polling"] });
@@ -175,6 +187,7 @@ export default function HomePage() {
         setSidebarOpen(false);
         setShowSkipSheet(false);
         matchStartRef.current = Date.now();
+        try { window.localStorage.setItem("vibebridge_chatted", "1"); } catch { /* ignore */ }
         setQuest((prev) => {
           const next = { chats: prev.chats + 1, minutes: prev.minutes };
           window.localStorage.setItem("vibebridge_quest", JSON.stringify({ ...next, day: new Date().toDateString() }));
@@ -291,13 +304,24 @@ export default function HomePage() {
   }, [boost.active]);
   const boostMinsLeft = boost.expiresAt ? Math.max(0, Math.ceil((boost.expiresAt - boostNow) / 60000)) : 0;
 
+  useEffect(() => {
+    if (!profileHydrated.current) return;
+    try { window.localStorage.setItem("vibebridge_profile", JSON.stringify(profile)); } catch { /* ignore */ }
+  }, [profile]);
+
   const startChat = useCallback(() => {
-    if (!socket) return;
-    if (!ageVerified) { flashNotice(t.ageGateBody); return; }
+    if (!socket || !ageVerified) { setPendingStart(true); return; }
+    setPendingStart(false);
     setMessages([]);
     setStatus("waiting");
-    socket.emit(EVENTS.queueJoin, { profile: profileRef.current, filters: filtersRef.current, mode: queueModeRef.current });
-  }, [socket, ageVerified, flashNotice, t]);
+    socket.emit(EVENTS.queueJoin, { profile: profileRef.current, filters: filtersRef.current, mode: queueModeRef.current, ageAttested: true });
+  }, [socket, ageVerified]);
+
+  // Zero dead taps: a Start tap (or ?start= deep link, or age-gate confirm)
+  // fires the moment session+socket+age are all ready.
+  useEffect(() => {
+    if (pendingStart && socket && ageVerified && status === "idle") startChat();
+  }, [pendingStart, socket, ageVerified, status, startChat]);
 
   const skip = useCallback(() => {
     if (!socket) return;
@@ -338,7 +362,7 @@ export default function HomePage() {
     if (!socket) return;
     if (!ageVerified) { flashNotice(t.ageGateBody); return; }
     setMessages([]); setStatus("waiting");
-    socket.emit(EVENTS.groupCreate, { name: "Random room", topic: "Drop in, say hi, be kind", open: true, profile: profileRef.current });
+    socket.emit(EVENTS.groupCreate, { name: "Random room", topic: "Drop in, say hi, be kind", open: true, profile: profileRef.current, ageAttested: true });
   }, [socket, ageVerified, flashNotice, t]);
 
   const uploadAndSend = useCallback(async (file: File, kind: "image" | "voice" | "file", durationMs?: number) => {
@@ -734,7 +758,7 @@ export default function HomePage() {
           </main>
         ) : (
           <main className="flex-1 overflow-y-auto">
-            <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pb-16 pt-8 sm:px-6 lg:min-h-full lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:py-12">
+            <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pb-32 pt-8 sm:px-6 sm:pb-16 lg:min-h-full lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:py-12">
               <section className="max-w-xl">
                 <p className="vb-rise inline-flex items-center gap-2 rounded-full border border-[#E4DCCB] bg-white px-3 py-1.5 text-xs font-bold text-[#4520C8]">
                   <span aria-hidden className="h-2 w-2 rounded-full bg-[#067647]" />
@@ -768,6 +792,11 @@ export default function HomePage() {
                     </div>
                   </div>
 
+                  <button onClick={() => setShowPrefs((v) => !v)} aria-expanded={showPrefs}
+                    className="mt-3 flex min-h-11 w-full items-center justify-between rounded-xl border border-[#E4DCCB] bg-[#FFFCF4] px-3 text-sm font-bold text-[#4520C8] sm:hidden">
+                    Preferences <span className="font-semibold text-[#6E6785]">optional — defaults match fastest {showPrefs ? "▴" : "▾"}</span>
+                  </button>
+                  <div className={showPrefs ? "" : "hidden sm:block"}>
                   <div className="mt-4 flex flex-wrap gap-1.5 sm:gap-2" role="group" aria-label="Your gender">
                     {([["ANY", "Any"], ["MALE", "Male"], ["FEMALE", "Female"], ["NON_BINARY", "Non-binary"]] as Array<[Gender, string]>).map(([value, label]) => (
                       <button key={value} onClick={() => setProfile({ ...profile, gender: value })}
@@ -812,6 +841,7 @@ export default function HomePage() {
                     </div>
                   </div>
 
+                  </div>
                   <div className="mt-4 grid grid-cols-3 gap-1 rounded-full border border-[#E4DCCB] bg-[#FFFCF4] p-1" role="group" aria-label="Match mode">
                     {([["any", "🎲 Any"], ["solo", "💬 1-on-1"], ["rooms", "👥 Rooms"]] as Array<[QueueMode, string]>).map(([value, label]) => (
                       <button key={value} onClick={() => setQueueMode(value)} aria-pressed={queueMode === value}
@@ -825,7 +855,7 @@ export default function HomePage() {
                   </p>
                   <button onClick={startChat}
                     className="mt-3 min-h-[60px] w-full rounded-full bg-[linear-gradient(135deg,#4520C8,#5A32F4)] text-[17px] font-extrabold text-white shadow-[0_12px_30px_rgba(90,50,244,0.42)] hover:brightness-110">
-                    {queueMode === "rooms" ? "Find a room" : t.startChat}
+                    {!socket ? "Connecting…" : queueMode === "rooms" ? "Find a room" : t.startChat}
                   </button>
                   <button onClick={createGroup}
                     className="mt-2 min-h-[52px] w-full rounded-full border-2 border-[#E4DCCB] bg-white text-[15px] font-extrabold text-[#1B1235] hover:border-[#B7A6FF]">
@@ -995,6 +1025,14 @@ export default function HomePage() {
         </nav>
       )}
 
+      {status === "idle" && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#EDE3D0] bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden">
+          <button onClick={startChat}
+            className="min-h-[56px] w-full rounded-full bg-[linear-gradient(135deg,#4520C8,#5A32F4)] text-[17px] font-extrabold text-white shadow-[0_12px_30px_rgba(90,50,244,0.42)]">
+            {!socket ? "Connecting…" : ageVerified ? (queueMode === "rooms" ? "Find a room" : "Start chatting") : "I'm 18+ — Start chatting"}
+          </button>
+        </div>
+      )}
       {!partner && !group && <InstallPrompt />}
       <div aria-live="polite" className="fixed bottom-20 lg:bottom-6 start-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none px-3 w-full max-w-md">
         {toasts.map((toast) => (
@@ -1007,9 +1045,10 @@ export default function HomePage() {
       {ageVerified === false && (
         <AgeGateModal t={t}
           onVerified={(age) => {
-            window.localStorage.setItem("vibebridge_age_verified", "1");
+            window.localStorage.setItem("vibebridge_age_verified", String(Date.now()));
             setAgeVerified(true);
             setProfile((prev) => ({ ...prev, age: Math.min(99, age) }));
+            setPendingStart(true);
           }}
           onBlocked={() => setAgeBlocked(true)} />
       )}

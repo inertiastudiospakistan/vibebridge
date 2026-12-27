@@ -95,8 +95,8 @@ describe("stealth + trials (socket, server-enforced)", () => {
     expect(state.stealth.hideOnline).toBe(true);
     const matchB = waitFor<{ roomId: string; partner: PublicPartner }>(b.socket, EVENTS.matchFound);
     const matchA = waitFor<{ roomId: string }>(a.socket, EVENTS.matchFound);
-    a.socket.emit(EVENTS.queueJoin, { profile: profile("StealthPro", ALL_STEALTH), filters: DEFAULT_FILTERS, mode: "solo" });
-    b.socket.emit(EVENTS.queueJoin, { profile: { ...profile("Watcher"), gender: "MALE" }, filters: DEFAULT_FILTERS, mode: "solo" });
+    a.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: profile("StealthPro", ALL_STEALTH), filters: DEFAULT_FILTERS, mode: "solo" });
+    b.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: { ...profile("Watcher"), gender: "MALE" }, filters: DEFAULT_FILTERS, mode: "solo" });
     const [ma, mb] = await Promise.all([matchA, matchB]);
     expect(mb.partner.alias).toBe("StealthPro");
     expect(mb.partner.online).toBe(false);
@@ -122,8 +122,8 @@ describe("stealth + trials (socket, server-enforced)", () => {
     const state = await waitFor<{ stealth: typeof DEFAULT_STEALTH }>(c.socket, EVENTS.stealthState);
     expect(state.stealth).toEqual(DEFAULT_STEALTH);
     const matchD = waitFor<{ partner: PublicPartner }>(d.socket, EVENTS.matchFound);
-    c.socket.emit(EVENTS.queueJoin, { profile: profile("FreeStealth", ALL_STEALTH), filters: DEFAULT_FILTERS, mode: "solo" });
-    d.socket.emit(EVENTS.queueJoin, { profile: { ...profile("Watcher2"), gender: "MALE" }, filters: DEFAULT_FILTERS, mode: "solo" });
+    c.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: profile("FreeStealth", ALL_STEALTH), filters: DEFAULT_FILTERS, mode: "solo" });
+    d.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: { ...profile("Watcher2"), gender: "MALE" }, filters: DEFAULT_FILTERS, mode: "solo" });
     const md = await matchD;
     expect(md.partner.city).toBe("Madrid");
     expect(md.partner.online).toBe(true);
@@ -136,7 +136,7 @@ describe("stealth + trials (socket, server-enforced)", () => {
     e.socket.on(EVENTS.queueWaiting, (p: { genderTrialRemaining?: number; notice?: string }) => notices.push(p));
     const filters = { ...DEFAULT_FILTERS, gender: "FEMALE" as const };
     const m1 = waitFor<{ partner: PublicPartner }>(e.socket, EVENTS.matchFound);
-    e.socket.emit(EVENTS.queueJoin, { profile: { ...profile("GenderTrial"), gender: "MALE" }, filters, mode: "solo" });
+    e.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: { ...profile("GenderTrial"), gender: "MALE" }, filters, mode: "solo" });
     const match1 = await m1;
     expect(match1.partner.gender).toBe("FEMALE");
     await new Promise((r) => setTimeout(r, 300));
@@ -154,7 +154,7 @@ describe("stealth + trials (socket, server-enforced)", () => {
     f.socket.on(EVENTS.queueWaiting, (p: { locationTrialRemaining?: number; notice?: string }) => notices.push(p));
     const filters = { ...DEFAULT_FILTERS, country: "Spain" };
     const m1 = waitFor<{ partner: PublicPartner }>(f.socket, EVENTS.matchFound);
-    f.socket.emit(EVENTS.queueJoin, { profile: profile("LocationTrial"), filters, mode: "solo" });
+    f.socket.emit(EVENTS.queueJoin, { ageAttested: true, profile: profile("LocationTrial"), filters, mode: "solo" });
     const match1 = await m1;
     expect(match1.partner.country).toBe("Spain");
     await new Promise((r) => setTimeout(r, 300));

@@ -270,17 +270,18 @@ export function AgeGateModal({ t, onVerified, onBlocked }: {
   onVerified: (age: number) => void;
   onBlocked: () => void;
 }) {
-  const [dob, setDob] = useState("");
+  const [year, setYear] = useState("");
   const [error, setError] = useState("");
+  const [confirmFix, setConfirmFix] = useState(false);
   const submit = () => {
-    if (!dob) { setError(t.ageGateBody); return; }
-    const birth = new Date(`${dob}T00:00:00`);
-    const now = new Date();
-    let age = now.getFullYear() - birth.getFullYear();
-    const monthDiff = now.getMonth() - birth.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < birth.getDate())) age -= 1;
-    if (Number.isNaN(age) || age < 18) { setError(t.under18); onBlocked(); return; }
-    onVerified(age);
+    const y = Number(year);
+    const age = new Date().getFullYear() - y;
+    if (!/^\d{4}$/.test(year) || y < 1900 || age > 110) { setError("Enter the year you were born, e.g. 1998."); return; }
+    if (age < 18) {
+      if (!confirmFix) { setConfirmFix(true); setError("NextRando is 18+. Wrong year? Fix it and tap again."); return; }
+      setError(t.under18); onBlocked(); return;
+    }
+    onVerified(Math.min(99, age));
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(27,18,53,0.45)] p-4 backdrop-blur-sm">
@@ -288,13 +289,15 @@ export function AgeGateModal({ t, onVerified, onBlocked }: {
         className="vb-rise w-full max-w-sm rounded-[28px] border border-[#EDE3D0] bg-white p-6 text-center shadow-[0_28px_70px_rgba(27,18,53,0.28)] sm:p-7">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#4520C8,#5A32F4)] text-lg font-extrabold text-white shadow-[0_12px_28px_rgba(90,50,244,0.42)]" aria-hidden>18+</span>
         <h2 className="mt-4 text-[22px] font-extrabold tracking-tight text-[#1B1235]">{t.ageGateTitle}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#57506E]">{t.ageGateBody}</p>
-        <label className="block text-start text-xs font-medium text-[#57506E] mt-4 mb-1" htmlFor="age-gate-dob">Date of birth</label>
-        <input id="age-gate-dob" type="date" autoFocus value={dob} max={new Date().toISOString().slice(0, 10)}
-          onChange={(e) => setDob(e.target.value)} className={inputClass} />
+        <p className="mt-2 text-sm leading-relaxed text-[#57506E]">Adults only. We don&apos;t store your birth year.</p>
+        <label className="block text-start text-xs font-medium text-[#57506E] mt-4 mb-1" htmlFor="age-gate-year">Year you were born</label>
+        <input id="age-gate-year" type="text" inputMode="numeric" autoComplete="bday-year" autoFocus
+          placeholder="e.g. 1998" maxLength={4} value={year}
+          onChange={(e) => { setYear(e.target.value.replace(/\D/g, "").slice(0, 4)); setConfirmFix(false); }}
+          onKeyDown={(e) => { if (e.key === "Enter") submit(); }} className={inputClass} />
         {error && <p role="alert" className="mt-2 text-sm text-[#C81E1E]">{error}</p>}
-        <button onClick={submit} className="mt-5 min-h-[52px] w-full rounded-full bg-[linear-gradient(135deg,#4520C8,#5A32F4)] font-extrabold text-white shadow-[0_12px_30px_rgba(90,50,244,0.42)]">
-          {t.continue}
+        <button onClick={submit} className="mt-5 min-h-[56px] w-full rounded-full bg-[linear-gradient(135deg,#4520C8,#5A32F4)] text-[16px] font-extrabold text-white shadow-[0_12px_30px_rgba(90,50,244,0.42)]">
+          I&apos;m 18+ — Start chatting
         </button>
       </div>
     </div>

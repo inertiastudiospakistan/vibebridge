@@ -662,7 +662,7 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
       const mode = seeker.mode ?? "any";
       if (mode === "solo") continue;
       const group = openGroupFor(seeker);
-      if (group && (mode === "rooms" || Date.now() - seeker.joinedAt >= 2500)) {
+      if (group && (mode === "rooms" || Date.now() - seeker.joinedAt >= 800)) {
         const actor = await store.getActor(seeker.actorId);
         if (actor) { removeFromQueue(seeker.actorId); await joinGroup(group, actor); continue; }
       }
@@ -813,7 +813,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     };
     const otherActorId = (room: Room) => (room.actorIds[0] === actor.id ? room.actorIds[1] : room.actorIds[0]);
 
-    on(EVENTS.queueJoin, 10, 60000, async (payload: { profile?: Partial<Profile>; filters?: Partial<Filters>; mode?: QueueMode }) => {
+    on(EVENTS.queueJoin, 10, 60000, async (payload: { profile?: Partial<Profile>; filters?: Partial<Filters>; mode?: QueueMode; ageAttested?: boolean }) => {
+      if (payload?.ageAttested !== true) { socket.emit(EVENTS.chatError, { message: "Confirm you're 18 or older to chat." }); return; }
       const fresh = await store.getActor(actor.id);
       if (fresh) { state.actor = fresh; }
       if (state.actor.blocked || riskState(state.actor.riskScore).requireStepUp) {
@@ -1457,7 +1458,8 @@ export function createSocketServer(httpServer: HttpServer, store: Store = getSto
     });
 
     // ---------- Group handlers ----------
-    on(EVENTS.groupCreate, 10, 60000, async (payload: { name?: string; topic?: string; open?: boolean; profile?: Partial<Profile> }) => {
+    on(EVENTS.groupCreate, 10, 60000, async (payload: { name?: string; topic?: string; open?: boolean; profile?: Partial<Profile>; ageAttested?: boolean }) => {
+      if (payload?.ageAttested !== true) { socket.emit(EVENTS.chatError, { message: "Confirm you're 18 or older to chat." }); return; }
       if (payload?.profile) { const pr = sanitizeProfile(payload.profile, state.actor.profile.alias); registerStealth(state.actor, pr); await store.updateProfile(actor.id, pr); state.actor.profile = pr; }
       const prev = currentRoom();
       if (prev?.kind === "group") leaveGroup(prev, actor.id);
