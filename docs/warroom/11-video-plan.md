@@ -90,3 +90,12 @@ A Room moment: hook question → room answers → reveal → "your turn" CTA.
 B Beat-the-bot: challenge → bot label visible → score → rematch CTA.
 C Friendship meme: one sentence, phone, end-frame brand (Yubo grammar).
 D Speed proof: timer, landing→room real recording, honest match state.
+
+## V2 motion recut + Creative Mastery Collective (27 Dec 2026)
+Team: Motion Director/Editor, Stylist/Art Director, Movement Manager/Retention, plus Collective divisions Strategy+Scientific, Identity+Experience, Campaigns+Production council.
+Standards: living paper collage 3 depths, phone as character tilted/hard shadow, UI escapes phone as stickers, kinetic word pop lime highlight, ease-out-back/anticipation/overshoot, whip cuts, confetti only payoff, bg colour rhythm, eye hook->tap->payoff->CTA, no static >1.2s, captions safe zone, loop chevron end.
+18+ removed from all marketing surfaces per Adil; only product age-attestation button remains in UI shot.
+Files: video-01-v2.mp4 Bored? Talk to strangers (tap ripple, room avatars stagger, icebreaker flip, bubbles, poll bars count, RPS bounce, Next pulse, confetti, logo loop); video-02-v2.mp4 Our bots admit they're bots (AI label pulse, typing dots, honest bubble, humans-first queue slide, safety pop); video-03-v2.mp4 No account. No download (form whip-out, timer count, tap ripple, room, Boost countdown pulse, add-friend pop). All 1080x1920 30fps 16.0s silent-safe.
+Positioning: playful random chat you can stay in. Psychology: boredom/curiosity, honesty trust, friction removal. Eye-path: hook words -> Start tap -> room/game payoff -> caption -> logo/domain.
+Killed: flat slides, static phone+text, fade transitions, 18+ plastering, dating/rizz, fake counts/chats, logo-first intro.
+Honest score: motion/brand 78-82, native authenticity lower (screen-only, no human face) — ship launch trio, Day-4 friendship meme/human face next. Kill if 3s hold <35% or completion <15% after 2k impressions.
