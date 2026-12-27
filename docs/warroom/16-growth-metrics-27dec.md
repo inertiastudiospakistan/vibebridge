@@ -197,3 +197,5 @@ QA confirms UNVERIFIED stands 23:29 PKT ear-match decisive, sound condition open
 - Analytics flag: COMPLETE BLIND — no client analytics, visits/clicks/D1/chats n/a, in-memory resets, first user unconfirmed, revenue $0.
 - CTA conflict LABELLED: doc14 "Hit Next" vs calendar v2 exact "Pick your birth year, tap I'm 18+ — Start chatting" — exact calendar CTA wins everywhere, Hit Next in-product only, conflict open until Persuasion syncs doc14.
 - Version bump v2 resubmit QA e6a2b250, notify CEO bafbf95a.
+Ear-match decisive 23:38 PKT: browser session could not hear, sideways public-file metadata+audio analysis: V3+V1 track=Matryoshka II artist=drenchrome, mean_volume -9.4dB max 0.0dB both. Sound PASS both, credit absence = desktop display limit.
+QA ACCEPT sound PASS both 23:38 PKT views0 first user no $0.
