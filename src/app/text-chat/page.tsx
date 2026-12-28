@@ -8,46 +8,75 @@ export const dynamic = "force-static";
 export default function Page() {
   return (
     <MarketingShell
-      h1="Anonymous text chat with strangers — no camera, no pressure"
-      intro="Video-first roulette forces your face into every hello. NextRando starts with text: judge the conversation first, share photos or voice notes when you are comfortable, and move to video only by mutual choice. It also works beautifully on slow connections."
+      h1="Text chat with strangers, camera off."
+      intro="Text chat with strangers on NextRando: anonymous, camera off, free to start, no sign-up, adults 18+. Confirm your age, tap start, and talk \u2014 your camera is never part of it unless you choose video later."
       sections={[
       {
-            "heading": "Why text-first is safer and better",
+            "heading": "Why text first",
             "body": [
-                  "Text gives you time to think, hides your surroundings, and makes it easy to leave. Most good conversations start as words anyway. When a chat earns it, escalate step by step: photo, voice note, voice call, video call \u2014 each step your choice."
-            ],
-            "bullets": [
-                  "No camera or microphone permission needed to chat",
-                  "Typing indicators, read ticks, replies, reactions, edit and delete",
-                  "Voice notes with waveform when typing is too slow",
-                  "Photos blurred from strangers until you tap to view"
+                  "Text is the calmest way to meet someone new: no camera, no microphone, no appearance pressure. You judge the conversation, not the thumbnail. If it clicks, keep going, add each other, or pull up to six people into a group."
             ]
       },
       {
-            "heading": "WhatsApp-quality messaging, stranger-safe defaults",
-            "body": [
-                  "Replies, reactions, stars, pins, search, mute, clear and export work the way you expect from a modern messenger \u2014 with stranger-specific guardrails: location sharing and exports are friend-only, and safety actions are always one tap away."
+            "heading": "How matching works",
+            "body": [],
+            "steps": [
+                  "Confirm you are 18 or older.",
+                  "Tap start to join the queue.",
+                  "You are matched for a one-to-one text chat; tap Next for someone new."
             ]
       },
       {
-            "heading": "Built for real networks",
+            "heading": "Groups and games in text",
             "body": [
-                  "Text chat sips data. On congested mobile networks or flaky connections, messages queue and deliver when you reconnect instead of vanishing. Data-saver mode compresses photos to a fraction of their size."
+                  "Group chat holds up to six people, and games, stickers and GIFs are built into the chat for when words run dry."
             ]
+      },
+      {
+            "heading": "Staying safe",
+            "body": [
+                  "NextRando is adults only: you confirm you are 18 or older before you enter the queue. Keep your real name, address, workplace and money details to yourself, and never send money or gift cards to someone you just met. If a chat feels wrong, leave it \u2014 blocking and reporting are built in and work from the first second."
+            ]
+      }
+]}
+      related={[
+      {
+            "href": "/?start=any",
+            "label": "Start a random chat now \u2013 free, no sign-up"
+      },
+      {
+            "href": "/omegle-alternative",
+            "label": "Omegle alternative \u2013 free random chat, no sign-up"
+      },
+      {
+            "href": "/no-signup-chat",
+            "label": "Chat with strangers, no sign-up"
+      },
+      {
+            "href": "/random-video-chat",
+            "label": "Random video chat with strangers"
+      },
+      {
+            "href": "/chat-rooms",
+            "label": "Anonymous chat rooms, no registration"
+      },
+      {
+            "href": "/meetme-alternative",
+            "label": "MeetMe alternative \u2013 chat with new people, no sign-up"
       }
 ]}
       faqs={[
       {
-            "question": "Can I chat without ever using my camera?",
-            "answer": "Yes. Text, photos and voice notes need no camera. Video is always optional and mutual."
+            "question": "Do I need a camera?",
+            "answer": "No. Text chat needs no camera or microphone."
       },
       {
-            "question": "Are text chats moderated?",
-            "answer": "Yes \u2014 automated risk scoring plus human moderation, with one-tap block/report in every chat."
+            "question": "Do I need to sign up?",
+            "answer": "No. Confirm you are 18 or older and tap start."
       },
       {
-            "question": "Does text chat work on 3G?",
-            "answer": "Yes. It is the lightest mode we offer and reconnects gracefully on flaky data."
+            "question": "Is it free?",
+            "answer": "Yes, chatting is free to start."
       }
 ]}
     />

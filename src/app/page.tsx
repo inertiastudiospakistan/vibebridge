@@ -1088,6 +1088,14 @@ export default function HomePage() {
         <AccountModal signedIn={signedIn} email={email} busy={busy} error={accountError}
           onSubmit={submitAccount} onDemo={demoAccount} onClose={() => setModal(null)} />
       )}
+          <nav aria-label="Ways to chat" className="relative z-10 mx-auto flex max-w-5xl flex-wrap justify-center gap-x-5 gap-y-2 px-4 pb-24 pt-2 text-sm lg:pb-8">
+        <a href="/omegle-alternative" className="text-[#57506E] hover:underline">Omegle alternative – free random chat, no sign-up</a>
+        <a href="/no-signup-chat" className="text-[#57506E] hover:underline">Chat with strangers, no sign-up</a>
+        <a href="/text-chat" className="text-[#57506E] hover:underline">Text chat with strangers, camera off</a>
+        <a href="/random-video-chat" className="text-[#57506E] hover:underline">Random video chat with strangers</a>
+        <a href="/chat-rooms" className="text-[#57506E] hover:underline">Anonymous chat rooms, no registration</a>
+        <a href="/meetme-alternative" className="text-[#57506E] hover:underline">MeetMe alternative – chat with new people</a>
+      </nav>
     </div>
   );
 }

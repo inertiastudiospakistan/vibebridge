@@ -1,0 +1,4 @@
+# NextRando
+> NextRando (https://nextrando.chat) is a free random chat website for adults 18+. No sign-up or account: confirm your age, tap start, and you are matched with a stranger for text chat, group chat up to 6, and games. International, browser-based, installable as a PWA.
+Pages: home, /no-signup-chat, /text-chat, /random-video-chat, /chat-rooms, /omegle-alternative, /meetme-alternative.
+Not affiliated with Omegle, MeetMe, Skout, Tagged or LOVOO.

@@ -35,33 +35,33 @@ export interface RouteEntry {
 export const ROUTES: RouteEntry[] = [
   {
     path: "/",
-    title: "Talk to Strangers Online — Free Random Chat, No Sign-Up",
+    title: "Talk to Strangers – Free Random Chat, No Sign-Up",
     description:
-      "Hit Next. Meet someone new. NextRando is free random chat for adults: instant text, photo and video chat with filters. No sign-up, moderated, 18+ only.",
+      "Talk to strangers free on NextRando: random chat, no sign-up, anonymous, adults 18+. Confirm your age, tap start, get matched in seconds.",
     priority: 1,
     changeFrequency: "weekly"
   },
   {
     path: "/omegle-alternative",
-    title: "Best Omegle Alternative in 2026 — Safer, No Sign-Up",
+    title: "Omegle Alternative – Free Random Chat, No Sign-Up",
     description:
-      "Omegle shut down in 2023. NextRando is a moderated Omegle alternative with no sign-up, working filters, text-first chat and friends you can keep. 18+.",
+      "Omegle alternative: free random chat with no sign-up, anonymous and moderated, adults 18+. Omegle closed in 2023; start talking in seconds.",
     priority: 0.9,
     changeFrequency: "weekly"
   },
   {
     path: "/no-signup-chat",
-    title: "Random Chat With No Sign-Up — Talk to Strangers Instantly",
+    title: "Chat With Strangers, No Sign-Up – Free Anonymous Chat",
     description:
-      "Start chatting with strangers in seconds — no account, no email, no app download. Optional sign-up only if you want to keep friends. Adults 18+.",
+      "Chat with strangers, no sign up: free anonymous chat, no account or profile, adults 18+. Confirm your age and tap start to get matched.",
     priority: 0.9,
     changeFrequency: "weekly"
   },
   {
     path: "/text-chat",
-    title: "Anonymous Text Chat With Strangers — No Camera Needed",
+    title: "Text Chat With Strangers – Anonymous, No Camera",
     description:
-      "Text-first random chat: meet people without turning your camera on. Filters, photo sharing, voice notes and one-tap block/report. Moderated, 18+.",
+      "Text chat with strangers, anonymous and camera off: free, no sign-up, adults 18+. Groups up to 6, games, block and report built in.",
     priority: 0.8,
     changeFrequency: "weekly"
   },
@@ -75,9 +75,9 @@ export const ROUTES: RouteEntry[] = [
   },
   {
     path: "/random-video-chat",
-    title: "Random Video Chat With Strangers — Text First, Then Video",
+    title: "Random Video Chat With Strangers – Free, No Sign-Up",
     description:
-      "Random video chat the safer way: start with text, move to 1:1 video only when both of you choose it. No sign-up, moderated, adults 18+ only.",
+      "Random video chat with strangers: free, no sign-up, anonymous, adults 18+. Start with text, move to video only when both of you choose it.",
     priority: 0.85,
     changeFrequency: "weekly"
   },
@@ -91,10 +91,18 @@ export const ROUTES: RouteEntry[] = [
   },
   {
     path: "/chat-rooms",
-    title: "Group Chat Rooms — Drop In and Talk With People Worldwide",
+    title: "Anonymous Chat Rooms – No Registration, Just Join",
     description:
-      "Open group chat rooms for adults: drop into a live room, meet people from anywhere, or start your own. No sign-up to join, moderated, 18+ only.",
+      "Anonymous chat rooms, no registration: free group chat up to 6 people, no sign-up, adults 18+. Join a room or start your own in seconds.",
     priority: 0.8,
+    changeFrequency: "weekly"
+  },
+  {
+    path: "/meetme-alternative",
+    title: "MeetMe Alternative – Chat With New People, No Sign-Up",
+    description:
+      "MeetMe, Skout, Tagged and LOVOO closed on 18 Dec 2026. NextRando is a free way to chat with new people: no sign-up, no profile, 18+.",
+    priority: 0.85,
     changeFrequency: "weekly"
   },
   {
@@ -192,7 +200,7 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
 export const defaultMetadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "Talk to Strangers Online — Free Random Chat, No Sign-Up | NextRando",
+    default: "Talk to Strangers – Free Random Chat, No Sign-Up | NextRando",
     template: "%s | NextRando"
   },
   description:
@@ -267,11 +275,7 @@ export function webApplicationJsonLd() {
     applicationCategory: "SocialNetworkingApplication",
     operatingSystem: "Web",
     browserRequirements: "Requires JavaScript. Camera/microphone only for optional video calls.",
-    offers: [
-      { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
-      { "@type": "Offer", name: "Pro 30-Day Pass", price: "9.99", priceCurrency: "USD" },
-      { "@type": "Offer", name: "Pro 90-Day Pass", price: "19.99", priceCurrency: "USD" }
-    ]
+    offers: [{ "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" }]
   };
 }
 

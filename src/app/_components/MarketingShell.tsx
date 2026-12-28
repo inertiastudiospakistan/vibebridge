@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { faqPageJsonLd, jsonLdProps, type FaqItem } from "@/lib/seo";
+import { faqPageJsonLd, jsonLdProps, webApplicationJsonLd, type FaqItem } from "@/lib/seo";
 
 // Shared server-rendered shell for every indexable marketing/legal page:
 // landmarks, one h1 (passed in), internal-linking footer, FAQ with schema
@@ -14,7 +14,8 @@ const FOOTER_LINKS: Array<{ href: string; label: string }> = [
   { href: "/pro", label: "NextRando Pro" },
   { href: "/random-video-chat", label: "Random Video Chat" },
   { href: "/talk-to-strangers", label: "Talk to Strangers" },
-  { href: "/chat-rooms", label: "Chat Rooms" },
+  { href: "/chat-rooms", label: "Anonymous Chat Rooms, No Registration" },
+  { href: "/meetme-alternative", label: "MeetMe Alternative" },
   { href: "/guides", label: "Guides" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Service" }
@@ -24,19 +25,26 @@ export interface MarketingSection {
   heading: string;
   body: string[];
   bullets?: string[];
+  steps?: string[];
 }
+
+export interface RelatedLink { href: string; label: string }
 
 export default function MarketingShell({
   h1,
   intro,
   sections,
   faqs,
+  related,
+  updated = "28 December 2026",
   ctaLabel = "Start Chat — it's free"
 }: {
   h1: string;
   intro: string;
   sections: MarketingSection[];
   faqs?: FaqItem[];
+  related?: RelatedLink[];
+  updated?: string;
   ctaLabel?: string;
 }) {
   return (
@@ -64,6 +72,8 @@ export default function MarketingShell({
       <main className="mx-auto max-w-5xl px-4 py-10 sm:py-14">
         <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{h1}</h1>
         <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">{intro}</p>
+        <p className="mt-3 text-sm text-muted">Updated {updated}</p>
+        <script {...jsonLdProps(webApplicationJsonLd())} />
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <Link
             href="/?start=any"
@@ -83,6 +93,13 @@ export default function MarketingShell({
             {section.body.map((paragraph) => (
               <p key={paragraph.slice(0, 40)} className="mt-3 leading-relaxed text-muted">{paragraph}</p>
             ))}
+            {section.steps && (
+              <ol className="mt-4 list-decimal space-y-2 pl-6">
+                {section.steps.map((step) => (
+                  <li key={step.slice(0, 40)} className="leading-relaxed text-muted">{step}</li>
+                ))}
+              </ol>
+            )}
             {section.bullets && (
               <ul className="mt-4 space-y-2">
                 {section.bullets.map((bullet) => (
@@ -95,6 +112,19 @@ export default function MarketingShell({
             )}
           </section>
         ))}
+
+        {related && related.length > 0 && (
+          <nav aria-label="Related ways to chat" className="mt-14 max-w-3xl">
+            <h2 className="text-2xl font-bold tracking-tight">More ways to chat</h2>
+            <ul className="mt-4 space-y-2">
+              {related.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="font-medium text-brand hover:underline">{link.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         {faqs && faqs.length > 0 && (
           <section className="mt-14 max-w-3xl" aria-label="Frequently asked questions">
