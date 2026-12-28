@@ -393,3 +393,17 @@ model SystemConfig {
   updatedAt DateTime @updatedAt
   updatedBy String?
 }
+
+// Privacy-first product analytics: name + optional actor/path + small
+// primitive props. No IP, user-agent, email or content is stored.
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  name      String
+  actorId   String?
+  path      String?
+  props     Json?
+  createdAt DateTime @default(now())
+
+  @@index([name, createdAt])
+  @@index([createdAt])
+}

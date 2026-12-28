@@ -5,6 +5,7 @@ import { createCheckout, pickProvider } from "@/lib/billing/providers";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 import { getStore } from "@/lib/store";
 import { newId } from "@/lib/tokens";
+import { trackEvent } from "@/lib/analytics";
 
 /**
  * POST { planId?, provider?, idempotencyKey? }
@@ -34,13 +35,16 @@ export async function POST(request: Request) {
   if (!plan) return NextResponse.json({ error: "Unknown plan." }, { status: 400 });
   const idempotencyKey =
     request.headers.get("idempotency-key") || body.idempotencyKey || newId("chk");
+  void trackEvent("checkout_attempt", { actorId: actor.id, props: { planId: plan.id } });
   try {
     const provider = pickProvider(plan, body.provider);
     const result = await createCheckout({ actor, plan, provider, idempotencyKey });
+    void trackEvent("checkout_success", { actorId: actor.id, props: { planId: plan.id, provider } });
     const response = NextResponse.json({ ...result, planId: plan.id, actorId: actor.id });
     if (minted) response.cookies.set(SESSION_COOKIE, tokenForActor(actor), sessionCookieOptions());
     return response;
   } catch (error) {
+    void trackEvent("checkout_failure", { actorId: actor.id, props: { planId: plan.id } });
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Checkout failed." },
       { status: 503 }

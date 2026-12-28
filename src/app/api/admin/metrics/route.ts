@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { liveMetrics, liveRooms, requireAdmin } from "@/lib/adminAuth";
 import { listPayments } from "@/lib/billing/providers";
+import { analyticsSummary } from "@/lib/analytics";
 
 export async function GET(request: Request) {
   const gate = await requireAdmin(request, "dashboard:read");
@@ -19,6 +20,7 @@ export async function GET(request: Request) {
     messagesPerMin: Number(metrics.messagesPerMin ?? 0),
     reportsOpen: Number(metrics.reportsOpen ?? 0),
     revenueTodayUsd: paidToday.filter((p) => p.currency === "USD").reduce((s, p) => s + p.amountMinor, 0) / 100,
-    proPaymentsToday: paidToday.length
+    proPaymentsToday: paidToday.length,
+    analytics: await analyticsSummary(7).catch(() => ({ days: 7, source: "memory" as const, totals: {}, byDay: {} }))
   });
 }

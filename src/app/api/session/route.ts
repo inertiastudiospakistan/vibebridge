@@ -4,6 +4,7 @@ import { getStore } from "@/lib/store";
 import { sanitizeProfile, type Profile } from "@/lib/types";
 import { getIceServers } from "@/lib/turnConfig";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
+import { trackEvent } from "@/lib/analytics";
 
 /** GET: return current session, creating an anonymous one if needed. No signup required. */
 export async function GET(request: Request) {
@@ -25,7 +26,10 @@ export async function GET(request: Request) {
     token,
     iceServers: getIceServers(actor.id)
   });
-  if (created) response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
+  if (created) {
+    response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
+    void trackEvent("session_created", { actorId: actor.id });
+  }
   return response;
 }
 

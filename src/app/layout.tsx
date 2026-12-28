@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { defaultMetadata, jsonLdProps, organizationJsonLd, softwareApplicationJsonLd, webSiteJsonLd } from "@/lib/seo";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import PageviewBeacon from "@/components/PageviewBeacon";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 
 // NextRando brand fonts (docs/nextrando-brand.md §5). next/font self-hosts
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script {...jsonLdProps(softwareApplicationJsonLd())} />
         {children}
         <ServiceWorkerRegister />
+        <PageviewBeacon />
       </body>
     </html>
   );
