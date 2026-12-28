@@ -4,22 +4,25 @@ services:
     runtime: node
     plan: free
     buildCommand: npm install && npx prisma generate && npm run build
-    startCommand: npm start
+    startCommand: npx prisma migrate deploy && npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: "22"
       - key: NEXT_PUBLIC_APP_URL
-        value: "https://vibebridge.onrender.com"
-      - key: ALLOW_LOCAL_MODE
-        value: "true"
+        value: "https://nextrando.chat"
       - key: ALLOW_DEMO_BILLING
-        value: "true"
+        value: "false"
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_BOOTSTRAP_EMAIL
         value: admin@vibebridge.local
       - key: ADMIN_BOOTSTRAP_PASSWORD
         generateValue: true
+      # Real values are set in the Render dashboard only, never in git.
+      # Production boot is fail-closed without them (src/lib/env.ts);
+      # ALLOW_LOCAL_MODE is deliberately absent.
       - key: DATABASE_URL
-        value: postgresql://user:pass@localhost:5432/vibebridge
+        sync: false
+      - key: REDIS_URL
+        sync: false
