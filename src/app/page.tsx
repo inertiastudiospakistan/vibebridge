@@ -1095,6 +1095,7 @@ export default function HomePage() {
         <a href="/random-video-chat" className="text-[#57506E] hover:underline">Random video chat with strangers</a>
         <a href="/chat-rooms" className="text-[#57506E] hover:underline">Anonymous chat rooms, no registration</a>
         <a href="/meetme-alternative" className="text-[#57506E] hover:underline">MeetMe alternative – chat with new people</a>
+        <a href="/chat-when-bored" className="text-[#57506E] hover:underline">Chat when bored – talk to someone new</a>
       </nav>
     </div>
   );

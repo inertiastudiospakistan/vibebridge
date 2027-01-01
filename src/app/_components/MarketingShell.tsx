@@ -16,6 +16,7 @@ const FOOTER_LINKS: Array<{ href: string; label: string }> = [
   { href: "/talk-to-strangers", label: "Talk to Strangers" },
   { href: "/chat-rooms", label: "Anonymous Chat Rooms, No Registration" },
   { href: "/meetme-alternative", label: "MeetMe Alternative" },
+  { href: "/chat-when-bored", label: "Chat When Bored" },
   { href: "/guides", label: "Guides" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Service" }

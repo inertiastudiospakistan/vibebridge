@@ -106,6 +106,14 @@ export const ROUTES: RouteEntry[] = [
     changeFrequency: "weekly"
   },
   {
+    path: "/chat-when-bored",
+    title: "Chat When Bored – Talk to Strangers Online, No Sign-Up",
+    description:
+      "Bored? Chat with strangers online for free. No sign-up, no profile: confirm 18+, tap start, meet someone new in seconds.",
+    priority: 0.8,
+    changeFrequency: "weekly"
+  },
+  {
     path: "/safety",
     title: "Safety on NextRando — Moderated Random Chat for Adults",
     description:
